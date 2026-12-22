@@ -1,0 +1,40 @@
+// Copy for my notes (Figma L5.1 282:1094, L5.3 375:2060). Thai only this round.
+
+export const noteStrings = {
+    th: {
+        metaTitle: 'โน้ตของฉัน · GoSkillUp',
+        title: 'โน้ตของฉัน',
+        search: 'ค้นหาโน้ต',
+        clearSearch: 'ล้างการค้นหา',
+        count: (x) => `${Number(x || 0).toLocaleString('th-TH')} โน้ต`,
+        savedOn: (date) => `บันทึกเมื่อ ${date}`,
+        jumpTo: (label) => `เปิดบทเรียนที่ ${label}`,
+        edit: 'แก้ไขโน้ต',
+        editNamed: (text) => `แก้ไขโน้ต: ${text}`,
+        remove: 'ลบโน้ต',
+        removeNamed: (text) => `ลบโน้ต: ${text}`,
+        editTitle: 'แก้ไขโน้ต',
+        save: 'บันทึกโน้ต',
+        saved: 'บันทึกโน้ตแล้ว',
+        removeTitle: 'ลบโน้ตนี้',
+        removeConfirm: 'ลบโน้ต',
+        removeWarning: 'ลบแล้วกู้คืนไม่ได้',
+        removed: 'ลบโน้ตแล้ว',
+        noteLabel: 'โน้ต',
+        course: 'คอร์ส',
+        bodyRequired: 'พิมพ์โน้ตก่อนบันทึก',
+        bodyTooLong: 'โน้ตยาวเกิน 5,000 ตัวอักษร',
+        loadMore: 'ดูเพิ่ม',
+        empty: 'ยังไม่มีโน้ต',
+        goLearn: 'ไปเรียนต่อ',
+        noMatch: (q) => `ไม่พบโน้ตที่ตรงกับ “${q}”`,
+        error: 'โหลดโน้ตไม่สำเร็จ',
+        retry: 'ลองใหม่',
+        loading: 'กำลังโหลดโน้ต',
+        saveFailed: 'บันทึกโน้ตไม่สำเร็จ ลองใหม่อีกครั้ง',
+        removeFailed: 'ลบโน้ตไม่สำเร็จ ลองใหม่อีกครั้ง',
+        gone: 'โน้ตนี้ถูกลบไปแล้ว',
+    },
+};
+
+export const t = noteStrings.th;

@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import { requireSession } from '@/lib/server/auth';
 import { listCookieConsentLogs } from '@/lib/server/cookie-consent';
+import { codedError } from '@/lib/server/api-errors';
 
 function toCsvValue(value) {
-    return `"${String(value ?? '').replace(/"/g, '""')}"`;
+    let text = String(value ?? '').trim();
+    if (/^[=+\-@\t\r\n]/.test(text)) text = `'${text}`;
+    return `"${text.replace(/"/g, '""')}"`;
 }
 
 function toCsv(items = []) {
@@ -11,30 +14,22 @@ function toCsv(items = []) {
         'Date/Time',
         'Consent ID',
         'User ID',
-        'Username',
-        'Email',
         'Choice',
         'Analytics',
         'Marketing',
         'Policy Version',
         'Source',
-        'IP',
-        'User Agent',
     ];
 
     const rows = items.map((row) => ([
         row.createdAt || '',
         row.consentId || '',
         row.userId ?? '',
-        row.username || '',
-        row.email || '',
         row.choice || '',
         row.categories?.analytics ? 'yes' : 'no',
         row.categories?.marketing ? 'yes' : 'no',
         row.policyVersion || '',
         row.source || '',
-        row.requestedIp || '',
-        row.userAgent || '',
     ]));
 
     return [header, ...rows]
@@ -63,8 +58,12 @@ export async function GET(request) {
             exportAll,
         });
 
+        // IP address, user agent, username and email are not operationally
+        // necessary for this report. Keep the raw values inside the consent
+        // service only; this admin listing deliberately exposes no identity.
+        const items = (result.items || []).map(({ requestedIp, userAgent, username, email, ...item }) => item);
         if (format === 'csv') {
-            const csv = toCsv(result.items || []);
+            const csv = toCsv(items);
             const filename = `cookie-consent-logs-${Date.now()}.csv`;
             return new NextResponse(`\uFEFF${csv}`, {
                 status: 200,
@@ -76,9 +75,19 @@ export async function GET(request) {
             });
         }
 
-        return NextResponse.json(result);
+        return NextResponse.json({
+            items,
+            total: result.totalCount,
+            page: result.page,
+            pageSize: result.limit,
+            facets: result.filters || {},
+            // Compatibility aliases for the existing operations screen.
+            totalCount: result.totalCount,
+            limit: result.limit,
+            filters: result.filters,
+        });
     } catch (err) {
         console.error('[admin/cookie-consent-logs/GET] failed', err);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        return codedError(500, 'CONSENT_LOG_READ_FAILED', 'ไม่สามารถอ่านบันทึกการยินยอมได้');
     }
 }

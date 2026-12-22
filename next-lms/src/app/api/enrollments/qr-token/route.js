@@ -4,6 +4,10 @@ import { createSessionToken } from '@/lib/session';
 import { requireSession } from '@/lib/server/auth';
 import { readJsonBody } from '@/lib/server/request-validation';
 import { ensureDefaultOrganization } from '@/lib/server/enterprise-context';
+import { qrConfirmPath } from '@/lib/server/qr-enroll';
+import { canManageCourse } from '@/lib/course-authoring/service';
+import { codedError } from '@/lib/server/api-errors';
+import { writeAdminAudit } from '@/lib/server/admin-audit';
 
 const QR_ENROLL_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
@@ -78,10 +82,14 @@ export async function POST(request) {
         const organizationId = await ensureDefaultOrganization();
         const course = await prisma.course.findFirst({
             where: { id: courseId, organization_id: organizationId },
-            select: { id: true },
+            select: { id: true, createdById: true },
         });
         if (!course) {
             return NextResponse.json({ error: 'Course not found' }, { status: 404 });
+        }
+        // Instructors may mint only for their own courses (4c item 7).
+        if (!canManageCourse(session, course)) {
+            return codedError(403, 'COURSE_FORBIDDEN', 'สร้างลิงก์ได้เฉพาะหลักสูตรของคุณ');
         }
 
         let validatedSectionId = null;
@@ -112,9 +120,19 @@ export async function POST(request) {
             { ttlSeconds: QR_ENROLL_TTL_SECONDS }
         );
 
-        const path = `/enroll/qr?t=${encodeURIComponent(token)}`;
+        // The QR opens the read-only confirm page; enrolment is POST /api/enroll/qr.
+        const path = qrConfirmPath(token);
         const baseUrl = resolveAppBaseUrl(request);
         const url = baseUrl ? `${baseUrl}${path}` : path;
+        await writeAdminAudit({
+            organizationId,
+            actorUserId: session.uid,
+            action: 'QR_MINT',
+            entity: 'COURSE',
+            entityId: Number(course.id),
+            message: 'Minted course QR link',
+            details: { sectionId: validatedSectionId ? Number(validatedSectionId) : null },
+        }).catch(() => console.error('[enrollments/qr-token] audit write failed'));
 
         return NextResponse.json({
             success: true,

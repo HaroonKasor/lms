@@ -1,13 +1,14 @@
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
-import { getCookieStoreSession } from '@/lib/server/auth';
-import LrsViewerScreen from './screen';
+import { requireAdminPage } from '@/components/admin/permissions/adminPage';
+import ForbiddenPage from '@/components/admin/permissions/ForbiddenPage';
+import LrsReport from '@/components/admin/reports/LrsReport';
+import { parseReportQuery } from '@/components/admin/reports/query';
+import { r } from '@/components/admin/reports/strings';
 
-export default async function LrsViewerPage() {
-    const cookieStore = await cookies();
-    const session = await getCookieStoreSession(cookieStore);
-    if (!session?.isAdmin) {
-        redirect('/login?next=/admin-dashboard/report/lrs-viewer');
-    }
-    return <LrsViewerScreen />;
+// Phase 5 R5.1 ข้อมูล xAPI (Figma 321:21109). Admin only.
+export const metadata = { title: r.metaTitle(r.lrsTitle), robots: { index: false, follow: false } };
+
+export default async function Page({ searchParams }) {
+    const { user, allowed } = await requireAdminPage('/admin-dashboard/report/lrs-viewer');
+    if (!allowed) return <ForbiddenPage user={user} />;
+    return <LrsReport user={user} initial={parseReportQuery((await searchParams) || {})} />;
 }

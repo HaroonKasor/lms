@@ -5,9 +5,6 @@ import { hydrateContentWithConfig } from '@/lib/server/tincan-package-config';
 const CONTENT_PREFIX = 'content/';
 const COURSE_CONTENT_MAP_PREFIX = '__map__/course-content/';
 const COURSE_THUMBNAIL_MAP_PREFIX = '__map__/course-thumbnail/';
-const COURSE_AUTO_APPROVE_MAP_PREFIX = '__map__/course-auto-approve/';
-const COURSE_SETTINGS_MAP_PREFIX = '__map__/course-settings/';
-const SECTION_SETTINGS_MAP_PREFIX = '__map__/section-settings/';
 const CONTENT_ASSET_TYPE = 'xapi';
 const MAP_ASSET_TYPE = 'document';
 const DEFAULT_SECTION_ROLE_CODES = ['LEARNER'];
@@ -562,117 +559,73 @@ async function setCourseThumbnail(courseId, thumbnail) {
 
 }
 
-async function getCourseAutoApprove(courseId) {
-    const id = String(courseId || '').trim();
-    if (!id) return null;
+// Phase 7: course auto-approve, course settings and section settings live in
+// real columns (courses.compat_auto_approve, courses.compat_settings,
+// sections.compat_settings; migration 20261114223000_compat_map_columns
+// backfilled them from the newest __map__ row). They are no longer written to
+// or read from learning_assets map rows; the old rows are kept until a later
+// clean-up. The exported API and its shapes are unchanged.
+const positiveId = (value) => {
+    const id = Number(String(value ?? '').trim());
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
+};
+const settingsObject = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : null);
+// SQL NULL for a Json column. Loaded only when clearing, so importing this module
+// does not pull in the generated client (most tests mock only @/lib/prisma).
+const jsonNull = async () => (await import('@/generated/prisma-v2/client')).Prisma.DbNull;
 
-    const row = await getMapAsset(`${COURSE_AUTO_APPROVE_MAP_PREFIX}${id}`);
-    if (!row) return null;
-    const meta = parseMetadata(row.metadataJson);
-    if (typeof meta.autoApprove !== 'boolean') return null;
-    return meta.autoApprove;
+async function getCourseAutoApprove(courseId) {
+    const id = positiveId(courseId);
+    if (!id) return null;
+    const row = await prisma.course.findUnique({ where: { id }, select: { compatAutoApprove: true } });
+    return typeof row?.compatAutoApprove === 'boolean' ? row.compatAutoApprove : null;
 }
 
 async function setCourseAutoApprove(courseId, autoApprove) {
-    const id = String(courseId || '').trim();
+    const id = positiveId(courseId);
     if (!id) return;
-
-    const storagePath = `${COURSE_AUTO_APPROVE_MAP_PREFIX}${id}`;
-    if (autoApprove === undefined || autoApprove === null) {
-        const existing = await getMapAsset(storagePath);
-        if (existing?.id) {
-            await prisma.learningAsset.delete({ where: { id: existing.id } });
-        }
-        return;
-    }
-
-    await upsertMapAsset({
-        storagePath,
-        title: `Course ${id} Auto Approve Mapping`,
-        metadataJson: {
-            kind: 'course-auto-approve-map',
-            courseId: Number(id),
-            autoApprove: Boolean(autoApprove),
-        },
-    });
+    const value = autoApprove === undefined || autoApprove === null ? null : Boolean(autoApprove);
+    await prisma.course.updateMany({ where: { id }, data: { compatAutoApprove: value } });
 }
 
 async function getCourseSettings(courseId) {
-    const id = String(courseId || '').trim();
+    const id = positiveId(courseId);
     if (!id) return null;
-
-    const row = await getMapAsset(`${COURSE_SETTINGS_MAP_PREFIX}${id}`);
-    if (!row) return null;
-    return normalizeCourseSettings(parseMetadata(row.metadataJson));
+    const row = await prisma.course.findUnique({ where: { id }, select: { compatSettings: true } });
+    const stored = settingsObject(row?.compatSettings);
+    return stored ? normalizeCourseSettings(stored) : null;
 }
 
 async function setCourseSettings(courseId, settings) {
-    const id = String(courseId || '').trim();
+    const id = positiveId(courseId);
     if (!id) return;
-
-    const storagePath = `${COURSE_SETTINGS_MAP_PREFIX}${id}`;
     if (settings === undefined || settings === null) {
-        const existing = await getMapAsset(storagePath);
-        if (existing?.id) {
-            await prisma.learningAsset.delete({ where: { id: existing.id } });
-        }
+        await prisma.course.updateMany({ where: { id }, data: { compatSettings: await jsonNull() } });
         return;
     }
-
-    const existing = await getMapAsset(storagePath);
-    const current = existing ? normalizeCourseSettings(parseMetadata(existing.metadataJson)) : {};
-    const normalized = normalizeCourseSettings({
-        ...current,
-        ...(settings && typeof settings === 'object' ? settings : {}),
-    });
-    await upsertMapAsset({
-        storagePath,
-        title: `Course ${id} Settings Mapping`,
-        metadataJson: {
-            kind: 'course-settings-map',
-            courseId: Number(id),
-            ...normalized,
-        },
-    });
+    const current = (await getCourseSettings(id)) || {};
+    const normalized = normalizeCourseSettings({ ...current, ...(settingsObject(settings) || {}) });
+    await prisma.course.updateMany({ where: { id }, data: { compatSettings: normalized } });
 }
 
 async function getSectionSettings(sectionId) {
-    const id = String(sectionId || '').trim();
+    const id = positiveId(sectionId);
     if (!id) return null;
-
-    const row = await getMapAsset(`${SECTION_SETTINGS_MAP_PREFIX}${id}`);
-    if (!row) return null;
-    return normalizeSectionSettings(parseMetadata(row.metadataJson));
+    const row = await prisma.section.findUnique({ where: { id }, select: { compatSettings: true } });
+    const stored = settingsObject(row?.compatSettings);
+    return stored ? normalizeSectionSettings(stored) : null;
 }
 
 async function setSectionSettings(sectionId, settings) {
-    const id = String(sectionId || '').trim();
+    const id = positiveId(sectionId);
     if (!id) return;
-
-    const storagePath = `${SECTION_SETTINGS_MAP_PREFIX}${id}`;
     if (settings === undefined || settings === null) {
-        const existing = await getMapAsset(storagePath);
-        if (existing?.id) {
-            await prisma.learningAsset.delete({ where: { id: existing.id } });
-        }
+        await prisma.section.updateMany({ where: { id }, data: { compatSettings: await jsonNull() } });
         return;
     }
-
-    const existing = await getMapAsset(storagePath);
-    const current = existing ? normalizeSectionSettings(parseMetadata(existing.metadataJson)) : {};
-    const normalized = normalizeSectionSettings({
-        ...current,
-        ...(settings && typeof settings === 'object' ? settings : {}),
-    });
-    await upsertMapAsset({
-        storagePath,
-        title: `Section ${id} Settings Mapping`,
-        metadataJson: {
-            kind: 'section-settings-map',
-            sectionId: Number(id),
-            ...normalized,
-        },
-    });
+    const current = (await getSectionSettings(id)) || {};
+    const normalized = normalizeSectionSettings({ ...current, ...(settingsObject(settings) || {}) });
+    await prisma.section.updateMany({ where: { id }, data: { compatSettings: normalized } });
 }
 
 async function getCourseCompatMaps(courseIds = []) {
@@ -694,19 +647,24 @@ async function getCourseCompatMaps(courseIds = []) {
     }
 
     const organizationId = await ensureDefaultOrganization();
-    const rows = await prisma.learningAsset.findMany({
-        where: {
-            organization_id: organizationId,
-            assetType: MAP_ASSET_TYPE,
-            OR: targetIds.flatMap((id) => [
-                { storagePath: `${COURSE_CONTENT_MAP_PREFIX}${id}` },
-                { storagePath: `${COURSE_THUMBNAIL_MAP_PREFIX}${id}` },
-                { storagePath: `${COURSE_AUTO_APPROVE_MAP_PREFIX}${id}` },
-                { storagePath: `${COURSE_SETTINGS_MAP_PREFIX}${id}` },
-            ]),
-        },
-        orderBy: { id: 'desc' },
-    });
+    const [rows, courses] = await Promise.all([
+        // Content and thumbnail mappings (TinCan) still use map rows.
+        prisma.learningAsset.findMany({
+            where: {
+                organization_id: organizationId,
+                assetType: MAP_ASSET_TYPE,
+                OR: targetIds.flatMap((id) => [
+                    { storagePath: `${COURSE_CONTENT_MAP_PREFIX}${id}` },
+                    { storagePath: `${COURSE_THUMBNAIL_MAP_PREFIX}${id}` },
+                ]),
+            },
+            orderBy: { id: 'desc' },
+        }),
+        prisma.course.findMany({
+            where: { id: { in: targetIds } },
+            select: { id: true, compatAutoApprove: true, compatSettings: true },
+        }),
+    ]);
 
     const contentByCourseId = {};
     const thumbnailByCourseId = {};
@@ -728,21 +686,13 @@ async function getCourseCompatMaps(courseIds = []) {
             if (thumbnailByCourseId[id] !== undefined) continue;
             const thumbnail = String(meta.thumbnail || '').trim();
             thumbnailByCourseId[id] = thumbnail || null;
-            continue;
         }
-        if (storagePath.startsWith(COURSE_AUTO_APPROVE_MAP_PREFIX)) {
-            const id = String(storagePath.replace(COURSE_AUTO_APPROVE_MAP_PREFIX, ''));
-            if (autoApproveByCourseId[id] !== undefined) continue;
-            if (typeof meta.autoApprove === 'boolean') {
-                autoApproveByCourseId[id] = meta.autoApprove;
-            }
-            continue;
-        }
-        if (storagePath.startsWith(COURSE_SETTINGS_MAP_PREFIX)) {
-            const id = String(storagePath.replace(COURSE_SETTINGS_MAP_PREFIX, ''));
-            if (courseSettingsByCourseId[id] !== undefined) continue;
-            courseSettingsByCourseId[id] = normalizeCourseSettings(meta);
-        }
+    }
+    for (const course of courses) {
+        const id = String(course.id);
+        if (typeof course.compatAutoApprove === 'boolean') autoApproveByCourseId[id] = course.compatAutoApprove;
+        const stored = settingsObject(course.compatSettings);
+        if (stored) courseSettingsByCourseId[id] = normalizeCourseSettings(stored);
     }
 
     return { contentByCourseId, thumbnailByCourseId, autoApproveByCourseId, courseSettingsByCourseId };
@@ -761,23 +711,14 @@ async function getSectionCompatMaps(sectionIds = []) {
         return { sectionSettingsBySectionId: {} };
     }
 
-    const organizationId = await ensureDefaultOrganization();
-    const rows = await prisma.learningAsset.findMany({
-        where: {
-            organization_id: organizationId,
-            assetType: MAP_ASSET_TYPE,
-            OR: targetIds.map((id) => ({ storagePath: `${SECTION_SETTINGS_MAP_PREFIX}${id}` })),
-        },
-        orderBy: { id: 'desc' },
+    const sections = await prisma.section.findMany({
+        where: { id: { in: targetIds } },
+        select: { id: true, compatSettings: true },
     });
-
     const sectionSettingsBySectionId = {};
-    for (const row of rows) {
-        const storagePath = String(row.storagePath || '');
-        if (!storagePath.startsWith(SECTION_SETTINGS_MAP_PREFIX)) continue;
-        const id = String(storagePath.replace(SECTION_SETTINGS_MAP_PREFIX, ''));
-        if (sectionSettingsBySectionId[id] !== undefined) continue;
-        sectionSettingsBySectionId[id] = normalizeSectionSettings(parseMetadata(row.metadataJson));
+    for (const section of sections) {
+        const stored = settingsObject(section.compatSettings);
+        if (stored) sectionSettingsBySectionId[String(section.id)] = normalizeSectionSettings(stored);
     }
 
     return { sectionSettingsBySectionId };

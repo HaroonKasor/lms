@@ -1,18 +1,25 @@
 import { NextResponse } from 'next/server';
+import { readMultipartForm } from '@/lib/server/request-validation';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { requireSession } from '@/lib/server/auth';
+import { codedError } from '@/lib/server/api-errors';
+import { sniffImageType } from '@/lib/course-authoring/cover-url';
 
 export const runtime = 'nodejs';
 
-const ALLOWED_MIME_TYPES = new Set([
-    'image/jpeg',
-    'image/png',
-    'image/webp',
-    'image/gif',
-    'image/avif',
-]);
+// Security review H1 (stored XSS through an SVG upload). The type comes from
+// the file's magic bytes only (same validator as /api/me/avatar), never from
+// the client's multipart type or file name; the extension is derived from it.
+// PNG, JPEG and WebP only: no SVG, so no script can be stored or served.
+const EXTENSION_BY_TYPE = Object.freeze({ 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp' });
+// Served bytes are user content: no sniffing, no script, no plugins, no framing.
+const UPLOAD_RESPONSE_HEADERS = Object.freeze({
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; sandbox",
+    'Cross-Origin-Resource-Policy': 'same-origin',
+});
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const DEFAULT_UPLOAD_DIR = path.join(process.cwd(), 'public', 'uploads', 'courses');
@@ -45,15 +52,15 @@ function sanitizeFileName(value) {
     return base;
 }
 
-function getContentType(fileName) {
-    const ext = path.extname(fileName).toLowerCase();
+/** Only names this route could have written are looked up (no .svg/.html/...). */
+const SERVABLE_NAME = /\.(png|jpe?g|webp)$/i;
+
+/** Our own static fallbacks (trusted files, not uploads). */
+function fallbackContentType(filePath) {
+    const ext = path.extname(filePath).toLowerCase();
     if (ext === '.png') return 'image/png';
-    if (ext === '.jpg' || ext === '.jpeg') return 'image/jpeg';
-    if (ext === '.webp') return 'image/webp';
-    if (ext === '.gif') return 'image/gif';
-    if (ext === '.avif') return 'image/avif';
     if (ext === '.svg') return 'image/svg+xml';
-    return 'application/octet-stream';
+    return null;
 }
 
 function toPublicImageUrl(fileName) {
@@ -92,15 +99,33 @@ export async function GET(request) {
             return NextResponse.json({ error: 'Invalid file name' }, { status: 400 });
         }
 
-        const filePath = resolveExistingImagePath(fileName) || chooseFallbackPath(fileName);
-        if (!filePath) return NextResponse.json({ error: 'File not found' }, { status: 404 });
+        // An upload is served only when its bytes really are PNG/JPEG/WebP,
+        // with the sniffed type (never the stored extension). Anything else,
+        // e.g. an SVG stored before H1 was fixed, gets the static fallback.
+        const uploadPath = SERVABLE_NAME.test(fileName) ? resolveExistingImagePath(fileName) : null;
+        if (uploadPath) {
+            const buffer = fs.readFileSync(uploadPath);
+            const sniffed = sniffImageType(buffer.subarray(0, 16));
+            if (sniffed) {
+                return new NextResponse(buffer, {
+                    headers: {
+                        ...UPLOAD_RESPONSE_HEADERS,
+                        'Content-Type': sniffed,
+                        'Content-Disposition': `inline; filename="${fileName}"`,
+                        'Cache-Control': 'private, max-age=604800',
+                    },
+                });
+            }
+        }
 
-        const buffer = fs.readFileSync(filePath);
-        const responseFileName = path.basename(filePath);
-        return new NextResponse(buffer, {
+        const fallbackPath = chooseFallbackPath(fileName);
+        const fallbackType = fallbackPath ? fallbackContentType(fallbackPath) : null;
+        if (!fallbackType) return NextResponse.json({ error: 'File not found' }, { status: 404 });
+        return new NextResponse(fs.readFileSync(fallbackPath), {
             headers: {
-                'Content-Type': getContentType(responseFileName),
-                'Cache-Control': 'public, max-age=604800',
+                ...UPLOAD_RESPONSE_HEADERS,
+                'Content-Type': fallbackType,
+                'Cache-Control': 'public, max-age=86400',
             },
         });
     } catch (error) {
@@ -119,35 +144,38 @@ export async function POST(request) {
             return NextResponse.json({ error: 'Content-Type must be multipart/form-data' }, { status: 400 });
         }
 
-        const formData = await request.formData();
+        // Streaming size cap before parsing (QA round 2 F10).
+        const multipart = await readMultipartForm(request, MAX_FILE_SIZE + 64 * 1024);
+        if (multipart.response) return multipart.response;
+        const formData = multipart.form;
         const file = formData.get('file');
 
         if (!file || typeof file === 'string') {
             return NextResponse.json({ error: 'No file uploaded' }, { status: 400 });
         }
 
-        if (!ALLOWED_MIME_TYPES.has(file.type)) {
-            return NextResponse.json({ error: 'Unsupported image type' }, { status: 400 });
-        }
-
         if (file.size > MAX_FILE_SIZE) {
-            return NextResponse.json({ error: 'Image is too large (max 5MB)' }, { status: 400 });
+            return codedError(413, 'IMAGE_TOO_LARGE', 'รูปภาพต้องมีขนาดไม่เกิน 5 MB', 'file');
         }
-
-        const ext = path.extname(file.name || '').toLowerCase();
-        const safeExt = ext && ext.length <= 10 ? ext : '.jpg';
-        const fileName = `${Date.now()}-${crypto.randomUUID()}${safeExt}`;
-
-        fs.mkdirSync(DEFAULT_UPLOAD_DIR, { recursive: true });
 
         const buffer = Buffer.from(await file.arrayBuffer());
-        fs.writeFileSync(path.join(DEFAULT_UPLOAD_DIR, fileName), buffer);
+        if (buffer.length > MAX_FILE_SIZE) return codedError(413, 'IMAGE_TOO_LARGE', 'รูปภาพต้องมีขนาดไม่เกิน 5 MB', 'file');
+        const sniffed = sniffImageType(buffer.subarray(0, 16));
+        const extension = sniffed ? EXTENSION_BY_TYPE[sniffed] : null;
+        if (!extension) {
+            return codedError(400, 'IMAGE_CONTENT', 'รองรับเฉพาะไฟล์รูปภาพ PNG, JPEG หรือ WebP', 'file');
+        }
+        const fileName = `${Date.now()}-${crypto.randomUUID()}${extension}`;
+
+        // Still under public/uploads/courses (the production volume); moving it
+        // out of public/ needs a new volume, see docs/specs/media.md (H1 note).
+        fs.mkdirSync(DEFAULT_UPLOAD_DIR, { recursive: true });
+        fs.writeFileSync(path.join(DEFAULT_UPLOAD_DIR, fileName), buffer, { flag: 'wx' });
 
         return NextResponse.json({
             success: true,
             fileName,
             url: toPublicImageUrl(fileName),
-            legacyUrl: `/uploads/courses/${fileName}`,
         });
     } catch (error) {
         console.error('[uploads/image/POST] failed', error);

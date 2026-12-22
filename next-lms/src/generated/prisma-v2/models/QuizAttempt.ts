@@ -53,6 +53,9 @@ export type QuizAttemptMinAggregateOutputType = {
   score: runtime.Decimal | null
   passed: boolean | null
   submittedAt: Date | null
+  startedAt: Date | null
+  timedOut: boolean | null
+  expiresAt: Date | null
 }
 
 export type QuizAttemptMaxAggregateOutputType = {
@@ -64,6 +67,9 @@ export type QuizAttemptMaxAggregateOutputType = {
   score: runtime.Decimal | null
   passed: boolean | null
   submittedAt: Date | null
+  startedAt: Date | null
+  timedOut: boolean | null
+  expiresAt: Date | null
 }
 
 export type QuizAttemptCountAggregateOutputType = {
@@ -76,6 +82,9 @@ export type QuizAttemptCountAggregateOutputType = {
   passed: number
   answersJson: number
   submittedAt: number
+  startedAt: number
+  timedOut: number
+  expiresAt: number
   _all: number
 }
 
@@ -107,6 +116,9 @@ export type QuizAttemptMinAggregateInputType = {
   score?: true
   passed?: true
   submittedAt?: true
+  startedAt?: true
+  timedOut?: true
+  expiresAt?: true
 }
 
 export type QuizAttemptMaxAggregateInputType = {
@@ -118,6 +130,9 @@ export type QuizAttemptMaxAggregateInputType = {
   score?: true
   passed?: true
   submittedAt?: true
+  startedAt?: true
+  timedOut?: true
+  expiresAt?: true
 }
 
 export type QuizAttemptCountAggregateInputType = {
@@ -130,6 +145,9 @@ export type QuizAttemptCountAggregateInputType = {
   passed?: true
   answersJson?: true
   submittedAt?: true
+  startedAt?: true
+  timedOut?: true
+  expiresAt?: true
   _all?: true
 }
 
@@ -229,6 +247,9 @@ export type QuizAttemptGroupByOutputType = {
   passed: boolean
   answersJson: runtime.JsonValue | null
   submittedAt: Date | null
+  startedAt: Date
+  timedOut: boolean
+  expiresAt: Date | null
   _count: QuizAttemptCountAggregateOutputType | null
   _avg: QuizAttemptAvgAggregateOutputType | null
   _sum: QuizAttemptSumAggregateOutputType | null
@@ -236,7 +257,7 @@ export type QuizAttemptGroupByOutputType = {
   _max: QuizAttemptMaxAggregateOutputType | null
 }
 
-type GetQuizAttemptGroupByPayload<T extends QuizAttemptGroupByArgs> = Prisma.PrismaPromise<
+export type GetQuizAttemptGroupByPayload<T extends QuizAttemptGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<QuizAttemptGroupByOutputType, T['by']> &
       {
@@ -264,6 +285,10 @@ export type QuizAttemptWhereInput = {
   passed?: Prisma.BoolFilter<"QuizAttempt"> | boolean
   answersJson?: Prisma.JsonNullableFilter<"QuizAttempt">
   submittedAt?: Prisma.DateTimeNullableFilter<"QuizAttempt"> | Date | string | null
+  startedAt?: Prisma.DateTimeFilter<"QuizAttempt"> | Date | string
+  timedOut?: Prisma.BoolFilter<"QuizAttempt"> | boolean
+  expiresAt?: Prisma.DateTimeNullableFilter<"QuizAttempt"> | Date | string | null
+  questions?: Prisma.QuizAttemptQuestionListRelationFilter
   enrollments?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
   quizzes?: Prisma.XOR<Prisma.QuizScalarRelationFilter, Prisma.QuizWhereInput>
 }
@@ -278,6 +303,10 @@ export type QuizAttemptOrderByWithRelationInput = {
   passed?: Prisma.SortOrder
   answersJson?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  startedAt?: Prisma.SortOrder
+  timedOut?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  questions?: Prisma.QuizAttemptQuestionOrderByRelationAggregateInput
   enrollments?: Prisma.EnrollmentOrderByWithRelationInput
   quizzes?: Prisma.QuizOrderByWithRelationInput
 }
@@ -296,6 +325,10 @@ export type QuizAttemptWhereUniqueInput = Prisma.AtLeast<{
   passed?: Prisma.BoolFilter<"QuizAttempt"> | boolean
   answersJson?: Prisma.JsonNullableFilter<"QuizAttempt">
   submittedAt?: Prisma.DateTimeNullableFilter<"QuizAttempt"> | Date | string | null
+  startedAt?: Prisma.DateTimeFilter<"QuizAttempt"> | Date | string
+  timedOut?: Prisma.BoolFilter<"QuizAttempt"> | boolean
+  expiresAt?: Prisma.DateTimeNullableFilter<"QuizAttempt"> | Date | string | null
+  questions?: Prisma.QuizAttemptQuestionListRelationFilter
   enrollments?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
   quizzes?: Prisma.XOR<Prisma.QuizScalarRelationFilter, Prisma.QuizWhereInput>
 }, "id" | "enrollmentId_quizId_attemptNo">
@@ -310,6 +343,9 @@ export type QuizAttemptOrderByWithAggregationInput = {
   passed?: Prisma.SortOrder
   answersJson?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  startedAt?: Prisma.SortOrder
+  timedOut?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.QuizAttemptCountOrderByAggregateInput
   _avg?: Prisma.QuizAttemptAvgOrderByAggregateInput
   _max?: Prisma.QuizAttemptMaxOrderByAggregateInput
@@ -330,6 +366,9 @@ export type QuizAttemptScalarWhereWithAggregatesInput = {
   passed?: Prisma.BoolWithAggregatesFilter<"QuizAttempt"> | boolean
   answersJson?: Prisma.JsonNullableWithAggregatesFilter<"QuizAttempt">
   submittedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"QuizAttempt"> | Date | string | null
+  startedAt?: Prisma.DateTimeWithAggregatesFilter<"QuizAttempt"> | Date | string
+  timedOut?: Prisma.BoolWithAggregatesFilter<"QuizAttempt"> | boolean
+  expiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"QuizAttempt"> | Date | string | null
 }
 
 export type QuizAttemptCreateInput = {
@@ -339,6 +378,10 @@ export type QuizAttemptCreateInput = {
   passed?: boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  startedAt?: Date | string
+  timedOut?: boolean
+  expiresAt?: Date | string | null
+  questions?: Prisma.QuizAttemptQuestionCreateNestedManyWithoutAttemptInput
   enrollments: Prisma.EnrollmentCreateNestedOneWithoutQuiz_attemptsInput
   quizzes: Prisma.QuizCreateNestedOneWithoutQuiz_attemptsInput
 }
@@ -353,6 +396,10 @@ export type QuizAttemptUncheckedCreateInput = {
   passed?: boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  startedAt?: Date | string
+  timedOut?: boolean
+  expiresAt?: Date | string | null
+  questions?: Prisma.QuizAttemptQuestionUncheckedCreateNestedManyWithoutAttemptInput
 }
 
 export type QuizAttemptUpdateInput = {
@@ -362,6 +409,10 @@ export type QuizAttemptUpdateInput = {
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timedOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questions?: Prisma.QuizAttemptQuestionUpdateManyWithoutAttemptNestedInput
   enrollments?: Prisma.EnrollmentUpdateOneRequiredWithoutQuiz_attemptsNestedInput
   quizzes?: Prisma.QuizUpdateOneRequiredWithoutQuiz_attemptsNestedInput
 }
@@ -376,6 +427,10 @@ export type QuizAttemptUncheckedUpdateInput = {
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timedOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questions?: Prisma.QuizAttemptQuestionUncheckedUpdateManyWithoutAttemptNestedInput
 }
 
 export type QuizAttemptCreateManyInput = {
@@ -388,6 +443,9 @@ export type QuizAttemptCreateManyInput = {
   passed?: boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  startedAt?: Date | string
+  timedOut?: boolean
+  expiresAt?: Date | string | null
 }
 
 export type QuizAttemptUpdateManyMutationInput = {
@@ -397,6 +455,9 @@ export type QuizAttemptUpdateManyMutationInput = {
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timedOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type QuizAttemptUncheckedUpdateManyInput = {
@@ -409,6 +470,9 @@ export type QuizAttemptUncheckedUpdateManyInput = {
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timedOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type QuizAttemptListRelationFilter = {
@@ -437,6 +501,9 @@ export type QuizAttemptCountOrderByAggregateInput = {
   passed?: Prisma.SortOrder
   answersJson?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
+  startedAt?: Prisma.SortOrder
+  timedOut?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
 }
 
 export type QuizAttemptAvgOrderByAggregateInput = {
@@ -457,6 +524,9 @@ export type QuizAttemptMaxOrderByAggregateInput = {
   score?: Prisma.SortOrder
   passed?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
+  startedAt?: Prisma.SortOrder
+  timedOut?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
 }
 
 export type QuizAttemptMinOrderByAggregateInput = {
@@ -468,6 +538,9 @@ export type QuizAttemptMinOrderByAggregateInput = {
   score?: Prisma.SortOrder
   passed?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
+  startedAt?: Prisma.SortOrder
+  timedOut?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
 }
 
 export type QuizAttemptSumOrderByAggregateInput = {
@@ -477,6 +550,11 @@ export type QuizAttemptSumOrderByAggregateInput = {
   course_id?: Prisma.SortOrder
   attemptNo?: Prisma.SortOrder
   score?: Prisma.SortOrder
+}
+
+export type QuizAttemptScalarRelationFilter = {
+  is?: Prisma.QuizAttemptWhereInput
+  isNot?: Prisma.QuizAttemptWhereInput
 }
 
 export type QuizAttemptCreateNestedManyWithoutEnrollmentsInput = {
@@ -563,6 +641,20 @@ export type QuizAttemptUncheckedUpdateManyWithoutQuizzesNestedInput = {
   deleteMany?: Prisma.QuizAttemptScalarWhereInput | Prisma.QuizAttemptScalarWhereInput[]
 }
 
+export type QuizAttemptCreateNestedOneWithoutQuestionsInput = {
+  create?: Prisma.XOR<Prisma.QuizAttemptCreateWithoutQuestionsInput, Prisma.QuizAttemptUncheckedCreateWithoutQuestionsInput>
+  connectOrCreate?: Prisma.QuizAttemptCreateOrConnectWithoutQuestionsInput
+  connect?: Prisma.QuizAttemptWhereUniqueInput
+}
+
+export type QuizAttemptUpdateOneRequiredWithoutQuestionsNestedInput = {
+  create?: Prisma.XOR<Prisma.QuizAttemptCreateWithoutQuestionsInput, Prisma.QuizAttemptUncheckedCreateWithoutQuestionsInput>
+  connectOrCreate?: Prisma.QuizAttemptCreateOrConnectWithoutQuestionsInput
+  upsert?: Prisma.QuizAttemptUpsertWithoutQuestionsInput
+  connect?: Prisma.QuizAttemptWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.QuizAttemptUpdateToOneWithWhereWithoutQuestionsInput, Prisma.QuizAttemptUpdateWithoutQuestionsInput>, Prisma.QuizAttemptUncheckedUpdateWithoutQuestionsInput>
+}
+
 export type QuizAttemptCreateWithoutEnrollmentsInput = {
   id?: bigint | number
   attemptNo?: number
@@ -570,6 +662,10 @@ export type QuizAttemptCreateWithoutEnrollmentsInput = {
   passed?: boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  startedAt?: Date | string
+  timedOut?: boolean
+  expiresAt?: Date | string | null
+  questions?: Prisma.QuizAttemptQuestionCreateNestedManyWithoutAttemptInput
   quizzes: Prisma.QuizCreateNestedOneWithoutQuiz_attemptsInput
 }
 
@@ -581,6 +677,10 @@ export type QuizAttemptUncheckedCreateWithoutEnrollmentsInput = {
   passed?: boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  startedAt?: Date | string
+  timedOut?: boolean
+  expiresAt?: Date | string | null
+  questions?: Prisma.QuizAttemptQuestionUncheckedCreateNestedManyWithoutAttemptInput
 }
 
 export type QuizAttemptCreateOrConnectWithoutEnrollmentsInput = {
@@ -622,6 +722,9 @@ export type QuizAttemptScalarWhereInput = {
   passed?: Prisma.BoolFilter<"QuizAttempt"> | boolean
   answersJson?: Prisma.JsonNullableFilter<"QuizAttempt">
   submittedAt?: Prisma.DateTimeNullableFilter<"QuizAttempt"> | Date | string | null
+  startedAt?: Prisma.DateTimeFilter<"QuizAttempt"> | Date | string
+  timedOut?: Prisma.BoolFilter<"QuizAttempt"> | boolean
+  expiresAt?: Prisma.DateTimeNullableFilter<"QuizAttempt"> | Date | string | null
 }
 
 export type QuizAttemptCreateWithoutQuizzesInput = {
@@ -631,6 +734,10 @@ export type QuizAttemptCreateWithoutQuizzesInput = {
   passed?: boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  startedAt?: Date | string
+  timedOut?: boolean
+  expiresAt?: Date | string | null
+  questions?: Prisma.QuizAttemptQuestionCreateNestedManyWithoutAttemptInput
   enrollments: Prisma.EnrollmentCreateNestedOneWithoutQuiz_attemptsInput
 }
 
@@ -642,6 +749,10 @@ export type QuizAttemptUncheckedCreateWithoutQuizzesInput = {
   passed?: boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  startedAt?: Date | string
+  timedOut?: boolean
+  expiresAt?: Date | string | null
+  questions?: Prisma.QuizAttemptQuestionUncheckedCreateNestedManyWithoutAttemptInput
 }
 
 export type QuizAttemptCreateOrConnectWithoutQuizzesInput = {
@@ -670,6 +781,80 @@ export type QuizAttemptUpdateManyWithWhereWithoutQuizzesInput = {
   data: Prisma.XOR<Prisma.QuizAttemptUpdateManyMutationInput, Prisma.QuizAttemptUncheckedUpdateManyWithoutQuizzesInput>
 }
 
+export type QuizAttemptCreateWithoutQuestionsInput = {
+  id?: bigint | number
+  attemptNo?: number
+  score?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  passed?: boolean
+  answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  submittedAt?: Date | string | null
+  startedAt?: Date | string
+  timedOut?: boolean
+  expiresAt?: Date | string | null
+  enrollments: Prisma.EnrollmentCreateNestedOneWithoutQuiz_attemptsInput
+  quizzes: Prisma.QuizCreateNestedOneWithoutQuiz_attemptsInput
+}
+
+export type QuizAttemptUncheckedCreateWithoutQuestionsInput = {
+  id?: bigint | number
+  quizId: bigint | number
+  enrollmentId: bigint | number
+  course_id: bigint | number
+  attemptNo?: number
+  score?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  passed?: boolean
+  answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  submittedAt?: Date | string | null
+  startedAt?: Date | string
+  timedOut?: boolean
+  expiresAt?: Date | string | null
+}
+
+export type QuizAttemptCreateOrConnectWithoutQuestionsInput = {
+  where: Prisma.QuizAttemptWhereUniqueInput
+  create: Prisma.XOR<Prisma.QuizAttemptCreateWithoutQuestionsInput, Prisma.QuizAttemptUncheckedCreateWithoutQuestionsInput>
+}
+
+export type QuizAttemptUpsertWithoutQuestionsInput = {
+  update: Prisma.XOR<Prisma.QuizAttemptUpdateWithoutQuestionsInput, Prisma.QuizAttemptUncheckedUpdateWithoutQuestionsInput>
+  create: Prisma.XOR<Prisma.QuizAttemptCreateWithoutQuestionsInput, Prisma.QuizAttemptUncheckedCreateWithoutQuestionsInput>
+  where?: Prisma.QuizAttemptWhereInput
+}
+
+export type QuizAttemptUpdateToOneWithWhereWithoutQuestionsInput = {
+  where?: Prisma.QuizAttemptWhereInput
+  data: Prisma.XOR<Prisma.QuizAttemptUpdateWithoutQuestionsInput, Prisma.QuizAttemptUncheckedUpdateWithoutQuestionsInput>
+}
+
+export type QuizAttemptUpdateWithoutQuestionsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  attemptNo?: Prisma.IntFieldUpdateOperationsInput | number
+  score?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timedOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enrollments?: Prisma.EnrollmentUpdateOneRequiredWithoutQuiz_attemptsNestedInput
+  quizzes?: Prisma.QuizUpdateOneRequiredWithoutQuiz_attemptsNestedInput
+}
+
+export type QuizAttemptUncheckedUpdateWithoutQuestionsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  quizId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  enrollmentId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  course_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  attemptNo?: Prisma.IntFieldUpdateOperationsInput | number
+  score?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timedOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
 export type QuizAttemptCreateManyEnrollmentsInput = {
   id?: bigint | number
   quizId: bigint | number
@@ -678,6 +863,9 @@ export type QuizAttemptCreateManyEnrollmentsInput = {
   passed?: boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  startedAt?: Date | string
+  timedOut?: boolean
+  expiresAt?: Date | string | null
 }
 
 export type QuizAttemptUpdateWithoutEnrollmentsInput = {
@@ -687,6 +875,10 @@ export type QuizAttemptUpdateWithoutEnrollmentsInput = {
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timedOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questions?: Prisma.QuizAttemptQuestionUpdateManyWithoutAttemptNestedInput
   quizzes?: Prisma.QuizUpdateOneRequiredWithoutQuiz_attemptsNestedInput
 }
 
@@ -698,6 +890,10 @@ export type QuizAttemptUncheckedUpdateWithoutEnrollmentsInput = {
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timedOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questions?: Prisma.QuizAttemptQuestionUncheckedUpdateManyWithoutAttemptNestedInput
 }
 
 export type QuizAttemptUncheckedUpdateManyWithoutEnrollmentsInput = {
@@ -708,6 +904,9 @@ export type QuizAttemptUncheckedUpdateManyWithoutEnrollmentsInput = {
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timedOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type QuizAttemptCreateManyQuizzesInput = {
@@ -718,6 +917,9 @@ export type QuizAttemptCreateManyQuizzesInput = {
   passed?: boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  startedAt?: Date | string
+  timedOut?: boolean
+  expiresAt?: Date | string | null
 }
 
 export type QuizAttemptUpdateWithoutQuizzesInput = {
@@ -727,6 +929,10 @@ export type QuizAttemptUpdateWithoutQuizzesInput = {
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timedOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questions?: Prisma.QuizAttemptQuestionUpdateManyWithoutAttemptNestedInput
   enrollments?: Prisma.EnrollmentUpdateOneRequiredWithoutQuiz_attemptsNestedInput
 }
 
@@ -738,6 +944,10 @@ export type QuizAttemptUncheckedUpdateWithoutQuizzesInput = {
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timedOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questions?: Prisma.QuizAttemptQuestionUncheckedUpdateManyWithoutAttemptNestedInput
 }
 
 export type QuizAttemptUncheckedUpdateManyWithoutQuizzesInput = {
@@ -748,8 +958,40 @@ export type QuizAttemptUncheckedUpdateManyWithoutQuizzesInput = {
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   answersJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timedOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
+
+/**
+ * Count Type QuizAttemptCountOutputType
+ */
+
+export type QuizAttemptCountOutputType = {
+  questions: number
+}
+
+export type QuizAttemptCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  questions?: boolean | QuizAttemptCountOutputTypeCountQuestionsArgs
+}
+
+/**
+ * QuizAttemptCountOutputType without action
+ */
+export type QuizAttemptCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuizAttemptCountOutputType
+   */
+  select?: Prisma.QuizAttemptCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * QuizAttemptCountOutputType without action
+ */
+export type QuizAttemptCountOutputTypeCountQuestionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuizAttemptQuestionWhereInput
+}
 
 
 export type QuizAttemptSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -762,8 +1004,13 @@ export type QuizAttemptSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   passed?: boolean
   answersJson?: boolean
   submittedAt?: boolean
+  startedAt?: boolean
+  timedOut?: boolean
+  expiresAt?: boolean
+  questions?: boolean | Prisma.QuizAttempt$questionsArgs<ExtArgs>
   enrollments?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
   quizzes?: boolean | Prisma.QuizDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.QuizAttemptCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["quizAttempt"]>
 
 
@@ -778,17 +1025,23 @@ export type QuizAttemptSelectScalar = {
   passed?: boolean
   answersJson?: boolean
   submittedAt?: boolean
+  startedAt?: boolean
+  timedOut?: boolean
+  expiresAt?: boolean
 }
 
-export type QuizAttemptOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quizId" | "enrollmentId" | "course_id" | "attemptNo" | "score" | "passed" | "answersJson" | "submittedAt", ExtArgs["result"]["quizAttempt"]>
+export type QuizAttemptOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quizId" | "enrollmentId" | "course_id" | "attemptNo" | "score" | "passed" | "answersJson" | "submittedAt" | "startedAt" | "timedOut" | "expiresAt", ExtArgs["result"]["quizAttempt"]>
 export type QuizAttemptInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  questions?: boolean | Prisma.QuizAttempt$questionsArgs<ExtArgs>
   enrollments?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
   quizzes?: boolean | Prisma.QuizDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.QuizAttemptCountOutputTypeDefaultArgs<ExtArgs>
 }
 
 export type $QuizAttemptPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "QuizAttempt"
   objects: {
+    questions: Prisma.$QuizAttemptQuestionPayload<ExtArgs>[]
     enrollments: Prisma.$EnrollmentPayload<ExtArgs>
     quizzes: Prisma.$QuizPayload<ExtArgs>
   }
@@ -802,6 +1055,12 @@ export type $QuizAttemptPayload<ExtArgs extends runtime.Types.Extensions.Interna
     passed: boolean
     answersJson: runtime.JsonValue | null
     submittedAt: Date | null
+    startedAt: Date
+    timedOut: boolean
+    /**
+     * Set for attempts started through POST /api/quizzes/:id/attempts (server-side clock).
+     */
+    expiresAt: Date | null
   }, ExtArgs["result"]["quizAttempt"]>
   composites: {}
 }
@@ -1142,6 +1401,7 @@ readonly fields: QuizAttemptFieldRefs;
  */
 export interface Prisma__QuizAttemptClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  questions<T extends Prisma.QuizAttempt$questionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QuizAttempt$questionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuizAttemptQuestionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   enrollments<T extends Prisma.EnrollmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EnrollmentDefaultArgs<ExtArgs>>): Prisma.Prisma__EnrollmentClient<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   quizzes<T extends Prisma.QuizDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QuizDefaultArgs<ExtArgs>>): Prisma.Prisma__QuizClient<runtime.Types.Result.GetResult<Prisma.$QuizPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1182,6 +1442,9 @@ export interface QuizAttemptFieldRefs {
   readonly passed: Prisma.FieldRef<"QuizAttempt", 'Boolean'>
   readonly answersJson: Prisma.FieldRef<"QuizAttempt", 'Json'>
   readonly submittedAt: Prisma.FieldRef<"QuizAttempt", 'DateTime'>
+  readonly startedAt: Prisma.FieldRef<"QuizAttempt", 'DateTime'>
+  readonly timedOut: Prisma.FieldRef<"QuizAttempt", 'Boolean'>
+  readonly expiresAt: Prisma.FieldRef<"QuizAttempt", 'DateTime'>
 }
     
 
@@ -1378,6 +1641,11 @@ export type QuizAttemptFindManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Skip the first `n` QuizAttempts.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of QuizAttempts.
+   */
   distinct?: Prisma.QuizAttemptScalarFieldEnum | Prisma.QuizAttemptScalarFieldEnum[]
 }
 
@@ -1522,6 +1790,30 @@ export type QuizAttemptDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many QuizAttempts to delete.
    */
   limit?: number
+}
+
+/**
+ * QuizAttempt.questions
+ */
+export type QuizAttempt$questionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuizAttemptQuestion
+   */
+  select?: Prisma.QuizAttemptQuestionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuizAttemptQuestion
+   */
+  omit?: Prisma.QuizAttemptQuestionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuizAttemptQuestionInclude<ExtArgs> | null
+  where?: Prisma.QuizAttemptQuestionWhereInput
+  orderBy?: Prisma.QuizAttemptQuestionOrderByWithRelationInput | Prisma.QuizAttemptQuestionOrderByWithRelationInput[]
+  cursor?: Prisma.QuizAttemptQuestionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuizAttemptQuestionScalarFieldEnum | Prisma.QuizAttemptQuestionScalarFieldEnum[]
 }
 
 /**

@@ -693,7 +693,18 @@ export async function GET(request) {
                 userId: Number(session.uid),
                 courseId,
             },
-            include: {
+            select: {
+                id: true,
+                userId: true,
+                courseId: true,
+                cohort_id: true,
+                organization_id: true,
+                status: true,
+                progressPercent: true,
+                enrolledAt: true,
+                startedAt: true,
+                completedAt: true,
+                lastActivityAt: true,
                 courses: {
                     select: {
                         id: true,
@@ -820,7 +831,14 @@ export async function GET(request) {
 
         const quizAttempts = await prisma.quizAttempt.findMany({
             where: { enrollmentId: Number(selectedEnrollment.id) },
-            include: { quizzes: true },
+            select: {
+                id: true,
+                quizId: true,
+                score: true,
+                passed: true,
+                submittedAt: true,
+                quizzes: { select: { id: true, title: true } },
+            },
             orderBy: { submittedAt: 'asc' },
         });
 

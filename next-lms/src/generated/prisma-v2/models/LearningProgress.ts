@@ -36,6 +36,9 @@ export type LearningProgressAvgAggregateOutputType = {
   scoreScaled: runtime.Decimal | null
   currentTime: number | null
   duration: number | null
+  watchedSeconds: number | null
+  trackedPositionSec: number | null
+  trackedDurationSec: number | null
 }
 
 export type LearningProgressSumAggregateOutputType = {
@@ -48,6 +51,9 @@ export type LearningProgressSumAggregateOutputType = {
   scoreScaled: runtime.Decimal | null
   currentTime: number | null
   duration: number | null
+  watchedSeconds: number | null
+  trackedPositionSec: number | null
+  trackedDurationSec: number | null
 }
 
 export type LearningProgressMinAggregateOutputType = {
@@ -63,6 +69,10 @@ export type LearningProgressMinAggregateOutputType = {
   completion: boolean | null
   currentTime: number | null
   duration: number | null
+  watchedSeconds: number | null
+  trackedPositionSec: number | null
+  trackedDurationSec: number | null
+  lastBeaconAt: Date | null
 }
 
 export type LearningProgressMaxAggregateOutputType = {
@@ -78,6 +88,10 @@ export type LearningProgressMaxAggregateOutputType = {
   completion: boolean | null
   currentTime: number | null
   duration: number | null
+  watchedSeconds: number | null
+  trackedPositionSec: number | null
+  trackedDurationSec: number | null
+  lastBeaconAt: Date | null
 }
 
 export type LearningProgressCountAggregateOutputType = {
@@ -93,6 +107,10 @@ export type LearningProgressCountAggregateOutputType = {
   completion: number
   currentTime: number
   duration: number
+  watchedSeconds: number
+  trackedPositionSec: number
+  trackedDurationSec: number
+  lastBeaconAt: number
   _all: number
 }
 
@@ -107,6 +125,9 @@ export type LearningProgressAvgAggregateInputType = {
   scoreScaled?: true
   currentTime?: true
   duration?: true
+  watchedSeconds?: true
+  trackedPositionSec?: true
+  trackedDurationSec?: true
 }
 
 export type LearningProgressSumAggregateInputType = {
@@ -119,6 +140,9 @@ export type LearningProgressSumAggregateInputType = {
   scoreScaled?: true
   currentTime?: true
   duration?: true
+  watchedSeconds?: true
+  trackedPositionSec?: true
+  trackedDurationSec?: true
 }
 
 export type LearningProgressMinAggregateInputType = {
@@ -134,6 +158,10 @@ export type LearningProgressMinAggregateInputType = {
   completion?: true
   currentTime?: true
   duration?: true
+  watchedSeconds?: true
+  trackedPositionSec?: true
+  trackedDurationSec?: true
+  lastBeaconAt?: true
 }
 
 export type LearningProgressMaxAggregateInputType = {
@@ -149,6 +177,10 @@ export type LearningProgressMaxAggregateInputType = {
   completion?: true
   currentTime?: true
   duration?: true
+  watchedSeconds?: true
+  trackedPositionSec?: true
+  trackedDurationSec?: true
+  lastBeaconAt?: true
 }
 
 export type LearningProgressCountAggregateInputType = {
@@ -164,6 +196,10 @@ export type LearningProgressCountAggregateInputType = {
   completion?: true
   currentTime?: true
   duration?: true
+  watchedSeconds?: true
+  trackedPositionSec?: true
+  trackedDurationSec?: true
+  lastBeaconAt?: true
   _all?: true
 }
 
@@ -266,6 +302,10 @@ export type LearningProgressGroupByOutputType = {
   completion: boolean
   currentTime: number | null
   duration: number | null
+  watchedSeconds: number
+  trackedPositionSec: number
+  trackedDurationSec: number | null
+  lastBeaconAt: Date | null
   _count: LearningProgressCountAggregateOutputType | null
   _avg: LearningProgressAvgAggregateOutputType | null
   _sum: LearningProgressSumAggregateOutputType | null
@@ -273,7 +313,7 @@ export type LearningProgressGroupByOutputType = {
   _max: LearningProgressMaxAggregateOutputType | null
 }
 
-type GetLearningProgressGroupByPayload<T extends LearningProgressGroupByArgs> = Prisma.PrismaPromise<
+export type GetLearningProgressGroupByPayload<T extends LearningProgressGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<LearningProgressGroupByOutputType, T['by']> &
       {
@@ -304,6 +344,10 @@ export type LearningProgressWhereInput = {
   completion?: Prisma.BoolFilter<"LearningProgress"> | boolean
   currentTime?: Prisma.FloatNullableFilter<"LearningProgress"> | number | null
   duration?: Prisma.FloatNullableFilter<"LearningProgress"> | number | null
+  watchedSeconds?: Prisma.FloatFilter<"LearningProgress"> | number
+  trackedPositionSec?: Prisma.FloatFilter<"LearningProgress"> | number
+  trackedDurationSec?: Prisma.FloatNullableFilter<"LearningProgress"> | number | null
+  lastBeaconAt?: Prisma.DateTimeNullableFilter<"LearningProgress"> | Date | string | null
   enrollments?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
   sections?: Prisma.XOR<Prisma.SectionScalarRelationFilter, Prisma.SectionWhereInput>
 }
@@ -321,6 +365,10 @@ export type LearningProgressOrderByWithRelationInput = {
   completion?: Prisma.SortOrder
   currentTime?: Prisma.SortOrderInput | Prisma.SortOrder
   duration?: Prisma.SortOrderInput | Prisma.SortOrder
+  watchedSeconds?: Prisma.SortOrder
+  trackedPositionSec?: Prisma.SortOrder
+  trackedDurationSec?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastBeaconAt?: Prisma.SortOrderInput | Prisma.SortOrder
   enrollments?: Prisma.EnrollmentOrderByWithRelationInput
   sections?: Prisma.SectionOrderByWithRelationInput
 }
@@ -342,6 +390,10 @@ export type LearningProgressWhereUniqueInput = Prisma.AtLeast<{
   completion?: Prisma.BoolFilter<"LearningProgress"> | boolean
   currentTime?: Prisma.FloatNullableFilter<"LearningProgress"> | number | null
   duration?: Prisma.FloatNullableFilter<"LearningProgress"> | number | null
+  watchedSeconds?: Prisma.FloatFilter<"LearningProgress"> | number
+  trackedPositionSec?: Prisma.FloatFilter<"LearningProgress"> | number
+  trackedDurationSec?: Prisma.FloatNullableFilter<"LearningProgress"> | number | null
+  lastBeaconAt?: Prisma.DateTimeNullableFilter<"LearningProgress"> | Date | string | null
   enrollments?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
   sections?: Prisma.XOR<Prisma.SectionScalarRelationFilter, Prisma.SectionWhereInput>
 }, "id" | "enrollmentId_sectionId">
@@ -359,6 +411,10 @@ export type LearningProgressOrderByWithAggregationInput = {
   completion?: Prisma.SortOrder
   currentTime?: Prisma.SortOrderInput | Prisma.SortOrder
   duration?: Prisma.SortOrderInput | Prisma.SortOrder
+  watchedSeconds?: Prisma.SortOrder
+  trackedPositionSec?: Prisma.SortOrder
+  trackedDurationSec?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastBeaconAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.LearningProgressCountOrderByAggregateInput
   _avg?: Prisma.LearningProgressAvgOrderByAggregateInput
   _max?: Prisma.LearningProgressMaxOrderByAggregateInput
@@ -382,6 +438,10 @@ export type LearningProgressScalarWhereWithAggregatesInput = {
   completion?: Prisma.BoolWithAggregatesFilter<"LearningProgress"> | boolean
   currentTime?: Prisma.FloatNullableWithAggregatesFilter<"LearningProgress"> | number | null
   duration?: Prisma.FloatNullableWithAggregatesFilter<"LearningProgress"> | number | null
+  watchedSeconds?: Prisma.FloatWithAggregatesFilter<"LearningProgress"> | number
+  trackedPositionSec?: Prisma.FloatWithAggregatesFilter<"LearningProgress"> | number
+  trackedDurationSec?: Prisma.FloatNullableWithAggregatesFilter<"LearningProgress"> | number | null
+  lastBeaconAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LearningProgress"> | Date | string | null
 }
 
 export type LearningProgressCreateInput = {
@@ -394,6 +454,10 @@ export type LearningProgressCreateInput = {
   completion?: boolean
   currentTime?: number | null
   duration?: number | null
+  watchedSeconds?: number
+  trackedPositionSec?: number
+  trackedDurationSec?: number | null
+  lastBeaconAt?: Date | string | null
   enrollments: Prisma.EnrollmentCreateNestedOneWithoutLearning_progressInput
   sections: Prisma.SectionCreateNestedOneWithoutLearning_progressInput
 }
@@ -411,6 +475,10 @@ export type LearningProgressUncheckedCreateInput = {
   completion?: boolean
   currentTime?: number | null
   duration?: number | null
+  watchedSeconds?: number
+  trackedPositionSec?: number
+  trackedDurationSec?: number | null
+  lastBeaconAt?: Date | string | null
 }
 
 export type LearningProgressUpdateInput = {
@@ -423,6 +491,10 @@ export type LearningProgressUpdateInput = {
   completion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentTime?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  watchedSeconds?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedPositionSec?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedDurationSec?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lastBeaconAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   enrollments?: Prisma.EnrollmentUpdateOneRequiredWithoutLearning_progressNestedInput
   sections?: Prisma.SectionUpdateOneRequiredWithoutLearning_progressNestedInput
 }
@@ -440,6 +512,10 @@ export type LearningProgressUncheckedUpdateInput = {
   completion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentTime?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  watchedSeconds?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedPositionSec?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedDurationSec?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lastBeaconAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type LearningProgressCreateManyInput = {
@@ -455,6 +531,10 @@ export type LearningProgressCreateManyInput = {
   completion?: boolean
   currentTime?: number | null
   duration?: number | null
+  watchedSeconds?: number
+  trackedPositionSec?: number
+  trackedDurationSec?: number | null
+  lastBeaconAt?: Date | string | null
 }
 
 export type LearningProgressUpdateManyMutationInput = {
@@ -467,6 +547,10 @@ export type LearningProgressUpdateManyMutationInput = {
   completion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentTime?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  watchedSeconds?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedPositionSec?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedDurationSec?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lastBeaconAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type LearningProgressUncheckedUpdateManyInput = {
@@ -482,6 +566,10 @@ export type LearningProgressUncheckedUpdateManyInput = {
   completion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentTime?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  watchedSeconds?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedPositionSec?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedDurationSec?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lastBeaconAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type LearningProgressListRelationFilter = {
@@ -512,6 +600,10 @@ export type LearningProgressCountOrderByAggregateInput = {
   completion?: Prisma.SortOrder
   currentTime?: Prisma.SortOrder
   duration?: Prisma.SortOrder
+  watchedSeconds?: Prisma.SortOrder
+  trackedPositionSec?: Prisma.SortOrder
+  trackedDurationSec?: Prisma.SortOrder
+  lastBeaconAt?: Prisma.SortOrder
 }
 
 export type LearningProgressAvgOrderByAggregateInput = {
@@ -524,6 +616,9 @@ export type LearningProgressAvgOrderByAggregateInput = {
   scoreScaled?: Prisma.SortOrder
   currentTime?: Prisma.SortOrder
   duration?: Prisma.SortOrder
+  watchedSeconds?: Prisma.SortOrder
+  trackedPositionSec?: Prisma.SortOrder
+  trackedDurationSec?: Prisma.SortOrder
 }
 
 export type LearningProgressMaxOrderByAggregateInput = {
@@ -539,6 +634,10 @@ export type LearningProgressMaxOrderByAggregateInput = {
   completion?: Prisma.SortOrder
   currentTime?: Prisma.SortOrder
   duration?: Prisma.SortOrder
+  watchedSeconds?: Prisma.SortOrder
+  trackedPositionSec?: Prisma.SortOrder
+  trackedDurationSec?: Prisma.SortOrder
+  lastBeaconAt?: Prisma.SortOrder
 }
 
 export type LearningProgressMinOrderByAggregateInput = {
@@ -554,6 +653,10 @@ export type LearningProgressMinOrderByAggregateInput = {
   completion?: Prisma.SortOrder
   currentTime?: Prisma.SortOrder
   duration?: Prisma.SortOrder
+  watchedSeconds?: Prisma.SortOrder
+  trackedPositionSec?: Prisma.SortOrder
+  trackedDurationSec?: Prisma.SortOrder
+  lastBeaconAt?: Prisma.SortOrder
 }
 
 export type LearningProgressSumOrderByAggregateInput = {
@@ -566,6 +669,9 @@ export type LearningProgressSumOrderByAggregateInput = {
   scoreScaled?: Prisma.SortOrder
   currentTime?: Prisma.SortOrder
   duration?: Prisma.SortOrder
+  watchedSeconds?: Prisma.SortOrder
+  trackedPositionSec?: Prisma.SortOrder
+  trackedDurationSec?: Prisma.SortOrder
 }
 
 export type LearningProgressCreateNestedManyWithoutSectionsInput = {
@@ -656,16 +762,16 @@ export type Enumlearning_progress_statusFieldUpdateOperationsInput = {
   set?: $Enums.learning_progress_status
 }
 
-export type NullableDecimalFieldUpdateOperationsInput = {
-  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
-}
-
 export type NullableFloatFieldUpdateOperationsInput = {
   set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type FloatFieldUpdateOperationsInput = {
+  set?: number
   increment?: number
   decrement?: number
   multiply?: number
@@ -682,6 +788,10 @@ export type LearningProgressCreateWithoutSectionsInput = {
   completion?: boolean
   currentTime?: number | null
   duration?: number | null
+  watchedSeconds?: number
+  trackedPositionSec?: number
+  trackedDurationSec?: number | null
+  lastBeaconAt?: Date | string | null
   enrollments: Prisma.EnrollmentCreateNestedOneWithoutLearning_progressInput
 }
 
@@ -696,6 +806,10 @@ export type LearningProgressUncheckedCreateWithoutSectionsInput = {
   completion?: boolean
   currentTime?: number | null
   duration?: number | null
+  watchedSeconds?: number
+  trackedPositionSec?: number
+  trackedDurationSec?: number | null
+  lastBeaconAt?: Date | string | null
 }
 
 export type LearningProgressCreateOrConnectWithoutSectionsInput = {
@@ -740,6 +854,10 @@ export type LearningProgressScalarWhereInput = {
   completion?: Prisma.BoolFilter<"LearningProgress"> | boolean
   currentTime?: Prisma.FloatNullableFilter<"LearningProgress"> | number | null
   duration?: Prisma.FloatNullableFilter<"LearningProgress"> | number | null
+  watchedSeconds?: Prisma.FloatFilter<"LearningProgress"> | number
+  trackedPositionSec?: Prisma.FloatFilter<"LearningProgress"> | number
+  trackedDurationSec?: Prisma.FloatNullableFilter<"LearningProgress"> | number | null
+  lastBeaconAt?: Prisma.DateTimeNullableFilter<"LearningProgress"> | Date | string | null
 }
 
 export type LearningProgressCreateWithoutEnrollmentsInput = {
@@ -752,6 +870,10 @@ export type LearningProgressCreateWithoutEnrollmentsInput = {
   completion?: boolean
   currentTime?: number | null
   duration?: number | null
+  watchedSeconds?: number
+  trackedPositionSec?: number
+  trackedDurationSec?: number | null
+  lastBeaconAt?: Date | string | null
   sections: Prisma.SectionCreateNestedOneWithoutLearning_progressInput
 }
 
@@ -766,6 +888,10 @@ export type LearningProgressUncheckedCreateWithoutEnrollmentsInput = {
   completion?: boolean
   currentTime?: number | null
   duration?: number | null
+  watchedSeconds?: number
+  trackedPositionSec?: number
+  trackedDurationSec?: number | null
+  lastBeaconAt?: Date | string | null
 }
 
 export type LearningProgressCreateOrConnectWithoutEnrollmentsInput = {
@@ -805,6 +931,10 @@ export type LearningProgressCreateManySectionsInput = {
   completion?: boolean
   currentTime?: number | null
   duration?: number | null
+  watchedSeconds?: number
+  trackedPositionSec?: number
+  trackedDurationSec?: number | null
+  lastBeaconAt?: Date | string | null
 }
 
 export type LearningProgressUpdateWithoutSectionsInput = {
@@ -817,6 +947,10 @@ export type LearningProgressUpdateWithoutSectionsInput = {
   completion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentTime?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  watchedSeconds?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedPositionSec?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedDurationSec?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lastBeaconAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   enrollments?: Prisma.EnrollmentUpdateOneRequiredWithoutLearning_progressNestedInput
 }
 
@@ -831,6 +965,10 @@ export type LearningProgressUncheckedUpdateWithoutSectionsInput = {
   completion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentTime?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  watchedSeconds?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedPositionSec?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedDurationSec?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lastBeaconAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type LearningProgressUncheckedUpdateManyWithoutSectionsInput = {
@@ -844,6 +982,10 @@ export type LearningProgressUncheckedUpdateManyWithoutSectionsInput = {
   completion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentTime?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  watchedSeconds?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedPositionSec?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedDurationSec?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lastBeaconAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type LearningProgressCreateManyEnrollmentsInput = {
@@ -857,6 +999,10 @@ export type LearningProgressCreateManyEnrollmentsInput = {
   completion?: boolean
   currentTime?: number | null
   duration?: number | null
+  watchedSeconds?: number
+  trackedPositionSec?: number
+  trackedDurationSec?: number | null
+  lastBeaconAt?: Date | string | null
 }
 
 export type LearningProgressUpdateWithoutEnrollmentsInput = {
@@ -869,6 +1015,10 @@ export type LearningProgressUpdateWithoutEnrollmentsInput = {
   completion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentTime?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  watchedSeconds?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedPositionSec?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedDurationSec?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lastBeaconAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sections?: Prisma.SectionUpdateOneRequiredWithoutLearning_progressNestedInput
 }
 
@@ -883,6 +1033,10 @@ export type LearningProgressUncheckedUpdateWithoutEnrollmentsInput = {
   completion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentTime?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  watchedSeconds?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedPositionSec?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedDurationSec?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lastBeaconAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type LearningProgressUncheckedUpdateManyWithoutEnrollmentsInput = {
@@ -896,6 +1050,10 @@ export type LearningProgressUncheckedUpdateManyWithoutEnrollmentsInput = {
   completion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   currentTime?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   duration?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  watchedSeconds?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedPositionSec?: Prisma.FloatFieldUpdateOperationsInput | number
+  trackedDurationSec?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  lastBeaconAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -913,6 +1071,10 @@ export type LearningProgressSelect<ExtArgs extends runtime.Types.Extensions.Inte
   completion?: boolean
   currentTime?: boolean
   duration?: boolean
+  watchedSeconds?: boolean
+  trackedPositionSec?: boolean
+  trackedDurationSec?: boolean
+  lastBeaconAt?: boolean
   enrollments?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
   sections?: boolean | Prisma.SectionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["learningProgress"]>
@@ -932,9 +1094,13 @@ export type LearningProgressSelectScalar = {
   completion?: boolean
   currentTime?: boolean
   duration?: boolean
+  watchedSeconds?: boolean
+  trackedPositionSec?: boolean
+  trackedDurationSec?: boolean
+  lastBeaconAt?: boolean
 }
 
-export type LearningProgressOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enrollmentId" | "courseId" | "sectionId" | "status" | "progressPercent" | "scoreRaw" | "scoreScaled" | "success" | "completion" | "currentTime" | "duration", ExtArgs["result"]["learningProgress"]>
+export type LearningProgressOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enrollmentId" | "courseId" | "sectionId" | "status" | "progressPercent" | "scoreRaw" | "scoreScaled" | "success" | "completion" | "currentTime" | "duration" | "watchedSeconds" | "trackedPositionSec" | "trackedDurationSec" | "lastBeaconAt", ExtArgs["result"]["learningProgress"]>
 export type LearningProgressInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollments?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
   sections?: boolean | Prisma.SectionDefaultArgs<ExtArgs>
@@ -959,6 +1125,10 @@ export type $LearningProgressPayload<ExtArgs extends runtime.Types.Extensions.In
     completion: boolean
     currentTime: number | null
     duration: number | null
+    watchedSeconds: number
+    trackedPositionSec: number
+    trackedDurationSec: number | null
+    lastBeaconAt: Date | null
   }, ExtArgs["result"]["learningProgress"]>
   composites: {}
 }
@@ -1342,6 +1512,10 @@ export interface LearningProgressFieldRefs {
   readonly completion: Prisma.FieldRef<"LearningProgress", 'Boolean'>
   readonly currentTime: Prisma.FieldRef<"LearningProgress", 'Float'>
   readonly duration: Prisma.FieldRef<"LearningProgress", 'Float'>
+  readonly watchedSeconds: Prisma.FieldRef<"LearningProgress", 'Float'>
+  readonly trackedPositionSec: Prisma.FieldRef<"LearningProgress", 'Float'>
+  readonly trackedDurationSec: Prisma.FieldRef<"LearningProgress", 'Float'>
+  readonly lastBeaconAt: Prisma.FieldRef<"LearningProgress", 'DateTime'>
 }
     
 
@@ -1538,6 +1712,11 @@ export type LearningProgressFindManyArgs<ExtArgs extends runtime.Types.Extension
    * Skip the first `n` LearningProgresses.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of LearningProgresses.
+   */
   distinct?: Prisma.LearningProgressScalarFieldEnum | Prisma.LearningProgressScalarFieldEnum[]
 }
 

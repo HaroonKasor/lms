@@ -56,6 +56,9 @@ export type EnrollmentMinAggregateOutputType = {
   startedAt: Date | null
   completedAt: Date | null
   lastActivityAt: Date | null
+  learningStartAt: Date | null
+  learningEndAt: Date | null
+  statusReason: string | null
 }
 
 export type EnrollmentMaxAggregateOutputType = {
@@ -70,6 +73,9 @@ export type EnrollmentMaxAggregateOutputType = {
   startedAt: Date | null
   completedAt: Date | null
   lastActivityAt: Date | null
+  learningStartAt: Date | null
+  learningEndAt: Date | null
+  statusReason: string | null
 }
 
 export type EnrollmentCountAggregateOutputType = {
@@ -84,6 +90,9 @@ export type EnrollmentCountAggregateOutputType = {
   startedAt: number
   completedAt: number
   lastActivityAt: number
+  learningStartAt: number
+  learningEndAt: number
+  statusReason: number
   _all: number
 }
 
@@ -118,6 +127,9 @@ export type EnrollmentMinAggregateInputType = {
   startedAt?: true
   completedAt?: true
   lastActivityAt?: true
+  learningStartAt?: true
+  learningEndAt?: true
+  statusReason?: true
 }
 
 export type EnrollmentMaxAggregateInputType = {
@@ -132,6 +144,9 @@ export type EnrollmentMaxAggregateInputType = {
   startedAt?: true
   completedAt?: true
   lastActivityAt?: true
+  learningStartAt?: true
+  learningEndAt?: true
+  statusReason?: true
 }
 
 export type EnrollmentCountAggregateInputType = {
@@ -146,6 +161,9 @@ export type EnrollmentCountAggregateInputType = {
   startedAt?: true
   completedAt?: true
   lastActivityAt?: true
+  learningStartAt?: true
+  learningEndAt?: true
+  statusReason?: true
   _all?: true
 }
 
@@ -247,6 +265,9 @@ export type EnrollmentGroupByOutputType = {
   startedAt: Date | null
   completedAt: Date | null
   lastActivityAt: Date | null
+  learningStartAt: Date | null
+  learningEndAt: Date | null
+  statusReason: string | null
   _count: EnrollmentCountAggregateOutputType | null
   _avg: EnrollmentAvgAggregateOutputType | null
   _sum: EnrollmentSumAggregateOutputType | null
@@ -254,7 +275,7 @@ export type EnrollmentGroupByOutputType = {
   _max: EnrollmentMaxAggregateOutputType | null
 }
 
-type GetEnrollmentGroupByPayload<T extends EnrollmentGroupByArgs> = Prisma.PrismaPromise<
+export type GetEnrollmentGroupByPayload<T extends EnrollmentGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<EnrollmentGroupByOutputType, T['by']> &
       {
@@ -284,6 +305,9 @@ export type EnrollmentWhereInput = {
   startedAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
   lastActivityAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
+  learningStartAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
+  learningEndAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
+  statusReason?: Prisma.StringNullableFilter<"Enrollment"> | string | null
   certificates?: Prisma.XOR<Prisma.CertificateNullableScalarRelationFilter, Prisma.CertificateWhereInput> | null
   course_reviews?: Prisma.Course_reviewsListRelationFilter
   cohorts?: Prisma.XOR<Prisma.CohortsNullableScalarRelationFilter, Prisma.cohortsWhereInput> | null
@@ -293,6 +317,8 @@ export type EnrollmentWhereInput = {
   quiz_attempts?: Prisma.QuizAttemptListRelationFilter
   xapiRegistrations?: Prisma.XOR<Prisma.XapiRegistrationNullableScalarRelationFilter, Prisma.XapiRegistrationWhereInput> | null
   xapiStatements?: Prisma.XapiStatementListRelationFilter
+  certificateRequest?: Prisma.XOR<Prisma.CertificateRequestNullableScalarRelationFilter, Prisma.CertificateRequestWhereInput> | null
+  questionnaireResponses?: Prisma.QuestionnaireResponseListRelationFilter
 }
 
 export type EnrollmentOrderByWithRelationInput = {
@@ -307,6 +333,9 @@ export type EnrollmentOrderByWithRelationInput = {
   startedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  learningStartAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  learningEndAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  statusReason?: Prisma.SortOrderInput | Prisma.SortOrder
   certificates?: Prisma.CertificateOrderByWithRelationInput
   course_reviews?: Prisma.course_reviewsOrderByRelationAggregateInput
   cohorts?: Prisma.cohortsOrderByWithRelationInput
@@ -316,6 +345,9 @@ export type EnrollmentOrderByWithRelationInput = {
   quiz_attempts?: Prisma.QuizAttemptOrderByRelationAggregateInput
   xapiRegistrations?: Prisma.XapiRegistrationOrderByWithRelationInput
   xapiStatements?: Prisma.XapiStatementOrderByRelationAggregateInput
+  certificateRequest?: Prisma.CertificateRequestOrderByWithRelationInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseOrderByRelationAggregateInput
+  _relevance?: Prisma.EnrollmentOrderByRelevanceInput
 }
 
 export type EnrollmentWhereUniqueInput = Prisma.AtLeast<{
@@ -336,6 +368,9 @@ export type EnrollmentWhereUniqueInput = Prisma.AtLeast<{
   startedAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
   lastActivityAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
+  learningStartAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
+  learningEndAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
+  statusReason?: Prisma.StringNullableFilter<"Enrollment"> | string | null
   certificates?: Prisma.XOR<Prisma.CertificateNullableScalarRelationFilter, Prisma.CertificateWhereInput> | null
   course_reviews?: Prisma.Course_reviewsListRelationFilter
   cohorts?: Prisma.XOR<Prisma.CohortsNullableScalarRelationFilter, Prisma.cohortsWhereInput> | null
@@ -345,6 +380,8 @@ export type EnrollmentWhereUniqueInput = Prisma.AtLeast<{
   quiz_attempts?: Prisma.QuizAttemptListRelationFilter
   xapiRegistrations?: Prisma.XOR<Prisma.XapiRegistrationNullableScalarRelationFilter, Prisma.XapiRegistrationWhereInput> | null
   xapiStatements?: Prisma.XapiStatementListRelationFilter
+  certificateRequest?: Prisma.XOR<Prisma.CertificateRequestNullableScalarRelationFilter, Prisma.CertificateRequestWhereInput> | null
+  questionnaireResponses?: Prisma.QuestionnaireResponseListRelationFilter
 }, "id" | "id_courseId" | "id_courseId_userId" | "userId_courseId_organization_id">
 
 export type EnrollmentOrderByWithAggregationInput = {
@@ -359,6 +396,9 @@ export type EnrollmentOrderByWithAggregationInput = {
   startedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  learningStartAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  learningEndAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  statusReason?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.EnrollmentCountOrderByAggregateInput
   _avg?: Prisma.EnrollmentAvgOrderByAggregateInput
   _max?: Prisma.EnrollmentMaxOrderByAggregateInput
@@ -381,6 +421,9 @@ export type EnrollmentScalarWhereWithAggregatesInput = {
   startedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Enrollment"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Enrollment"> | Date | string | null
   lastActivityAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Enrollment"> | Date | string | null
+  learningStartAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Enrollment"> | Date | string | null
+  learningEndAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Enrollment"> | Date | string | null
+  statusReason?: Prisma.StringNullableWithAggregatesFilter<"Enrollment"> | string | null
 }
 
 export type EnrollmentCreateInput = {
@@ -391,6 +434,9 @@ export type EnrollmentCreateInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateCreateNestedOneWithoutEnrollmentInput
   course_reviews?: Prisma.course_reviewsCreateNestedManyWithoutEnrollmentsInput
   cohorts?: Prisma.cohortsCreateNestedOneWithoutEnrollmentsInput
@@ -400,6 +446,8 @@ export type EnrollmentCreateInput = {
   quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationCreateNestedOneWithoutEnrollmentInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateInput = {
@@ -414,12 +462,17 @@ export type EnrollmentUncheckedCreateInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateUncheckedCreateNestedOneWithoutEnrollmentInput
   course_reviews?: Prisma.course_reviewsUncheckedCreateNestedManyWithoutEnrollmentsInput
   learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutEnrollmentsInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedCreateNestedOneWithoutEnrollmentInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUpdateInput = {
@@ -430,6 +483,9 @@ export type EnrollmentUpdateInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUpdateOneWithoutEnrollmentNestedInput
   course_reviews?: Prisma.course_reviewsUpdateManyWithoutEnrollmentsNestedInput
   cohorts?: Prisma.cohortsUpdateOneWithoutEnrollmentsNestedInput
@@ -439,6 +495,8 @@ export type EnrollmentUpdateInput = {
   quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUpdateOneWithoutEnrollmentNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateInput = {
@@ -453,12 +511,17 @@ export type EnrollmentUncheckedUpdateInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
   course_reviews?: Prisma.course_reviewsUncheckedUpdateManyWithoutEnrollmentsNestedInput
   learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutEnrollmentsNestedInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedUpdateOneWithoutEnrollmentNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateManyInput = {
@@ -473,6 +536,9 @@ export type EnrollmentCreateManyInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
 }
 
 export type EnrollmentUpdateManyMutationInput = {
@@ -483,6 +549,9 @@ export type EnrollmentUpdateManyMutationInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EnrollmentUncheckedUpdateManyInput = {
@@ -497,6 +566,9 @@ export type EnrollmentUncheckedUpdateManyInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EnrollmentListRelationFilter = {
@@ -507,6 +579,12 @@ export type EnrollmentListRelationFilter = {
 
 export type EnrollmentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type EnrollmentOrderByRelevanceInput = {
+  fields: Prisma.EnrollmentOrderByRelevanceFieldEnum | Prisma.EnrollmentOrderByRelevanceFieldEnum[]
+  sort: Prisma.SortOrder
+  search: string
 }
 
 export type EnrollmentIdCourseIdCompoundUniqueInput = {
@@ -538,6 +616,9 @@ export type EnrollmentCountOrderByAggregateInput = {
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
+  learningStartAt?: Prisma.SortOrder
+  learningEndAt?: Prisma.SortOrder
+  statusReason?: Prisma.SortOrder
 }
 
 export type EnrollmentAvgOrderByAggregateInput = {
@@ -561,6 +642,9 @@ export type EnrollmentMaxOrderByAggregateInput = {
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
+  learningStartAt?: Prisma.SortOrder
+  learningEndAt?: Prisma.SortOrder
+  statusReason?: Prisma.SortOrder
 }
 
 export type EnrollmentMinOrderByAggregateInput = {
@@ -575,6 +659,9 @@ export type EnrollmentMinOrderByAggregateInput = {
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
+  learningStartAt?: Prisma.SortOrder
+  learningEndAt?: Prisma.SortOrder
+  statusReason?: Prisma.SortOrder
 }
 
 export type EnrollmentSumOrderByAggregateInput = {
@@ -589,6 +676,11 @@ export type EnrollmentSumOrderByAggregateInput = {
 export type EnrollmentScalarRelationFilter = {
   is?: Prisma.EnrollmentWhereInput
   isNot?: Prisma.EnrollmentWhereInput
+}
+
+export type EnrollmentNullableScalarRelationFilter = {
+  is?: Prisma.EnrollmentWhereInput | null
+  isNot?: Prisma.EnrollmentWhereInput | null
 }
 
 export type EnrollmentCreateNestedManyWithoutCoursesInput = {
@@ -679,12 +771,44 @@ export type EnrollmentCreateNestedOneWithoutCertificatesInput = {
   connect?: Prisma.EnrollmentWhereUniqueInput
 }
 
-export type EnrollmentUpdateOneRequiredWithoutCertificatesNestedInput = {
+export type EnrollmentUpdateOneWithoutCertificatesNestedInput = {
   create?: Prisma.XOR<Prisma.EnrollmentCreateWithoutCertificatesInput, Prisma.EnrollmentUncheckedCreateWithoutCertificatesInput>
   connectOrCreate?: Prisma.EnrollmentCreateOrConnectWithoutCertificatesInput
   upsert?: Prisma.EnrollmentUpsertWithoutCertificatesInput
+  disconnect?: Prisma.EnrollmentWhereInput | boolean
+  delete?: Prisma.EnrollmentWhereInput | boolean
   connect?: Prisma.EnrollmentWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.EnrollmentUpdateToOneWithWhereWithoutCertificatesInput, Prisma.EnrollmentUpdateWithoutCertificatesInput>, Prisma.EnrollmentUncheckedUpdateWithoutCertificatesInput>
+}
+
+export type EnrollmentCreateNestedOneWithoutCertificateRequestInput = {
+  create?: Prisma.XOR<Prisma.EnrollmentCreateWithoutCertificateRequestInput, Prisma.EnrollmentUncheckedCreateWithoutCertificateRequestInput>
+  connectOrCreate?: Prisma.EnrollmentCreateOrConnectWithoutCertificateRequestInput
+  connect?: Prisma.EnrollmentWhereUniqueInput
+}
+
+export type EnrollmentUpdateOneRequiredWithoutCertificateRequestNestedInput = {
+  create?: Prisma.XOR<Prisma.EnrollmentCreateWithoutCertificateRequestInput, Prisma.EnrollmentUncheckedCreateWithoutCertificateRequestInput>
+  connectOrCreate?: Prisma.EnrollmentCreateOrConnectWithoutCertificateRequestInput
+  upsert?: Prisma.EnrollmentUpsertWithoutCertificateRequestInput
+  connect?: Prisma.EnrollmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EnrollmentUpdateToOneWithWhereWithoutCertificateRequestInput, Prisma.EnrollmentUpdateWithoutCertificateRequestInput>, Prisma.EnrollmentUncheckedUpdateWithoutCertificateRequestInput>
+}
+
+export type EnrollmentCreateNestedOneWithoutQuestionnaireResponsesInput = {
+  create?: Prisma.XOR<Prisma.EnrollmentCreateWithoutQuestionnaireResponsesInput, Prisma.EnrollmentUncheckedCreateWithoutQuestionnaireResponsesInput>
+  connectOrCreate?: Prisma.EnrollmentCreateOrConnectWithoutQuestionnaireResponsesInput
+  connect?: Prisma.EnrollmentWhereUniqueInput
+}
+
+export type EnrollmentUpdateOneWithoutQuestionnaireResponsesNestedInput = {
+  create?: Prisma.XOR<Prisma.EnrollmentCreateWithoutQuestionnaireResponsesInput, Prisma.EnrollmentUncheckedCreateWithoutQuestionnaireResponsesInput>
+  connectOrCreate?: Prisma.EnrollmentCreateOrConnectWithoutQuestionnaireResponsesInput
+  upsert?: Prisma.EnrollmentUpsertWithoutQuestionnaireResponsesInput
+  disconnect?: Prisma.EnrollmentWhereInput | boolean
+  delete?: Prisma.EnrollmentWhereInput | boolean
+  connect?: Prisma.EnrollmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EnrollmentUpdateToOneWithWhereWithoutQuestionnaireResponsesInput, Prisma.EnrollmentUpdateWithoutQuestionnaireResponsesInput>, Prisma.EnrollmentUncheckedUpdateWithoutQuestionnaireResponsesInput>
 }
 
 export type EnrollmentCreateNestedOneWithoutXapiRegistrationsInput = {
@@ -821,6 +945,9 @@ export type EnrollmentCreateWithoutCoursesInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateCreateNestedOneWithoutEnrollmentInput
   course_reviews?: Prisma.course_reviewsCreateNestedManyWithoutEnrollmentsInput
   cohorts?: Prisma.cohortsCreateNestedOneWithoutEnrollmentsInput
@@ -829,6 +956,8 @@ export type EnrollmentCreateWithoutCoursesInput = {
   quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationCreateNestedOneWithoutEnrollmentInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutCoursesInput = {
@@ -841,12 +970,17 @@ export type EnrollmentUncheckedCreateWithoutCoursesInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateUncheckedCreateNestedOneWithoutEnrollmentInput
   course_reviews?: Prisma.course_reviewsUncheckedCreateNestedManyWithoutEnrollmentsInput
   learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutEnrollmentsInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedCreateNestedOneWithoutEnrollmentInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutCoursesInput = {
@@ -890,6 +1024,9 @@ export type EnrollmentScalarWhereInput = {
   startedAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
   lastActivityAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
+  learningStartAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
+  learningEndAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
+  statusReason?: Prisma.StringNullableFilter<"Enrollment"> | string | null
 }
 
 export type EnrollmentCreateWithoutLearning_progressInput = {
@@ -900,6 +1037,9 @@ export type EnrollmentCreateWithoutLearning_progressInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateCreateNestedOneWithoutEnrollmentInput
   course_reviews?: Prisma.course_reviewsCreateNestedManyWithoutEnrollmentsInput
   cohorts?: Prisma.cohortsCreateNestedOneWithoutEnrollmentsInput
@@ -908,6 +1048,8 @@ export type EnrollmentCreateWithoutLearning_progressInput = {
   quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationCreateNestedOneWithoutEnrollmentInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutLearning_progressInput = {
@@ -922,11 +1064,16 @@ export type EnrollmentUncheckedCreateWithoutLearning_progressInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateUncheckedCreateNestedOneWithoutEnrollmentInput
   course_reviews?: Prisma.course_reviewsUncheckedCreateNestedManyWithoutEnrollmentsInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedCreateNestedOneWithoutEnrollmentInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutLearning_progressInput = {
@@ -953,6 +1100,9 @@ export type EnrollmentUpdateWithoutLearning_progressInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUpdateOneWithoutEnrollmentNestedInput
   course_reviews?: Prisma.course_reviewsUpdateManyWithoutEnrollmentsNestedInput
   cohorts?: Prisma.cohortsUpdateOneWithoutEnrollmentsNestedInput
@@ -961,6 +1111,8 @@ export type EnrollmentUpdateWithoutLearning_progressInput = {
   quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUpdateOneWithoutEnrollmentNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutLearning_progressInput = {
@@ -975,11 +1127,16 @@ export type EnrollmentUncheckedUpdateWithoutLearning_progressInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
   course_reviews?: Prisma.course_reviewsUncheckedUpdateManyWithoutEnrollmentsNestedInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedUpdateOneWithoutEnrollmentNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutQuiz_attemptsInput = {
@@ -990,6 +1147,9 @@ export type EnrollmentCreateWithoutQuiz_attemptsInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateCreateNestedOneWithoutEnrollmentInput
   course_reviews?: Prisma.course_reviewsCreateNestedManyWithoutEnrollmentsInput
   cohorts?: Prisma.cohortsCreateNestedOneWithoutEnrollmentsInput
@@ -998,6 +1158,8 @@ export type EnrollmentCreateWithoutQuiz_attemptsInput = {
   learning_progress?: Prisma.LearningProgressCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationCreateNestedOneWithoutEnrollmentInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutQuiz_attemptsInput = {
@@ -1012,11 +1174,16 @@ export type EnrollmentUncheckedCreateWithoutQuiz_attemptsInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateUncheckedCreateNestedOneWithoutEnrollmentInput
   course_reviews?: Prisma.course_reviewsUncheckedCreateNestedManyWithoutEnrollmentsInput
   learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedCreateNestedOneWithoutEnrollmentInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutQuiz_attemptsInput = {
@@ -1043,6 +1210,9 @@ export type EnrollmentUpdateWithoutQuiz_attemptsInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUpdateOneWithoutEnrollmentNestedInput
   course_reviews?: Prisma.course_reviewsUpdateManyWithoutEnrollmentsNestedInput
   cohorts?: Prisma.cohortsUpdateOneWithoutEnrollmentsNestedInput
@@ -1051,6 +1221,8 @@ export type EnrollmentUpdateWithoutQuiz_attemptsInput = {
   learning_progress?: Prisma.LearningProgressUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUpdateOneWithoutEnrollmentNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutQuiz_attemptsInput = {
@@ -1065,11 +1237,16 @@ export type EnrollmentUncheckedUpdateWithoutQuiz_attemptsInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
   course_reviews?: Prisma.course_reviewsUncheckedUpdateManyWithoutEnrollmentsNestedInput
   learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedUpdateOneWithoutEnrollmentNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutCertificatesInput = {
@@ -1080,6 +1257,9 @@ export type EnrollmentCreateWithoutCertificatesInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   course_reviews?: Prisma.course_reviewsCreateNestedManyWithoutEnrollmentsInput
   cohorts?: Prisma.cohortsCreateNestedOneWithoutEnrollmentsInput
   courses: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
@@ -1088,6 +1268,8 @@ export type EnrollmentCreateWithoutCertificatesInput = {
   quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationCreateNestedOneWithoutEnrollmentInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutCertificatesInput = {
@@ -1102,11 +1284,16 @@ export type EnrollmentUncheckedCreateWithoutCertificatesInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   course_reviews?: Prisma.course_reviewsUncheckedCreateNestedManyWithoutEnrollmentsInput
   learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutEnrollmentsInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedCreateNestedOneWithoutEnrollmentInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutCertificatesInput = {
@@ -1133,6 +1320,9 @@ export type EnrollmentUpdateWithoutCertificatesInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   course_reviews?: Prisma.course_reviewsUpdateManyWithoutEnrollmentsNestedInput
   cohorts?: Prisma.cohortsUpdateOneWithoutEnrollmentsNestedInput
   courses?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
@@ -1141,6 +1331,8 @@ export type EnrollmentUpdateWithoutCertificatesInput = {
   quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUpdateOneWithoutEnrollmentNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutCertificatesInput = {
@@ -1155,11 +1347,236 @@ export type EnrollmentUncheckedUpdateWithoutCertificatesInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   course_reviews?: Prisma.course_reviewsUncheckedUpdateManyWithoutEnrollmentsNestedInput
   learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutEnrollmentsNestedInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedUpdateOneWithoutEnrollmentNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type EnrollmentCreateWithoutCertificateRequestInput = {
+  id?: bigint | number
+  status?: $Enums.enrollments_status
+  progressPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  enrolledAt?: Date | string
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
+  certificates?: Prisma.CertificateCreateNestedOneWithoutEnrollmentInput
+  course_reviews?: Prisma.course_reviewsCreateNestedManyWithoutEnrollmentsInput
+  cohorts?: Prisma.cohortsCreateNestedOneWithoutEnrollmentsInput
+  courses: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
+  organization_users: Prisma.organization_usersCreateNestedOneWithoutEnrollmentsInput
+  learning_progress?: Prisma.LearningProgressCreateNestedManyWithoutEnrollmentsInput
+  quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentsInput
+  xapiRegistrations?: Prisma.XapiRegistrationCreateNestedOneWithoutEnrollmentInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutEnrollmentInput
+}
+
+export type EnrollmentUncheckedCreateWithoutCertificateRequestInput = {
+  id?: bigint | number
+  userId: bigint | number
+  courseId: bigint | number
+  cohort_id?: bigint | number | null
+  organization_id: bigint | number
+  status?: $Enums.enrollments_status
+  progressPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  enrolledAt?: Date | string
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
+  certificates?: Prisma.CertificateUncheckedCreateNestedOneWithoutEnrollmentInput
+  course_reviews?: Prisma.course_reviewsUncheckedCreateNestedManyWithoutEnrollmentsInput
+  learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutEnrollmentsInput
+  quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutEnrollmentsInput
+  xapiRegistrations?: Prisma.XapiRegistrationUncheckedCreateNestedOneWithoutEnrollmentInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutEnrollmentInput
+}
+
+export type EnrollmentCreateOrConnectWithoutCertificateRequestInput = {
+  where: Prisma.EnrollmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.EnrollmentCreateWithoutCertificateRequestInput, Prisma.EnrollmentUncheckedCreateWithoutCertificateRequestInput>
+}
+
+export type EnrollmentUpsertWithoutCertificateRequestInput = {
+  update: Prisma.XOR<Prisma.EnrollmentUpdateWithoutCertificateRequestInput, Prisma.EnrollmentUncheckedUpdateWithoutCertificateRequestInput>
+  create: Prisma.XOR<Prisma.EnrollmentCreateWithoutCertificateRequestInput, Prisma.EnrollmentUncheckedCreateWithoutCertificateRequestInput>
+  where?: Prisma.EnrollmentWhereInput
+}
+
+export type EnrollmentUpdateToOneWithWhereWithoutCertificateRequestInput = {
+  where?: Prisma.EnrollmentWhereInput
+  data: Prisma.XOR<Prisma.EnrollmentUpdateWithoutCertificateRequestInput, Prisma.EnrollmentUncheckedUpdateWithoutCertificateRequestInput>
+}
+
+export type EnrollmentUpdateWithoutCertificateRequestInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  status?: Prisma.Enumenrollments_statusFieldUpdateOperationsInput | $Enums.enrollments_status
+  progressPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  enrolledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificates?: Prisma.CertificateUpdateOneWithoutEnrollmentNestedInput
+  course_reviews?: Prisma.course_reviewsUpdateManyWithoutEnrollmentsNestedInput
+  cohorts?: Prisma.cohortsUpdateOneWithoutEnrollmentsNestedInput
+  courses?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
+  organization_users?: Prisma.organization_usersUpdateOneRequiredWithoutEnrollmentsNestedInput
+  learning_progress?: Prisma.LearningProgressUpdateManyWithoutEnrollmentsNestedInput
+  quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentsNestedInput
+  xapiRegistrations?: Prisma.XapiRegistrationUpdateOneWithoutEnrollmentNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type EnrollmentUncheckedUpdateWithoutCertificateRequestInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  userId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  courseId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  cohort_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  organization_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  status?: Prisma.Enumenrollments_statusFieldUpdateOperationsInput | $Enums.enrollments_status
+  progressPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  enrolledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificates?: Prisma.CertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
+  course_reviews?: Prisma.course_reviewsUncheckedUpdateManyWithoutEnrollmentsNestedInput
+  learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutEnrollmentsNestedInput
+  quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutEnrollmentsNestedInput
+  xapiRegistrations?: Prisma.XapiRegistrationUncheckedUpdateOneWithoutEnrollmentNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type EnrollmentCreateWithoutQuestionnaireResponsesInput = {
+  id?: bigint | number
+  status?: $Enums.enrollments_status
+  progressPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  enrolledAt?: Date | string
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
+  certificates?: Prisma.CertificateCreateNestedOneWithoutEnrollmentInput
+  course_reviews?: Prisma.course_reviewsCreateNestedManyWithoutEnrollmentsInput
+  cohorts?: Prisma.cohortsCreateNestedOneWithoutEnrollmentsInput
+  courses: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
+  organization_users: Prisma.organization_usersCreateNestedOneWithoutEnrollmentsInput
+  learning_progress?: Prisma.LearningProgressCreateNestedManyWithoutEnrollmentsInput
+  quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentsInput
+  xapiRegistrations?: Prisma.XapiRegistrationCreateNestedOneWithoutEnrollmentInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestCreateNestedOneWithoutEnrollmentInput
+}
+
+export type EnrollmentUncheckedCreateWithoutQuestionnaireResponsesInput = {
+  id?: bigint | number
+  userId: bigint | number
+  courseId: bigint | number
+  cohort_id?: bigint | number | null
+  organization_id: bigint | number
+  status?: $Enums.enrollments_status
+  progressPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  enrolledAt?: Date | string
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
+  certificates?: Prisma.CertificateUncheckedCreateNestedOneWithoutEnrollmentInput
+  course_reviews?: Prisma.course_reviewsUncheckedCreateNestedManyWithoutEnrollmentsInput
+  learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutEnrollmentsInput
+  quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutEnrollmentsInput
+  xapiRegistrations?: Prisma.XapiRegistrationUncheckedCreateNestedOneWithoutEnrollmentInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedCreateNestedOneWithoutEnrollmentInput
+}
+
+export type EnrollmentCreateOrConnectWithoutQuestionnaireResponsesInput = {
+  where: Prisma.EnrollmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.EnrollmentCreateWithoutQuestionnaireResponsesInput, Prisma.EnrollmentUncheckedCreateWithoutQuestionnaireResponsesInput>
+}
+
+export type EnrollmentUpsertWithoutQuestionnaireResponsesInput = {
+  update: Prisma.XOR<Prisma.EnrollmentUpdateWithoutQuestionnaireResponsesInput, Prisma.EnrollmentUncheckedUpdateWithoutQuestionnaireResponsesInput>
+  create: Prisma.XOR<Prisma.EnrollmentCreateWithoutQuestionnaireResponsesInput, Prisma.EnrollmentUncheckedCreateWithoutQuestionnaireResponsesInput>
+  where?: Prisma.EnrollmentWhereInput
+}
+
+export type EnrollmentUpdateToOneWithWhereWithoutQuestionnaireResponsesInput = {
+  where?: Prisma.EnrollmentWhereInput
+  data: Prisma.XOR<Prisma.EnrollmentUpdateWithoutQuestionnaireResponsesInput, Prisma.EnrollmentUncheckedUpdateWithoutQuestionnaireResponsesInput>
+}
+
+export type EnrollmentUpdateWithoutQuestionnaireResponsesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  status?: Prisma.Enumenrollments_statusFieldUpdateOperationsInput | $Enums.enrollments_status
+  progressPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  enrolledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificates?: Prisma.CertificateUpdateOneWithoutEnrollmentNestedInput
+  course_reviews?: Prisma.course_reviewsUpdateManyWithoutEnrollmentsNestedInput
+  cohorts?: Prisma.cohortsUpdateOneWithoutEnrollmentsNestedInput
+  courses?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
+  organization_users?: Prisma.organization_usersUpdateOneRequiredWithoutEnrollmentsNestedInput
+  learning_progress?: Prisma.LearningProgressUpdateManyWithoutEnrollmentsNestedInput
+  quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentsNestedInput
+  xapiRegistrations?: Prisma.XapiRegistrationUpdateOneWithoutEnrollmentNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUpdateOneWithoutEnrollmentNestedInput
+}
+
+export type EnrollmentUncheckedUpdateWithoutQuestionnaireResponsesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  userId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  courseId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  cohort_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  organization_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  status?: Prisma.Enumenrollments_statusFieldUpdateOperationsInput | $Enums.enrollments_status
+  progressPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  enrolledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificates?: Prisma.CertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
+  course_reviews?: Prisma.course_reviewsUncheckedUpdateManyWithoutEnrollmentsNestedInput
+  learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutEnrollmentsNestedInput
+  quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutEnrollmentsNestedInput
+  xapiRegistrations?: Prisma.XapiRegistrationUncheckedUpdateOneWithoutEnrollmentNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedUpdateOneWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutXapiRegistrationsInput = {
@@ -1170,6 +1587,9 @@ export type EnrollmentCreateWithoutXapiRegistrationsInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateCreateNestedOneWithoutEnrollmentInput
   course_reviews?: Prisma.course_reviewsCreateNestedManyWithoutEnrollmentsInput
   cohorts?: Prisma.cohortsCreateNestedOneWithoutEnrollmentsInput
@@ -1178,6 +1598,8 @@ export type EnrollmentCreateWithoutXapiRegistrationsInput = {
   learning_progress?: Prisma.LearningProgressCreateNestedManyWithoutEnrollmentsInput
   quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentsInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutXapiRegistrationsInput = {
@@ -1192,11 +1614,16 @@ export type EnrollmentUncheckedCreateWithoutXapiRegistrationsInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateUncheckedCreateNestedOneWithoutEnrollmentInput
   course_reviews?: Prisma.course_reviewsUncheckedCreateNestedManyWithoutEnrollmentsInput
   learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutEnrollmentsInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutEnrollmentsInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutXapiRegistrationsInput = {
@@ -1223,6 +1650,9 @@ export type EnrollmentUpdateWithoutXapiRegistrationsInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUpdateOneWithoutEnrollmentNestedInput
   course_reviews?: Prisma.course_reviewsUpdateManyWithoutEnrollmentsNestedInput
   cohorts?: Prisma.cohortsUpdateOneWithoutEnrollmentsNestedInput
@@ -1231,6 +1661,8 @@ export type EnrollmentUpdateWithoutXapiRegistrationsInput = {
   learning_progress?: Prisma.LearningProgressUpdateManyWithoutEnrollmentsNestedInput
   quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentsNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutXapiRegistrationsInput = {
@@ -1245,11 +1677,16 @@ export type EnrollmentUncheckedUpdateWithoutXapiRegistrationsInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
   course_reviews?: Prisma.course_reviewsUncheckedUpdateManyWithoutEnrollmentsNestedInput
   learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutEnrollmentsNestedInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutEnrollmentsNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutXapiStatementsInput = {
@@ -1260,6 +1697,9 @@ export type EnrollmentCreateWithoutXapiStatementsInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateCreateNestedOneWithoutEnrollmentInput
   course_reviews?: Prisma.course_reviewsCreateNestedManyWithoutEnrollmentsInput
   cohorts?: Prisma.cohortsCreateNestedOneWithoutEnrollmentsInput
@@ -1268,6 +1708,8 @@ export type EnrollmentCreateWithoutXapiStatementsInput = {
   learning_progress?: Prisma.LearningProgressCreateNestedManyWithoutEnrollmentsInput
   quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationCreateNestedOneWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutXapiStatementsInput = {
@@ -1282,11 +1724,16 @@ export type EnrollmentUncheckedCreateWithoutXapiStatementsInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateUncheckedCreateNestedOneWithoutEnrollmentInput
   course_reviews?: Prisma.course_reviewsUncheckedCreateNestedManyWithoutEnrollmentsInput
   learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutEnrollmentsInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedCreateNestedOneWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutXapiStatementsInput = {
@@ -1313,6 +1760,9 @@ export type EnrollmentUpdateWithoutXapiStatementsInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUpdateOneWithoutEnrollmentNestedInput
   course_reviews?: Prisma.course_reviewsUpdateManyWithoutEnrollmentsNestedInput
   cohorts?: Prisma.cohortsUpdateOneWithoutEnrollmentsNestedInput
@@ -1321,6 +1771,8 @@ export type EnrollmentUpdateWithoutXapiStatementsInput = {
   learning_progress?: Prisma.LearningProgressUpdateManyWithoutEnrollmentsNestedInput
   quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUpdateOneWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutXapiStatementsInput = {
@@ -1335,11 +1787,16 @@ export type EnrollmentUncheckedUpdateWithoutXapiStatementsInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
   course_reviews?: Prisma.course_reviewsUncheckedUpdateManyWithoutEnrollmentsNestedInput
   learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutEnrollmentsNestedInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedUpdateOneWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutCohortsInput = {
@@ -1350,6 +1807,9 @@ export type EnrollmentCreateWithoutCohortsInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateCreateNestedOneWithoutEnrollmentInput
   course_reviews?: Prisma.course_reviewsCreateNestedManyWithoutEnrollmentsInput
   courses: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
@@ -1358,6 +1818,8 @@ export type EnrollmentCreateWithoutCohortsInput = {
   quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationCreateNestedOneWithoutEnrollmentInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutCohortsInput = {
@@ -1369,12 +1831,17 @@ export type EnrollmentUncheckedCreateWithoutCohortsInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateUncheckedCreateNestedOneWithoutEnrollmentInput
   course_reviews?: Prisma.course_reviewsUncheckedCreateNestedManyWithoutEnrollmentsInput
   learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutEnrollmentsInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedCreateNestedOneWithoutEnrollmentInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutCohortsInput = {
@@ -1411,6 +1878,9 @@ export type EnrollmentCreateWithoutCourse_reviewsInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateCreateNestedOneWithoutEnrollmentInput
   cohorts?: Prisma.cohortsCreateNestedOneWithoutEnrollmentsInput
   courses: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
@@ -1419,6 +1889,8 @@ export type EnrollmentCreateWithoutCourse_reviewsInput = {
   quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationCreateNestedOneWithoutEnrollmentInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutCourse_reviewsInput = {
@@ -1433,11 +1905,16 @@ export type EnrollmentUncheckedCreateWithoutCourse_reviewsInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateUncheckedCreateNestedOneWithoutEnrollmentInput
   learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutEnrollmentsInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedCreateNestedOneWithoutEnrollmentInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutCourse_reviewsInput = {
@@ -1464,6 +1941,9 @@ export type EnrollmentUpdateWithoutCourse_reviewsInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUpdateOneWithoutEnrollmentNestedInput
   cohorts?: Prisma.cohortsUpdateOneWithoutEnrollmentsNestedInput
   courses?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
@@ -1472,6 +1952,8 @@ export type EnrollmentUpdateWithoutCourse_reviewsInput = {
   quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUpdateOneWithoutEnrollmentNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutCourse_reviewsInput = {
@@ -1486,11 +1968,16 @@ export type EnrollmentUncheckedUpdateWithoutCourse_reviewsInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
   learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutEnrollmentsNestedInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedUpdateOneWithoutEnrollmentNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutOrganization_usersInput = {
@@ -1501,6 +1988,9 @@ export type EnrollmentCreateWithoutOrganization_usersInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateCreateNestedOneWithoutEnrollmentInput
   course_reviews?: Prisma.course_reviewsCreateNestedManyWithoutEnrollmentsInput
   cohorts?: Prisma.cohortsCreateNestedOneWithoutEnrollmentsInput
@@ -1509,6 +1999,8 @@ export type EnrollmentCreateWithoutOrganization_usersInput = {
   quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationCreateNestedOneWithoutEnrollmentInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutOrganization_usersInput = {
@@ -1521,12 +2013,17 @@ export type EnrollmentUncheckedCreateWithoutOrganization_usersInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
   certificates?: Prisma.CertificateUncheckedCreateNestedOneWithoutEnrollmentInput
   course_reviews?: Prisma.course_reviewsUncheckedCreateNestedManyWithoutEnrollmentsInput
   learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutEnrollmentsInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutEnrollmentsInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedCreateNestedOneWithoutEnrollmentInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutEnrollmentInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedCreateNestedOneWithoutEnrollmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutOrganization_usersInput = {
@@ -1565,6 +2062,9 @@ export type EnrollmentCreateManyCoursesInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
 }
 
 export type EnrollmentUpdateWithoutCoursesInput = {
@@ -1575,6 +2075,9 @@ export type EnrollmentUpdateWithoutCoursesInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUpdateOneWithoutEnrollmentNestedInput
   course_reviews?: Prisma.course_reviewsUpdateManyWithoutEnrollmentsNestedInput
   cohorts?: Prisma.cohortsUpdateOneWithoutEnrollmentsNestedInput
@@ -1583,6 +2086,8 @@ export type EnrollmentUpdateWithoutCoursesInput = {
   quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUpdateOneWithoutEnrollmentNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutCoursesInput = {
@@ -1595,12 +2100,17 @@ export type EnrollmentUncheckedUpdateWithoutCoursesInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
   course_reviews?: Prisma.course_reviewsUncheckedUpdateManyWithoutEnrollmentsNestedInput
   learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutEnrollmentsNestedInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedUpdateOneWithoutEnrollmentNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateManyWithoutCoursesInput = {
@@ -1613,6 +2123,9 @@ export type EnrollmentUncheckedUpdateManyWithoutCoursesInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EnrollmentCreateManyCohortsInput = {
@@ -1624,6 +2137,9 @@ export type EnrollmentCreateManyCohortsInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
 }
 
 export type EnrollmentUpdateWithoutCohortsInput = {
@@ -1634,6 +2150,9 @@ export type EnrollmentUpdateWithoutCohortsInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUpdateOneWithoutEnrollmentNestedInput
   course_reviews?: Prisma.course_reviewsUpdateManyWithoutEnrollmentsNestedInput
   courses?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
@@ -1642,6 +2161,8 @@ export type EnrollmentUpdateWithoutCohortsInput = {
   quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUpdateOneWithoutEnrollmentNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutCohortsInput = {
@@ -1653,12 +2174,17 @@ export type EnrollmentUncheckedUpdateWithoutCohortsInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
   course_reviews?: Prisma.course_reviewsUncheckedUpdateManyWithoutEnrollmentsNestedInput
   learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutEnrollmentsNestedInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedUpdateOneWithoutEnrollmentNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateManyWithoutCohortsInput = {
@@ -1670,6 +2196,9 @@ export type EnrollmentUncheckedUpdateManyWithoutCohortsInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EnrollmentCreateManyOrganization_usersInput = {
@@ -1682,6 +2211,9 @@ export type EnrollmentCreateManyOrganization_usersInput = {
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   lastActivityAt?: Date | string | null
+  learningStartAt?: Date | string | null
+  learningEndAt?: Date | string | null
+  statusReason?: string | null
 }
 
 export type EnrollmentUpdateWithoutOrganization_usersInput = {
@@ -1692,6 +2224,9 @@ export type EnrollmentUpdateWithoutOrganization_usersInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUpdateOneWithoutEnrollmentNestedInput
   course_reviews?: Prisma.course_reviewsUpdateManyWithoutEnrollmentsNestedInput
   cohorts?: Prisma.cohortsUpdateOneWithoutEnrollmentsNestedInput
@@ -1700,6 +2235,8 @@ export type EnrollmentUpdateWithoutOrganization_usersInput = {
   quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUpdateOneWithoutEnrollmentNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutOrganization_usersInput = {
@@ -1712,12 +2249,17 @@ export type EnrollmentUncheckedUpdateWithoutOrganization_usersInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   certificates?: Prisma.CertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
   course_reviews?: Prisma.course_reviewsUncheckedUpdateManyWithoutEnrollmentsNestedInput
   learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutEnrollmentsNestedInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutEnrollmentsNestedInput
   xapiRegistrations?: Prisma.XapiRegistrationUncheckedUpdateOneWithoutEnrollmentNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutEnrollmentNestedInput
+  certificateRequest?: Prisma.CertificateRequestUncheckedUpdateOneWithoutEnrollmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateManyWithoutOrganization_usersInput = {
@@ -1730,6 +2272,9 @@ export type EnrollmentUncheckedUpdateManyWithoutOrganization_usersInput = {
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  learningEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1742,6 +2287,7 @@ export type EnrollmentCountOutputType = {
   learning_progress: number
   quiz_attempts: number
   xapiStatements: number
+  questionnaireResponses: number
 }
 
 export type EnrollmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1749,6 +2295,7 @@ export type EnrollmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   learning_progress?: boolean | EnrollmentCountOutputTypeCountLearning_progressArgs
   quiz_attempts?: boolean | EnrollmentCountOutputTypeCountQuiz_attemptsArgs
   xapiStatements?: boolean | EnrollmentCountOutputTypeCountXapiStatementsArgs
+  questionnaireResponses?: boolean | EnrollmentCountOutputTypeCountQuestionnaireResponsesArgs
 }
 
 /**
@@ -1789,6 +2336,13 @@ export type EnrollmentCountOutputTypeCountXapiStatementsArgs<ExtArgs extends run
   where?: Prisma.XapiStatementWhereInput
 }
 
+/**
+ * EnrollmentCountOutputType without action
+ */
+export type EnrollmentCountOutputTypeCountQuestionnaireResponsesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuestionnaireResponseWhereInput
+}
+
 
 export type EnrollmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1802,6 +2356,9 @@ export type EnrollmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   startedAt?: boolean
   completedAt?: boolean
   lastActivityAt?: boolean
+  learningStartAt?: boolean
+  learningEndAt?: boolean
+  statusReason?: boolean
   certificates?: boolean | Prisma.Enrollment$certificatesArgs<ExtArgs>
   course_reviews?: boolean | Prisma.Enrollment$course_reviewsArgs<ExtArgs>
   cohorts?: boolean | Prisma.Enrollment$cohortsArgs<ExtArgs>
@@ -1811,6 +2368,8 @@ export type EnrollmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   quiz_attempts?: boolean | Prisma.Enrollment$quiz_attemptsArgs<ExtArgs>
   xapiRegistrations?: boolean | Prisma.Enrollment$xapiRegistrationsArgs<ExtArgs>
   xapiStatements?: boolean | Prisma.Enrollment$xapiStatementsArgs<ExtArgs>
+  certificateRequest?: boolean | Prisma.Enrollment$certificateRequestArgs<ExtArgs>
+  questionnaireResponses?: boolean | Prisma.Enrollment$questionnaireResponsesArgs<ExtArgs>
   _count?: boolean | Prisma.EnrollmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["enrollment"]>
 
@@ -1828,9 +2387,12 @@ export type EnrollmentSelectScalar = {
   startedAt?: boolean
   completedAt?: boolean
   lastActivityAt?: boolean
+  learningStartAt?: boolean
+  learningEndAt?: boolean
+  statusReason?: boolean
 }
 
-export type EnrollmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "courseId" | "cohort_id" | "organization_id" | "status" | "progressPercent" | "enrolledAt" | "startedAt" | "completedAt" | "lastActivityAt", ExtArgs["result"]["enrollment"]>
+export type EnrollmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "courseId" | "cohort_id" | "organization_id" | "status" | "progressPercent" | "enrolledAt" | "startedAt" | "completedAt" | "lastActivityAt" | "learningStartAt" | "learningEndAt" | "statusReason", ExtArgs["result"]["enrollment"]>
 export type EnrollmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   certificates?: boolean | Prisma.Enrollment$certificatesArgs<ExtArgs>
   course_reviews?: boolean | Prisma.Enrollment$course_reviewsArgs<ExtArgs>
@@ -1841,6 +2403,8 @@ export type EnrollmentInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   quiz_attempts?: boolean | Prisma.Enrollment$quiz_attemptsArgs<ExtArgs>
   xapiRegistrations?: boolean | Prisma.Enrollment$xapiRegistrationsArgs<ExtArgs>
   xapiStatements?: boolean | Prisma.Enrollment$xapiStatementsArgs<ExtArgs>
+  certificateRequest?: boolean | Prisma.Enrollment$certificateRequestArgs<ExtArgs>
+  questionnaireResponses?: boolean | Prisma.Enrollment$questionnaireResponsesArgs<ExtArgs>
   _count?: boolean | Prisma.EnrollmentCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1856,6 +2420,8 @@ export type $EnrollmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     quiz_attempts: Prisma.$QuizAttemptPayload<ExtArgs>[]
     xapiRegistrations: Prisma.$XapiRegistrationPayload<ExtArgs> | null
     xapiStatements: Prisma.$XapiStatementPayload<ExtArgs>[]
+    certificateRequest: Prisma.$CertificateRequestPayload<ExtArgs> | null
+    questionnaireResponses: Prisma.$QuestionnaireResponsePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -1869,6 +2435,9 @@ export type $EnrollmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     startedAt: Date | null
     completedAt: Date | null
     lastActivityAt: Date | null
+    learningStartAt: Date | null
+    learningEndAt: Date | null
+    statusReason: string | null
   }, ExtArgs["result"]["enrollment"]>
   composites: {}
 }
@@ -2218,6 +2787,8 @@ export interface Prisma__EnrollmentClient<T, Null = never, ExtArgs extends runti
   quiz_attempts<T extends Prisma.Enrollment$quiz_attemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$quiz_attemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuizAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   xapiRegistrations<T extends Prisma.Enrollment$xapiRegistrationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$xapiRegistrationsArgs<ExtArgs>>): Prisma.Prisma__XapiRegistrationClient<runtime.Types.Result.GetResult<Prisma.$XapiRegistrationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   xapiStatements<T extends Prisma.Enrollment$xapiStatementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$xapiStatementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$XapiStatementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  certificateRequest<T extends Prisma.Enrollment$certificateRequestArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$certificateRequestArgs<ExtArgs>>): Prisma.Prisma__CertificateRequestClient<runtime.Types.Result.GetResult<Prisma.$CertificateRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  questionnaireResponses<T extends Prisma.Enrollment$questionnaireResponsesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$questionnaireResponsesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuestionnaireResponsePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2258,6 +2829,9 @@ export interface EnrollmentFieldRefs {
   readonly startedAt: Prisma.FieldRef<"Enrollment", 'DateTime'>
   readonly completedAt: Prisma.FieldRef<"Enrollment", 'DateTime'>
   readonly lastActivityAt: Prisma.FieldRef<"Enrollment", 'DateTime'>
+  readonly learningStartAt: Prisma.FieldRef<"Enrollment", 'DateTime'>
+  readonly learningEndAt: Prisma.FieldRef<"Enrollment", 'DateTime'>
+  readonly statusReason: Prisma.FieldRef<"Enrollment", 'String'>
 }
     
 
@@ -2454,6 +3028,11 @@ export type EnrollmentFindManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Skip the first `n` Enrollments.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Enrollments.
+   */
   distinct?: Prisma.EnrollmentScalarFieldEnum | Prisma.EnrollmentScalarFieldEnum[]
 }
 
@@ -2751,6 +3330,49 @@ export type Enrollment$xapiStatementsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.XapiStatementScalarFieldEnum | Prisma.XapiStatementScalarFieldEnum[]
+}
+
+/**
+ * Enrollment.certificateRequest
+ */
+export type Enrollment$certificateRequestArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CertificateRequest
+   */
+  select?: Prisma.CertificateRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CertificateRequest
+   */
+  omit?: Prisma.CertificateRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificateRequestInclude<ExtArgs> | null
+  where?: Prisma.CertificateRequestWhereInput
+}
+
+/**
+ * Enrollment.questionnaireResponses
+ */
+export type Enrollment$questionnaireResponsesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuestionnaireResponse
+   */
+  select?: Prisma.QuestionnaireResponseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuestionnaireResponse
+   */
+  omit?: Prisma.QuestionnaireResponseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuestionnaireResponseInclude<ExtArgs> | null
+  where?: Prisma.QuestionnaireResponseWhereInput
+  orderBy?: Prisma.QuestionnaireResponseOrderByWithRelationInput | Prisma.QuestionnaireResponseOrderByWithRelationInput[]
+  cursor?: Prisma.QuestionnaireResponseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuestionnaireResponseScalarFieldEnum | Prisma.QuestionnaireResponseScalarFieldEnum[]
 }
 
 /**

@@ -54,12 +54,19 @@ Thumbs.db
 # Runtime-generated assets (do not version)
 # -----------------------------
 next-lms/public/content/
+next-lms/storage/
+next-lms/storage/media/
 next-lms/public/uploads/
 next-lms/public/messageImage_*.jpg
 next-lms/public/messageImage_*.png
+next-lms/private/
+next-lms/.local-media/
+next-lms/qa-import-live.csv
 
 # -----------------------------
 # Local-only Docker overrides
 # -----------------------------
 docker-compose.override.yml
 .claude/settings.local.json
+.omc/
+.claude/worktrees/

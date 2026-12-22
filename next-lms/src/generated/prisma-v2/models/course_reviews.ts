@@ -51,6 +51,7 @@ export type Course_reviewsMinAggregateOutputType = {
   review_text: string | null
   is_public: boolean | null
   created_at: Date | null
+  updatedAt: Date | null
 }
 
 export type Course_reviewsMaxAggregateOutputType = {
@@ -62,6 +63,7 @@ export type Course_reviewsMaxAggregateOutputType = {
   review_text: string | null
   is_public: boolean | null
   created_at: Date | null
+  updatedAt: Date | null
 }
 
 export type Course_reviewsCountAggregateOutputType = {
@@ -73,6 +75,7 @@ export type Course_reviewsCountAggregateOutputType = {
   review_text: number
   is_public: number
   created_at: number
+  updatedAt: number
   _all: number
 }
 
@@ -102,6 +105,7 @@ export type Course_reviewsMinAggregateInputType = {
   review_text?: true
   is_public?: true
   created_at?: true
+  updatedAt?: true
 }
 
 export type Course_reviewsMaxAggregateInputType = {
@@ -113,6 +117,7 @@ export type Course_reviewsMaxAggregateInputType = {
   review_text?: true
   is_public?: true
   created_at?: true
+  updatedAt?: true
 }
 
 export type Course_reviewsCountAggregateInputType = {
@@ -124,6 +129,7 @@ export type Course_reviewsCountAggregateInputType = {
   review_text?: true
   is_public?: true
   created_at?: true
+  updatedAt?: true
   _all?: true
 }
 
@@ -222,6 +228,7 @@ export type Course_reviewsGroupByOutputType = {
   review_text: string | null
   is_public: boolean
   created_at: Date
+  updatedAt: Date
   _count: Course_reviewsCountAggregateOutputType | null
   _avg: Course_reviewsAvgAggregateOutputType | null
   _sum: Course_reviewsSumAggregateOutputType | null
@@ -229,7 +236,7 @@ export type Course_reviewsGroupByOutputType = {
   _max: Course_reviewsMaxAggregateOutputType | null
 }
 
-type GetCourse_reviewsGroupByPayload<T extends course_reviewsGroupByArgs> = Prisma.PrismaPromise<
+export type GetCourse_reviewsGroupByPayload<T extends course_reviewsGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<Course_reviewsGroupByOutputType, T['by']> &
       {
@@ -256,6 +263,7 @@ export type course_reviewsWhereInput = {
   review_text?: Prisma.StringNullableFilter<"course_reviews"> | string | null
   is_public?: Prisma.BoolFilter<"course_reviews"> | boolean
   created_at?: Prisma.DateTimeFilter<"course_reviews"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"course_reviews"> | Date | string
   enrollments?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
 }
 
@@ -268,6 +276,7 @@ export type course_reviewsOrderByWithRelationInput = {
   review_text?: Prisma.SortOrderInput | Prisma.SortOrder
   is_public?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   enrollments?: Prisma.EnrollmentOrderByWithRelationInput
   _relevance?: Prisma.course_reviewsOrderByRelevanceInput
 }
@@ -284,6 +293,7 @@ export type course_reviewsWhereUniqueInput = Prisma.AtLeast<{
   review_text?: Prisma.StringNullableFilter<"course_reviews"> | string | null
   is_public?: Prisma.BoolFilter<"course_reviews"> | boolean
   created_at?: Prisma.DateTimeFilter<"course_reviews"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"course_reviews"> | Date | string
   enrollments?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
 }, "id" | "enrollment_id">
 
@@ -296,6 +306,7 @@ export type course_reviewsOrderByWithAggregationInput = {
   review_text?: Prisma.SortOrderInput | Prisma.SortOrder
   is_public?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   _count?: Prisma.course_reviewsCountOrderByAggregateInput
   _avg?: Prisma.course_reviewsAvgOrderByAggregateInput
   _max?: Prisma.course_reviewsMaxOrderByAggregateInput
@@ -315,6 +326,7 @@ export type course_reviewsScalarWhereWithAggregatesInput = {
   review_text?: Prisma.StringNullableWithAggregatesFilter<"course_reviews"> | string | null
   is_public?: Prisma.BoolWithAggregatesFilter<"course_reviews"> | boolean
   created_at?: Prisma.DateTimeWithAggregatesFilter<"course_reviews"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"course_reviews"> | Date | string
 }
 
 export type course_reviewsCreateInput = {
@@ -323,6 +335,7 @@ export type course_reviewsCreateInput = {
   review_text?: string | null
   is_public?: boolean
   created_at?: Date | string
+  updatedAt?: Date | string
   enrollments: Prisma.EnrollmentCreateNestedOneWithoutCourse_reviewsInput
 }
 
@@ -335,6 +348,7 @@ export type course_reviewsUncheckedCreateInput = {
   review_text?: string | null
   is_public?: boolean
   created_at?: Date | string
+  updatedAt?: Date | string
 }
 
 export type course_reviewsUpdateInput = {
@@ -343,6 +357,7 @@ export type course_reviewsUpdateInput = {
   review_text?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_public?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.EnrollmentUpdateOneRequiredWithoutCourse_reviewsNestedInput
 }
 
@@ -355,6 +370,7 @@ export type course_reviewsUncheckedUpdateInput = {
   review_text?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_public?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type course_reviewsCreateManyInput = {
@@ -366,6 +382,7 @@ export type course_reviewsCreateManyInput = {
   review_text?: string | null
   is_public?: boolean
   created_at?: Date | string
+  updatedAt?: Date | string
 }
 
 export type course_reviewsUpdateManyMutationInput = {
@@ -374,6 +391,7 @@ export type course_reviewsUpdateManyMutationInput = {
   review_text?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_public?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type course_reviewsUncheckedUpdateManyInput = {
@@ -385,6 +403,7 @@ export type course_reviewsUncheckedUpdateManyInput = {
   review_text?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_public?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type Course_reviewsListRelationFilter = {
@@ -412,6 +431,7 @@ export type course_reviewsCountOrderByAggregateInput = {
   review_text?: Prisma.SortOrder
   is_public?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type course_reviewsAvgOrderByAggregateInput = {
@@ -431,6 +451,7 @@ export type course_reviewsMaxOrderByAggregateInput = {
   review_text?: Prisma.SortOrder
   is_public?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type course_reviewsMinOrderByAggregateInput = {
@@ -442,6 +463,7 @@ export type course_reviewsMinOrderByAggregateInput = {
   review_text?: Prisma.SortOrder
   is_public?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type course_reviewsSumOrderByAggregateInput = {
@@ -500,6 +522,7 @@ export type course_reviewsCreateWithoutEnrollmentsInput = {
   review_text?: string | null
   is_public?: boolean
   created_at?: Date | string
+  updatedAt?: Date | string
 }
 
 export type course_reviewsUncheckedCreateWithoutEnrollmentsInput = {
@@ -508,6 +531,7 @@ export type course_reviewsUncheckedCreateWithoutEnrollmentsInput = {
   review_text?: string | null
   is_public?: boolean
   created_at?: Date | string
+  updatedAt?: Date | string
 }
 
 export type course_reviewsCreateOrConnectWithoutEnrollmentsInput = {
@@ -548,6 +572,7 @@ export type course_reviewsScalarWhereInput = {
   review_text?: Prisma.StringNullableFilter<"course_reviews"> | string | null
   is_public?: Prisma.BoolFilter<"course_reviews"> | boolean
   created_at?: Prisma.DateTimeFilter<"course_reviews"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"course_reviews"> | Date | string
 }
 
 export type course_reviewsCreateManyEnrollmentsInput = {
@@ -556,6 +581,7 @@ export type course_reviewsCreateManyEnrollmentsInput = {
   review_text?: string | null
   is_public?: boolean
   created_at?: Date | string
+  updatedAt?: Date | string
 }
 
 export type course_reviewsUpdateWithoutEnrollmentsInput = {
@@ -564,6 +590,7 @@ export type course_reviewsUpdateWithoutEnrollmentsInput = {
   review_text?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_public?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type course_reviewsUncheckedUpdateWithoutEnrollmentsInput = {
@@ -572,6 +599,7 @@ export type course_reviewsUncheckedUpdateWithoutEnrollmentsInput = {
   review_text?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_public?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type course_reviewsUncheckedUpdateManyWithoutEnrollmentsInput = {
@@ -580,6 +608,7 @@ export type course_reviewsUncheckedUpdateManyWithoutEnrollmentsInput = {
   review_text?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_public?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -593,6 +622,7 @@ export type course_reviewsSelect<ExtArgs extends runtime.Types.Extensions.Intern
   review_text?: boolean
   is_public?: boolean
   created_at?: boolean
+  updatedAt?: boolean
   enrollments?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["course_reviews"]>
 
@@ -607,9 +637,10 @@ export type course_reviewsSelectScalar = {
   review_text?: boolean
   is_public?: boolean
   created_at?: boolean
+  updatedAt?: boolean
 }
 
-export type course_reviewsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "course_id" | "user_id" | "enrollment_id" | "rating" | "review_text" | "is_public" | "created_at", ExtArgs["result"]["course_reviews"]>
+export type course_reviewsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "course_id" | "user_id" | "enrollment_id" | "rating" | "review_text" | "is_public" | "created_at" | "updatedAt", ExtArgs["result"]["course_reviews"]>
 export type course_reviewsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollments?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
 }
@@ -628,6 +659,7 @@ export type $course_reviewsPayload<ExtArgs extends runtime.Types.Extensions.Inte
     review_text: string | null
     is_public: boolean
     created_at: Date
+    updatedAt: Date
   }, ExtArgs["result"]["course_reviews"]>
   composites: {}
 }
@@ -1006,6 +1038,7 @@ export interface course_reviewsFieldRefs {
   readonly review_text: Prisma.FieldRef<"course_reviews", 'String'>
   readonly is_public: Prisma.FieldRef<"course_reviews", 'Boolean'>
   readonly created_at: Prisma.FieldRef<"course_reviews", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"course_reviews", 'DateTime'>
 }
     
 
@@ -1202,6 +1235,11 @@ export type course_reviewsFindManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Skip the first `n` course_reviews.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of course_reviews.
+   */
   distinct?: Prisma.Course_reviewsScalarFieldEnum | Prisma.Course_reviewsScalarFieldEnum[]
 }
 

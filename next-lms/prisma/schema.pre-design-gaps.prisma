@@ -1,0 +1,891 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma-v2"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id                                                         BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  username                                                   String                    @unique(map: "uq_users_username") @db.VarChar(100)
+  email                                                      String                    @unique(map: "uq_users_email") @db.VarChar(255)
+  passwordHash                                               String                    @map("password_hash") @db.VarChar(255)
+  status                                                     users_status              @default(active)
+  lastLoginAt                                                DateTime?                 @map("last_login_at") @db.DateTime(0)
+  deletedAt                                                  DateTime?                 @map("deleted_at") @db.DateTime(0)
+  issuedCertificates                                         Certificate[]             @relation("CertificateIssuer")
+  createdCourses                                             Course[]                  @relation("CourseCreatedBy")
+  uploadedAssets                                             LearningAsset[]
+  learning_paths                                             learning_paths[]
+  notification_recipients                                    notification_recipients[]
+  notifications                                              notifications[]
+  organization_users                                         organization_users[]
+  user_learning_paths_user_learning_paths_assigned_byTousers user_learning_paths[]     @relation("user_learning_paths_assigned_byTousers")
+  user_learning_paths_user_learning_paths_user_idTousers     user_learning_paths[]     @relation("user_learning_paths_user_idTousers")
+  profile                                                    UserProfile?
+  xapiStatements                                             XapiStatement[]
+  createdMediaItems                                          MediaItem[]            @relation("MediaItemCreatedBy")
+  editedTranscripts                                          Transcript[]           @relation("TranscriptEditedBy")
+  createdMediaCourses                                        MediaCourse[]          @relation("MediaCourseCreatedBy")
+  mediaProgress                                              MediaProgress[]
+
+  @@index([status], map: "idx_users_status")
+  @@index([deletedAt], map: "idx_users_deleted_at")
+  @@map("users")
+}
+
+model UserProfile {
+  userId    BigInt    @id @map("user_id") @db.UnsignedBigInt
+  firstName String?   @map("first_name") @db.VarChar(100)
+  lastName  String?   @map("last_name") @db.VarChar(100)
+  phone     String?   @db.VarChar(20)
+  birthdate DateTime? @db.Date
+  avatarUrl String?   @map("avatar_url") @db.VarChar(500)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_user_profiles_user")
+
+  @@map("user_profiles")
+}
+
+model Role {
+  id              BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  organization_id BigInt        @db.UnsignedBigInt
+  code            String        @db.VarChar(50)
+  displayName     String        @map("display_name") @db.VarChar(100)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.DateTime(0)
+  organizations   organizations @relation(fields: [organization_id], references: [id], onDelete: Cascade, map: "fk_roles_org")
+  user_roles      UserRole[]
+
+  @@unique([id, organization_id], map: "uq_roles_id_org")
+  @@unique([organization_id, code], map: "uq_roles_org_code")
+  @@index([organization_id], map: "idx_roles_org")
+  @@map("roles")
+}
+
+model UserRole {
+  userId             BigInt             @map("user_id") @db.UnsignedBigInt
+  roleId             BigInt             @map("role_id") @db.UnsignedBigInt
+  organization_id    BigInt             @db.UnsignedBigInt
+  createdAt          DateTime           @default(now()) @map("created_at") @db.DateTime(0)
+  organization_users organization_users @relation(fields: [organization_id, userId], references: [organization_id, user_id], onDelete: Cascade, map: "fk_user_roles_org_user")
+  roles              Role               @relation(fields: [roleId, organization_id], references: [id, organization_id], onDelete: Cascade, map: "fk_user_roles_role_org")
+
+  @@id([userId, roleId])
+  @@index([organization_id], map: "idx_user_roles_org")
+  @@index([organization_id, userId], map: "idx_user_roles_org_user")
+  @@index([roleId, organization_id], map: "idx_user_roles_role_org")
+  @@map("user_roles")
+}
+
+model Category {
+  id               BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  organization_id  BigInt        @db.UnsignedBigInt
+  parentId         BigInt?       @map("parent_id") @db.UnsignedBigInt
+  code             String        @db.VarChar(50)
+  slug             String        @db.VarChar(120)
+  name             String        @db.VarChar(255)
+  isActive         Boolean       @default(true) @map("is_active")
+  organizations    organizations @relation(fields: [organization_id], references: [id], onDelete: Cascade, map: "fk_categories_org")
+  categories       Category?     @relation("categoriesTocategories", fields: [parentId, organization_id], references: [id, organization_id], map: "fk_categories_parent")
+  other_categories Category[]    @relation("categoriesTocategories")
+  courses          Course[]
+
+  @@unique([id, organization_id], map: "uq_categories_id_org")
+  @@unique([organization_id, code], map: "uq_categories_org_code")
+  @@unique([organization_id, slug], map: "uq_categories_org_slug")
+  @@index([parentId], map: "idx_categories_parent")
+  @@index([parentId, organization_id], map: "idx_categories_parent_org")
+  @@map("categories")
+}
+
+model Tag {
+  id              BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  organization_id BigInt        @db.UnsignedBigInt
+  slug            String        @db.VarChar(120)
+  name            String        @db.VarChar(100)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.DateTime(0)
+  course_tags     CourseTag[]
+  organizations   organizations @relation(fields: [organization_id], references: [id], onDelete: Cascade, map: "fk_tags_org")
+
+  @@unique([id, organization_id], map: "uq_tags_id_org")
+  @@unique([organization_id, slug], map: "uq_tags_org_slug")
+  @@index([organization_id], map: "idx_tags_org")
+  @@map("tags")
+}
+
+model Course {
+  id                                                                                        BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  organization_id                                                                           BigInt                   @db.UnsignedBigInt
+  categoryId                                                                                BigInt?                  @map("category_id") @db.UnsignedBigInt
+  cover_asset_id                                                                            BigInt?                  @db.UnsignedBigInt
+  courseCode                                                                                String                   @map("course_code") @db.VarChar(100)
+  title                                                                                     String                   @db.VarChar(255)
+  titleEn                                                                                   String?                  @map("title_en") @db.VarChar(255)
+  level                                                                                     courses_level            @default(all)
+  publishStatus                                                                             courses_publish_status   @default(draft) @map("publish_status")
+  visibility                                                                                courses_visibility       @default(organization)
+  hasCertificate                                                                            Boolean                  @default(false) @map("has_certificate")
+  certificateMode                                                                           courses_certificate_mode @default(none) @map("certificate_mode")
+  maxEnrollment                                                                             Int?                     @map("max_enrollment")
+  createdById                                                                               BigInt?                  @map("created_by") @db.UnsignedBigInt
+  deletedAt                                                                                 DateTime?                @map("deleted_at") @db.DateTime(0)
+  cohorts                                                                                   cohorts[]
+  course_departments                                                                        course_departments[]
+  course_instructors                                                                        CourseInstructor[]
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses              CoursePrerequisite[]     @relation("course_prerequisites_course_id_organization_idTocourses")
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses CoursePrerequisite[]     @relation("course_prerequisites_prerequisite_course_id_organization_idTocourses")
+  course_tags                                                                               CourseTag[]
+  categories                                                                                Category?                @relation(fields: [categoryId, organization_id], references: [id, organization_id], map: "fk_courses_category")
+  learning_assets                                                                           LearningAsset?           @relation(fields: [cover_asset_id, organization_id], references: [id, organization_id], map: "fk_courses_cover_asset")
+  createdBy                                                                                 User?                    @relation("CourseCreatedBy", fields: [createdById], references: [id], map: "fk_courses_created_by")
+  organizations                                                                             organizations            @relation(fields: [organization_id], references: [id], onDelete: Cascade, map: "fk_courses_org")
+  enrollments                                                                               Enrollment[]
+  learning_path_courses                                                                     learning_path_courses[]
+  quizzes                                                                                   Quiz[]
+  sections                                                                                  Section[]
+  mediaCourse                                                                               MediaCourse?             @relation(fields: [mediaCourseId], references: [id], map: "fk_courses_media_course")
+  mediaCourseId                                                                             BigInt?                  @unique(map: "uq_courses_media_course") @map("media_course_id") @db.UnsignedBigInt
+
+  @@unique([id, organization_id], map: "uq_courses_id_org")
+  @@unique([organization_id, courseCode], map: "uq_courses_org_code")
+  @@index([categoryId], map: "idx_courses_category")
+  @@index([publishStatus], map: "idx_courses_publish_status")
+  @@index([createdById], map: "idx_courses_created_by")
+  @@index([categoryId, organization_id], map: "idx_courses_category_org")
+  @@index([cover_asset_id], map: "idx_courses_cover_asset")
+  @@index([cover_asset_id, organization_id], map: "idx_courses_cover_asset_org")
+  @@index([deletedAt], map: "idx_courses_deleted_at")
+  @@index([organization_id], map: "idx_courses_org")
+  @@index([mediaCourseId], map: "idx_courses_media_course")
+  @@map("courses")
+}
+
+model MediaCategory {
+  id          BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  name        String        @unique(map: "uq_media_categories_name") @db.VarChar(60)
+  sortOrder   Int           @default(0) @map("sort_order")
+  createdAt   DateTime      @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.DateTime(0)
+  mediaItems  MediaItem[]
+  mediaCourses MediaCourse[]
+
+  @@map("media_categories")
+}
+
+model MediaItem {
+  id             BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
+  categoryId     BigInt?         @map("category_id") @db.UnsignedBigInt
+  title          String          @db.VarChar(120)
+  description    String?         @db.Text
+  type           media_item_type
+  youtubeId      String?         @map("youtube_id") @db.VarChar(11)
+  filePath       String?         @map("file_path") @db.VarChar(500)
+  mimeType       String?         @map("mime_type") @db.VarChar(100)
+  sizeBytes      BigInt?         @map("size_bytes") @db.UnsignedBigInt
+  durationSec    Int?            @map("duration_sec")
+  thumbnailPath  String?         @map("thumbnail_path") @db.VarChar(500)
+  tags           Json?
+  active         Boolean         @default(true)
+  availableFrom  DateTime?       @map("available_from") @db.DateTime(0)
+  availableUntil DateTime?       @map("available_until") @db.DateTime(0)
+  createdById    BigInt          @map("created_by") @db.UnsignedBigInt
+  createdAt      DateTime        @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.DateTime(0)
+  category       MediaCategory?  @relation(fields: [categoryId], references: [id], map: "fk_media_items_category")
+  createdBy      User            @relation("MediaItemCreatedBy", fields: [createdById], references: [id], map: "fk_media_items_created_by")
+  transcript     Transcript?
+  courseItems    MediaCourseItem[]
+  progress       MediaProgress[]
+
+  @@index([categoryId], map: "idx_media_items_category")
+  @@index([createdById], map: "idx_media_items_created_by")
+  @@index([active], map: "idx_media_items_active")
+  @@map("media_items")
+}
+
+model Transcript {
+  id          BigInt            @id @default(autoincrement()) @db.UnsignedBigInt
+  mediaItemId BigInt            @unique(map: "uq_transcripts_media_item") @map("media_item_id") @db.UnsignedBigInt
+  source      transcript_source
+  status      transcript_status @default(QUEUED)
+  attempts    Int               @default(0)
+  lastError   String?           @map("last_error") @db.Text
+  segments    Json?
+  language    String            @default("th") @db.VarChar(16)
+  editedById  BigInt?           @map("edited_by") @db.UnsignedBigInt
+  createdAt   DateTime          @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt   DateTime          @updatedAt @map("updated_at") @db.DateTime(0)
+  mediaItem   MediaItem         @relation(fields: [mediaItemId], references: [id], onDelete: Cascade, map: "fk_transcripts_media_item")
+  editedBy    User?             @relation("TranscriptEditedBy", fields: [editedById], references: [id], map: "fk_transcripts_edited_by")
+
+  @@index([status], map: "idx_transcripts_status")
+  @@map("transcripts")
+}
+
+model MediaCourse {
+  id                 BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  categoryId         BigInt?                 @map("category_id") @db.UnsignedBigInt
+  title              String                  @db.VarChar(120)
+  description        String?                 @db.Text
+  coverPath          String?                 @map("cover_path") @db.VarChar(500)
+  isPublic           Boolean                 @default(false) @map("is_public")
+  learningStart      DateTime?               @map("learning_start") @db.DateTime(0)
+  learningEnd        DateTime?               @map("learning_end") @db.DateTime(0)
+  seekPolicy         media_course_seek_policy @default(FREE) @map("seek_policy")
+  completionMode     media_course_completion_mode @default(ALL_ITEMS) @map("completion_mode")
+  completionPercent  Int?                    @map("completion_percent")
+  createdById        BigInt                  @map("created_by") @db.UnsignedBigInt
+  createdAt          DateTime                @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt          DateTime                @updatedAt @map("updated_at") @db.DateTime(0)
+  category           MediaCategory?          @relation(fields: [categoryId], references: [id], map: "fk_media_courses_category")
+  createdBy          User                    @relation("MediaCourseCreatedBy", fields: [createdById], references: [id], map: "fk_media_courses_created_by")
+  items              MediaCourseItem[]
+  progress           MediaProgress[]
+  course             Course?
+
+  @@index([categoryId], map: "idx_media_courses_category")
+  @@index([createdById], map: "idx_media_courses_created_by")
+  @@map("media_courses")
+}
+
+model MediaCourseItem {
+  id            BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  mediaCourseId BigInt      @map("media_course_id") @db.UnsignedBigInt
+  mediaItemId   BigInt      @map("media_item_id") @db.UnsignedBigInt
+  sortOrder     Int         @default(0) @map("sort_order")
+  mediaCourse   MediaCourse @relation(fields: [mediaCourseId], references: [id], onDelete: Cascade, map: "fk_media_course_items_course")
+  mediaItem     MediaItem   @relation(fields: [mediaItemId], references: [id], onDelete: Restrict, map: "fk_media_course_items_item")
+
+  @@unique([mediaCourseId, mediaItemId], map: "uq_media_course_item")
+  @@index([mediaCourseId, sortOrder], map: "idx_media_course_items_order")
+  @@map("media_course_items")
+}
+
+model MediaProgress {
+  id             BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  userId         BigInt      @map("user_id") @db.UnsignedBigInt
+  mediaCourseId  BigInt      @map("media_course_id") @db.UnsignedBigInt
+  mediaItemId    BigInt      @map("media_item_id") @db.UnsignedBigInt
+  watchedSeconds Int         @default(0) @map("watched_seconds")
+  maxPositionSec Int         @default(0) @map("max_position_sec")
+  completed      Boolean     @default(false)
+  updatedAt      DateTime    @updatedAt @map("updated_at") @db.DateTime(0)
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_media_progress_user")
+  mediaCourse    MediaCourse @relation(fields: [mediaCourseId], references: [id], onDelete: Cascade, map: "fk_media_progress_course")
+  mediaItem      MediaItem   @relation(fields: [mediaItemId], references: [id], onDelete: Cascade, map: "fk_media_progress_item")
+
+  @@unique([userId, mediaCourseId, mediaItemId], map: "uq_media_progress_user_course_item")
+  @@index([mediaCourseId], map: "idx_media_progress_course")
+  @@map("media_progress")
+}
+
+model CourseInstructor {
+  courseId           BigInt             @map("course_id") @db.UnsignedBigInt
+  userId             BigInt             @map("user_id") @db.UnsignedBigInt
+  organization_id    BigInt             @db.UnsignedBigInt
+  isPrimary          Boolean            @default(false) @map("is_primary")
+  createdAt          DateTime           @default(now()) @map("created_at") @db.DateTime(0)
+  courses            Course             @relation(fields: [courseId, organization_id], references: [id, organization_id], onDelete: Cascade, map: "fk_course_instructors_course")
+  organization_users organization_users @relation(fields: [organization_id, userId], references: [organization_id, user_id], onDelete: Cascade, map: "fk_course_instructors_org_user")
+
+  @@id([courseId, userId])
+  @@index([courseId, organization_id], map: "idx_course_instructors_course_org")
+  @@index([organization_id, userId], map: "idx_course_instructors_org_user")
+  @@index([userId], map: "idx_course_instructors_user")
+  @@map("course_instructors")
+}
+
+model CourseTag {
+  courseId        BigInt   @map("course_id") @db.UnsignedBigInt
+  tagId           BigInt   @map("tag_id") @db.UnsignedBigInt
+  organization_id BigInt   @db.UnsignedBigInt
+  createdAt       DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  courses         Course   @relation(fields: [courseId, organization_id], references: [id, organization_id], onDelete: Cascade, map: "fk_course_tags_course")
+  tags            Tag      @relation(fields: [tagId, organization_id], references: [id, organization_id], onDelete: Cascade, map: "fk_course_tags_tag")
+
+  @@id([courseId, tagId])
+  @@index([courseId, organization_id], map: "idx_course_tags_course_org")
+  @@index([tagId], map: "idx_course_tags_tag")
+  @@index([tagId, organization_id], map: "idx_course_tags_tag_org")
+  @@map("course_tags")
+}
+
+model CoursePrerequisite {
+  courseId                                                                     BigInt   @map("course_id") @db.UnsignedBigInt
+  prerequisiteCourseId                                                         BigInt   @map("prerequisite_course_id") @db.UnsignedBigInt
+  organization_id                                                              BigInt   @db.UnsignedBigInt
+  createdAt                                                                    DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  courses_course_prerequisites_course_id_organization_idTocourses              Course   @relation("course_prerequisites_course_id_organization_idTocourses", fields: [courseId, organization_id], references: [id, organization_id], onDelete: Cascade, map: "fk_course_prereq_course")
+  courses_course_prerequisites_prerequisite_course_id_organization_idTocourses Course   @relation("course_prerequisites_prerequisite_course_id_organization_idTocourses", fields: [prerequisiteCourseId, organization_id], references: [id, organization_id], onDelete: Cascade, map: "fk_course_prereq_prerequisite")
+
+  @@id([courseId, prerequisiteCourseId])
+  @@index([courseId, organization_id], map: "idx_course_prereq_course_org")
+  @@index([prerequisiteCourseId], map: "idx_course_prereq_prereq")
+  @@index([prerequisiteCourseId, organization_id], map: "idx_course_prereq_prereq_org")
+  @@map("course_prerequisites")
+}
+
+model LearningAsset {
+  id              BigInt                     @id @default(autoincrement()) @db.UnsignedBigInt
+  organization_id BigInt                     @db.UnsignedBigInt
+  assetType       learning_assets_asset_type @map("asset_type")
+  title           String                     @db.VarChar(255)
+  storagePath     String?                    @map("storage_path") @db.Text
+  publicUrl       String?                    @map("public_url") @db.Text
+  metadataJson    Json?                      @map("metadata_json")
+  uploadedById    BigInt?                    @map("uploaded_by") @db.UnsignedBigInt
+  uploadedAt      DateTime                   @default(now()) @map("uploaded_at") @db.DateTime(0)
+  courses         Course[]
+  organizations   organizations              @relation(fields: [organization_id], references: [id], onDelete: Cascade, map: "fk_learning_assets_org")
+  uploadedBy      User?                      @relation(fields: [uploadedById], references: [id], map: "fk_learning_assets_uploaded_by")
+  sections        Section[]
+
+  @@unique([id, organization_id], map: "uq_learning_assets_id_org")
+  @@index([assetType], map: "idx_learning_assets_type")
+  @@index([uploadedById], map: "idx_learning_assets_uploaded_by")
+  @@index([organization_id], map: "idx_learning_assets_org")
+  @@map("learning_assets")
+}
+
+model Section {
+  id                BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  courseId          BigInt                @map("course_id") @db.UnsignedBigInt
+  assetId           BigInt?               @map("asset_id") @db.UnsignedBigInt
+  title             String                @db.VarChar(255)
+  orderNo           Int                   @default(1) @map("order_no")
+  sectionType       sections_section_type @default(lesson) @map("section_type")
+  isActive          Boolean               @default(true) @map("is_active")
+  isPublic          Boolean               @default(false) @map("is_public")
+  maxLearner        Int?                  @map("max_learner")
+  learning_progress LearningProgress[]
+  quizzes           Quiz[]
+  asset             LearningAsset?        @relation(fields: [assetId], references: [id], map: "fk_sections_asset")
+  course            Course                @relation(fields: [courseId], references: [id], onDelete: Cascade, map: "fk_sections_course")
+
+  @@unique([courseId, orderNo], map: "uq_sections_course_order")
+  @@unique([id, courseId], map: "uq_sections_id_course")
+  @@index([assetId], map: "idx_sections_asset")
+  @@map("sections")
+}
+
+model Enrollment {
+  id                 BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  userId             BigInt             @map("user_id") @db.UnsignedBigInt
+  courseId           BigInt             @map("course_id") @db.UnsignedBigInt
+  cohort_id          BigInt?            @db.UnsignedBigInt
+  organization_id    BigInt             @db.UnsignedBigInt
+  status             enrollments_status @default(enrolled)
+  progressPercent    Decimal            @default(0.00) @map("progress_percent") @db.Decimal(5, 2)
+  enrolledAt         DateTime           @default(now()) @map("enrolled_at") @db.DateTime(0)
+  startedAt          DateTime?          @map("started_at") @db.DateTime(0)
+  completedAt        DateTime?          @map("completed_at") @db.DateTime(0)
+  lastActivityAt     DateTime?          @map("last_activity_at") @db.DateTime(0)
+  certificates       Certificate?
+  course_reviews     course_reviews[]
+  cohorts            cohorts?           @relation(fields: [cohort_id, courseId, organization_id], references: [id, course_id, organization_id], map: "fk_enrollments_cohort")
+  courses            Course             @relation(fields: [courseId, organization_id], references: [id, organization_id], onDelete: Cascade, map: "fk_enrollments_course")
+  organization_users organization_users @relation(fields: [organization_id, userId], references: [organization_id, user_id], onDelete: Cascade, map: "fk_enrollments_org_user")
+  learning_progress  LearningProgress[]
+  quiz_attempts      QuizAttempt[]
+  xapiRegistrations  XapiRegistration?
+  xapiStatements     XapiStatement[]
+
+  @@unique([id, courseId], map: "uq_enrollments_id_course")
+  @@unique([id, courseId, userId], map: "uq_enrollments_id_course_user")
+  @@unique([userId, courseId, organization_id], map: "uq_enrollments_user_course_org")
+  @@index([status], map: "idx_enrollments_status")
+  @@index([courseId], map: "idx_enrollments_course")
+  @@index([userId], map: "idx_enrollments_user")
+  @@index([cohort_id], map: "idx_enrollments_cohort")
+  @@index([cohort_id, courseId, organization_id], map: "idx_enrollments_cohort_course_org")
+  @@index([courseId, organization_id], map: "idx_enrollments_course_org")
+  @@index([organization_id], map: "idx_enrollments_org")
+  @@index([organization_id, userId], map: "idx_enrollments_org_user")
+  @@map("enrollments")
+}
+
+model LearningProgress {
+  id              BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  enrollmentId    BigInt                   @map("enrollment_id") @db.UnsignedBigInt
+  courseId        BigInt                   @map("course_id") @db.UnsignedBigInt
+  sectionId       BigInt                   @map("section_id") @db.UnsignedBigInt
+  status          learning_progress_status @default(not_started)
+  progressPercent Decimal                  @default(0.00) @map("progress_percent") @db.Decimal(5, 2)
+  scoreRaw        Decimal?                 @map("score_raw") @db.Decimal(10, 2)
+  scoreScaled     Decimal?                 @map("score_scaled") @db.Decimal(6, 4)
+  success         Boolean                  @default(false)
+  completion      Boolean                  @default(false)
+  currentTime     Float?                   @map("current_time")
+  duration        Float?
+  enrollments     Enrollment               @relation(fields: [enrollmentId, courseId], references: [id, courseId], onDelete: Cascade, map: "fk_learning_progress_enrollment")
+  sections        Section                  @relation(fields: [sectionId, courseId], references: [id, courseId], onDelete: Cascade, map: "fk_learning_progress_section")
+
+  @@unique([enrollmentId, sectionId], map: "uq_learning_progress_enrollment_section")
+  @@index([enrollmentId, courseId], map: "idx_learning_progress_enrollment_course")
+  @@index([sectionId], map: "idx_learning_progress_section")
+  @@index([sectionId, courseId], map: "idx_learning_progress_section_course")
+  @@map("learning_progress")
+}
+
+model Quiz {
+  id            BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  courseId      BigInt         @map("course_id") @db.UnsignedBigInt
+  sectionId     BigInt         @map("section_id") @db.UnsignedBigInt
+  title         String         @db.VarChar(255)
+  passingScore  Decimal        @default(0.00) @map("passing_score") @db.Decimal(5, 2)
+  timeLimitMin  Int?           @map("time_limit_min")
+  status        quizzes_status @default(draft)
+  quiz_attempts QuizAttempt[]
+  questions     QuizQuestion[]
+  course        Course         @relation(fields: [courseId], references: [id], onDelete: Cascade, map: "fk_quizzes_course")
+  sections      Section        @relation(fields: [sectionId, courseId], references: [id, courseId], onDelete: Cascade, map: "fk_quizzes_section")
+
+  @@unique([id, courseId], map: "uq_quizzes_id_course")
+  @@index([courseId], map: "idx_quizzes_course")
+  @@index([sectionId], map: "idx_quizzes_section")
+  @@index([sectionId, courseId], map: "idx_quizzes_section_course")
+  @@map("quizzes")
+}
+
+model QuizQuestion {
+  id                 BigInt                       @id @default(autoincrement()) @db.UnsignedBigInt
+  quizId             BigInt                       @map("quiz_id") @db.UnsignedBigInt
+  questionText       String                       @map("question_text") @db.Text
+  question_type      quiz_questions_question_type
+  choicesJson        Json?                        @map("choices_json")
+  correct_answer_ids Json?
+  orderNo            Int                          @default(1) @map("order_no")
+  quiz               Quiz                         @relation(fields: [quizId], references: [id], onDelete: Cascade, map: "fk_quiz_questions_quiz")
+
+  @@index([quizId], map: "idx_quiz_questions_quiz")
+  @@index([quizId, orderNo], map: "idx_quiz_questions_quiz_order")
+  @@map("quiz_questions")
+}
+
+model QuizAttempt {
+  id           BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  quizId       BigInt     @map("quiz_id") @db.UnsignedBigInt
+  enrollmentId BigInt     @map("enrollment_id") @db.UnsignedBigInt
+  course_id    BigInt     @db.UnsignedBigInt
+  attemptNo    Int        @default(1) @map("attempt_no")
+  score        Decimal?   @db.Decimal(5, 2)
+  passed       Boolean    @default(false)
+  answersJson  Json?      @map("answers_json")
+  submittedAt  DateTime?  @map("submitted_at") @db.DateTime(0)
+  enrollments  Enrollment @relation(fields: [enrollmentId, course_id], references: [id, courseId], onDelete: Cascade, map: "fk_quiz_attempts_enrollment")
+  quizzes      Quiz       @relation(fields: [quizId, course_id], references: [id, courseId], onDelete: Cascade, map: "fk_quiz_attempts_quiz")
+
+  @@unique([enrollmentId, quizId, attemptNo], map: "uq_quiz_attempts_enrollment_quiz_attempt")
+  @@index([enrollmentId, course_id], map: "idx_quiz_attempts_enrollment_course")
+  @@index([quizId], map: "idx_quiz_attempts_quiz")
+  @@index([quizId, course_id], map: "idx_quiz_attempts_quiz_course")
+  @@map("quiz_attempts")
+}
+
+model Certificate {
+  id             BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  enrollmentId   BigInt              @unique(map: "uq_certificates_enrollment") @map("enrollment_id") @db.UnsignedBigInt
+  verifyCode     String              @unique(map: "uq_certificates_verify_code") @map("verify_code") @db.VarChar(64)
+  certificateUrl String?             @map("certificate_url") @db.Text
+  recipientName  String              @map("recipient_name") @db.VarChar(255)
+  issuedById     BigInt?             @map("issued_by") @db.UnsignedBigInt
+  issuedAt       DateTime?           @map("issued_at") @db.DateTime(0)
+  status         certificates_status @default(issued)
+  enrollment     Enrollment          @relation(fields: [enrollmentId], references: [id], onDelete: Cascade, map: "fk_certificates_enrollment")
+  issuedBy       User?               @relation("CertificateIssuer", fields: [issuedById], references: [id], map: "fk_certificates_issued_by")
+
+  @@index([issuedById], map: "idx_certificates_issued_by")
+  @@map("certificates")
+}
+
+model XapiRegistration {
+  id               BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  enrollmentId     BigInt     @unique(map: "uq_xapi_registrations_enrollment") @map("enrollment_id") @db.UnsignedBigInt
+  registrationUuid String     @unique(map: "uq_xapi_registrations_uuid") @map("registration_uuid") @db.VarChar(36)
+  content_id       String?    @db.VarChar(255)
+  createdAt        DateTime   @default(now()) @map("created_at") @db.DateTime(0)
+  enrollment       Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade, map: "fk_xapi_registrations_enrollment")
+
+  @@map("xapi_registrations")
+}
+
+model XapiStatement {
+  id             BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  enrollmentId   BigInt     @map("enrollment_id") @db.UnsignedBigInt
+  actorId        BigInt?    @map("actor_id") @db.UnsignedBigInt
+  statementId    String     @unique(map: "uq_xapi_statements_statement_id") @map("statement_id") @db.VarChar(36)
+  verbId         String     @map("verb_id") @db.VarChar(255)
+  objectId       String     @map("object_id") @db.VarChar(500)
+  statement_json Json
+  receivedAt     DateTime   @default(now()) @map("received_at") @db.DateTime(0)
+  actor          User?      @relation(fields: [actorId], references: [id], map: "fk_xapi_statements_actor")
+  enrollment     Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade, map: "fk_xapi_statements_enrollment")
+
+  @@index([actorId], map: "idx_xapi_statements_actor")
+  @@index([enrollmentId], map: "idx_xapi_statements_enrollment")
+  @@map("xapi_statements")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model cohorts {
+  id              BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  organization_id BigInt         @db.UnsignedBigInt
+  course_id       BigInt         @db.UnsignedBigInt
+  name            String         @db.VarChar(255)
+  start_at        DateTime?      @db.DateTime(0)
+  end_at          DateTime?      @db.DateTime(0)
+  status          cohorts_status @default(draft)
+  courses         Course         @relation(fields: [course_id, organization_id], references: [id, organization_id], onDelete: Cascade, map: "fk_cohorts_course")
+  organizations   organizations  @relation(fields: [organization_id], references: [id], onDelete: Cascade, map: "fk_cohorts_org")
+  enrollments     Enrollment[]
+
+  @@unique([id, course_id, organization_id], map: "uq_cohorts_id_course_org")
+  @@index([course_id], map: "idx_cohorts_course")
+  @@index([course_id, organization_id], map: "idx_cohorts_course_org")
+  @@index([organization_id], map: "idx_cohorts_org")
+}
+
+model course_departments {
+  course_id       BigInt      @db.UnsignedBigInt
+  department_id   BigInt      @db.UnsignedBigInt
+  organization_id BigInt      @db.UnsignedBigInt
+  created_at      DateTime    @default(now()) @db.DateTime(0)
+  courses         Course      @relation(fields: [course_id, organization_id], references: [id, organization_id], onDelete: Cascade, map: "fk_course_departments_course")
+  departments     departments @relation(fields: [department_id, organization_id], references: [id, organization_id], onDelete: Cascade, map: "fk_course_departments_department")
+
+  @@id([course_id, department_id])
+  @@index([course_id, organization_id], map: "idx_course_departments_course_org")
+  @@index([department_id], map: "idx_course_departments_department")
+  @@index([department_id, organization_id], map: "idx_course_departments_dept_org")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model course_reviews {
+  id            BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  course_id     BigInt     @db.UnsignedBigInt
+  user_id       BigInt     @db.UnsignedBigInt
+  enrollment_id BigInt     @unique(map: "uq_course_reviews_enrollment") @db.UnsignedBigInt
+  rating        Int
+  review_text   String?    @db.Text
+  is_public     Boolean    @default(true)
+  created_at    DateTime   @default(now()) @db.DateTime(0)
+  enrollments   Enrollment @relation(fields: [enrollment_id, course_id, user_id], references: [id, courseId, userId], onDelete: Cascade, map: "fk_course_reviews_enrollment")
+
+  @@index([course_id], map: "idx_course_reviews_course")
+  @@index([enrollment_id, course_id, user_id], map: "idx_course_reviews_enrollment_course_user")
+  @@index([user_id], map: "idx_course_reviews_user")
+}
+
+model department_users {
+  department_id      BigInt             @db.UnsignedBigInt
+  user_id            BigInt             @db.UnsignedBigInt
+  organization_id    BigInt             @db.UnsignedBigInt
+  joined_at          DateTime           @default(now()) @db.DateTime(0)
+  departments        departments        @relation(fields: [department_id, organization_id], references: [id, organization_id], onDelete: Cascade, map: "fk_department_users_department")
+  organization_users organization_users @relation(fields: [organization_id, user_id], references: [organization_id, user_id], onDelete: Cascade, map: "fk_department_users_org_user")
+
+  @@id([department_id, user_id])
+  @@index([department_id, organization_id], map: "idx_department_users_department_org")
+  @@index([organization_id, user_id], map: "idx_department_users_org_user")
+  @@index([user_id], map: "idx_department_users_user")
+}
+
+model departments {
+  id                 BigInt               @id @default(autoincrement()) @db.UnsignedBigInt
+  organization_id    BigInt               @db.UnsignedBigInt
+  parent_id          BigInt?              @db.UnsignedBigInt
+  code               String               @db.VarChar(50)
+  name               String               @db.VarChar(255)
+  status             departments_status   @default(active)
+  course_departments course_departments[]
+  department_users   department_users[]
+  organizations      organizations        @relation(fields: [organization_id], references: [id], onDelete: Cascade, map: "fk_departments_org")
+  departments        departments?         @relation("departmentsTodepartments", fields: [parent_id, organization_id], references: [id, organization_id], map: "fk_departments_parent")
+  other_departments  departments[]        @relation("departmentsTodepartments")
+  learning_paths     learning_paths[]
+
+  @@unique([id, organization_id], map: "uq_departments_id_org")
+  @@unique([organization_id, code], map: "uq_departments_org_code")
+  @@index([organization_id], map: "idx_departments_org")
+  @@index([parent_id], map: "idx_departments_parent")
+  @@index([parent_id, organization_id], map: "idx_departments_parent_org")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model learning_path_courses {
+  learning_path_id BigInt         @db.UnsignedBigInt
+  course_id        BigInt         @db.UnsignedBigInt
+  organization_id  BigInt         @db.UnsignedBigInt
+  order_no         Int            @default(1)
+  is_required      Boolean        @default(true)
+  courses          Course         @relation(fields: [course_id, organization_id], references: [id, organization_id], onDelete: Cascade, map: "fk_learning_path_courses_course")
+  learning_paths   learning_paths @relation(fields: [learning_path_id, organization_id], references: [id, organization_id], onDelete: Cascade, map: "fk_learning_path_courses_path")
+
+  @@id([learning_path_id, course_id])
+  @@index([course_id], map: "idx_learning_path_courses_course")
+  @@index([course_id, organization_id], map: "idx_learning_path_courses_course_org")
+  @@index([learning_path_id, organization_id], map: "idx_learning_path_courses_path_org")
+}
+
+model learning_paths {
+  id                    BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  organization_id       BigInt                  @db.UnsignedBigInt
+  department_id         BigInt?                 @db.UnsignedBigInt
+  code                  String                  @db.VarChar(50)
+  title                 String                  @db.VarChar(255)
+  description           String?                 @db.Text
+  status                learning_paths_status   @default(draft)
+  created_by            BigInt?                 @db.UnsignedBigInt
+  created_at            DateTime                @default(now()) @db.DateTime(0)
+  learning_path_courses learning_path_courses[]
+  users                 User?                   @relation(fields: [created_by], references: [id], map: "fk_learning_paths_created_by")
+  departments           departments?            @relation(fields: [department_id, organization_id], references: [id, organization_id], map: "fk_learning_paths_department")
+  organizations         organizations           @relation(fields: [organization_id], references: [id], onDelete: Cascade, map: "fk_learning_paths_org")
+  user_learning_paths   user_learning_paths[]
+
+  @@unique([id, organization_id], map: "uq_learning_paths_id_org")
+  @@unique([organization_id, code], map: "uq_learning_paths_org_code")
+  @@index([created_by], map: "idx_learning_paths_created_by")
+  @@index([department_id], map: "idx_learning_paths_department")
+  @@index([department_id, organization_id], map: "idx_learning_paths_department_org")
+}
+
+model notification_recipients {
+  notification_id BigInt        @db.UnsignedBigInt
+  user_id         BigInt        @db.UnsignedBigInt
+  read_at         DateTime?     @db.DateTime(0)
+  delivered_at    DateTime?     @db.DateTime(0)
+  notifications   notifications @relation(fields: [notification_id], references: [id], onDelete: Cascade, map: "fk_notification_recipients_notification")
+  users           User          @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "fk_notification_recipients_user")
+
+  @@id([notification_id, user_id])
+  @@index([user_id], map: "idx_notification_recipients_user")
+}
+
+model notifications {
+  id                      BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  organization_id         BigInt                    @db.UnsignedBigInt
+  type                    String                    @db.VarChar(50)
+  title                   String                    @db.VarChar(255)
+  message                 String                    @db.Text
+  payload_json            Json?
+  created_by              BigInt?                   @db.UnsignedBigInt
+  created_at              DateTime                  @default(now()) @db.DateTime(0)
+  notification_recipients notification_recipients[]
+  users                   User?                     @relation(fields: [created_by], references: [id], map: "fk_notifications_created_by")
+  organizations           organizations             @relation(fields: [organization_id], references: [id], onDelete: Cascade, map: "fk_notifications_org")
+
+  @@index([created_by], map: "idx_notifications_created_by")
+  @@index([organization_id], map: "idx_notifications_org")
+  @@index([type], map: "idx_notifications_type")
+}
+
+model organization_users {
+  organization_id    BigInt                    @db.UnsignedBigInt
+  user_id            BigInt                    @db.UnsignedBigInt
+  employee_code      String?                   @db.VarChar(50)
+  joined_at          DateTime                  @default(now()) @db.DateTime(0)
+  status             organization_users_status @default(active)
+  course_instructors CourseInstructor[]
+  department_users   department_users[]
+  enrollments        Enrollment[]
+  organizations      organizations             @relation(fields: [organization_id], references: [id], onDelete: Cascade, map: "fk_org_users_org")
+  users              User                      @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "fk_org_users_user")
+  user_roles         UserRole[]
+
+  @@id([organization_id, user_id])
+  @@index([user_id], map: "idx_org_users_user")
+}
+
+model organizations {
+  id                 BigInt               @id @default(autoincrement()) @db.UnsignedBigInt
+  code               String               @unique(map: "uq_organizations_code") @db.VarChar(50)
+  slug               String               @unique(map: "uq_organizations_slug") @db.VarChar(120)
+  name               String               @db.VarChar(255)
+  status             organizations_status @default(active)
+  created_at         DateTime             @default(now()) @db.DateTime(0)
+  categories         Category[]
+  cohorts            cohorts[]
+  courses            Course[]
+  departments        departments[]
+  learning_assets    LearningAsset[]
+  learning_paths     learning_paths[]
+  notifications      notifications[]
+  organization_users organization_users[]
+  roles              Role[]
+  tags               Tag[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model user_learning_paths {
+  id                                           BigInt                     @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id                                      BigInt                     @db.UnsignedBigInt
+  learning_path_id                             BigInt                     @db.UnsignedBigInt
+  assigned_by                                  BigInt?                    @db.UnsignedBigInt
+  status                                       user_learning_paths_status @default(assigned)
+  progress_percent                             Decimal                    @default(0.00) @db.Decimal(5, 2)
+  assigned_at                                  DateTime                   @default(now()) @db.DateTime(0)
+  completed_at                                 DateTime?                  @db.DateTime(0)
+  users_user_learning_paths_assigned_byTousers User?                      @relation("user_learning_paths_assigned_byTousers", fields: [assigned_by], references: [id], map: "fk_user_learning_paths_assigned_by")
+  learning_paths                               learning_paths             @relation(fields: [learning_path_id], references: [id], onDelete: Cascade, map: "fk_user_learning_paths_path")
+  users_user_learning_paths_user_idTousers     User                       @relation("user_learning_paths_user_idTousers", fields: [user_id], references: [id], onDelete: Cascade, map: "fk_user_learning_paths_user")
+
+  @@unique([user_id, learning_path_id], map: "uq_user_learning_paths_user_path")
+  @@index([assigned_by], map: "idx_user_learning_paths_assigned_by")
+  @@index([learning_path_id], map: "idx_user_learning_paths_path")
+}
+
+enum learning_assets_asset_type {
+  video
+  audio
+  document
+  image
+  scorm
+  xapi
+  html
+  link
+  other
+}
+
+enum quiz_questions_question_type {
+  single_choice
+  multiple_choice
+  true_false
+  short_answer
+  essay
+}
+
+enum learning_progress_status {
+  not_started
+  in_progress
+  completed
+  failed
+}
+
+enum organization_users_status {
+  active
+  inactive
+  invited
+}
+
+enum organizations_status {
+  active
+  inactive
+  archived
+}
+
+enum user_learning_paths_status {
+  assigned
+  in_progress
+  completed
+  cancelled
+}
+
+enum users_status {
+  active
+  inactive
+  suspended
+  pending
+}
+
+enum departments_status {
+  active
+  inactive
+  archived
+}
+
+enum enrollments_status {
+  enrolled
+  in_progress
+  completed
+  dropped
+  cancelled
+}
+
+enum sections_section_type {
+  lesson
+  quiz
+  assignment
+  live
+  resource
+  other
+}
+
+enum cohorts_status {
+  draft
+  open
+  closed
+  archived
+}
+
+enum learning_paths_status {
+  draft
+  published
+  archived
+}
+
+enum quizzes_status {
+  draft
+  published
+  archived
+}
+
+enum certificates_status {
+  issued
+  revoked
+  expired
+}
+
+enum courses_level {
+  beginner
+  intermediate
+  advanced
+  all
+}
+
+enum courses_publish_status {
+  draft
+  review
+  published
+  archived
+}
+
+enum courses_visibility {
+  private
+  organization
+  public
+}
+
+enum courses_certificate_mode {
+  none
+  auto
+  manual
+}
+
+enum media_item_type {
+  YOUTUBE
+  MP4
+}
+
+enum transcript_source {
+  YOUTUBE
+  AI
+}
+
+enum transcript_status {
+  QUEUED
+  PROCESSING
+  DONE
+  FAILED
+}
+
+enum media_course_seek_policy {
+  FREE
+  NO_SKIP_UNWATCHED
+}
+
+enum media_course_completion_mode {
+  ALL_ITEMS
+  PERCENT
+}

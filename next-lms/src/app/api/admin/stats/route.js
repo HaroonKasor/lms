@@ -164,7 +164,7 @@ export async function GET(request) {
                 where: { organization_users: { some: { organization_id: organizationId } } },
                 orderBy: { id: 'desc' },
                 take: 5,
-                include: { profile: true },
+                select: { id: true, username: true, status: true, profile: { select: { firstName: true, lastName: true } } },
             }),
             prisma.enrollment.findMany({
                 where: { organization_id: organizationId },

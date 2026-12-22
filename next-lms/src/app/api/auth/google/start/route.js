@@ -1,16 +1,11 @@
 import { NextResponse } from 'next/server';
 import { createSessionToken, getSessionCookieOptions } from '@/lib/session';
+import { safeNextPath } from '@/lib/server/safe-next-path';
 
 const OAUTH_STATE_COOKIE = 'lms_oauth_google_state';
 const OAUTH_STATE_TTL_SECONDS = 10 * 60; // 10 minutes
 
-function normalizeNextPath(rawNext) {
-    const value = String(rawNext || '').trim();
-    if (!value) return '';
-    if (!value.startsWith('/')) return '';
-    if (value.startsWith('//')) return '';
-    return value;
-}
+const normalizeNextPath = (rawNext) => safeNextPath(rawNext, '');
 
 function getAppOrigin(request) {
     const envOrigin = String(process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || '').trim();
@@ -24,9 +19,21 @@ function getAppOrigin(request) {
     return request?.nextUrl?.origin || new URL(request.url).origin;
 }
 
+const base64Url = (bytes) => Buffer.from(bytes).toString('base64url');
+
+/** CSPRNG only (security review L9: no Math.random fallback). */
 function createNonce() {
-    if (typeof crypto?.randomUUID === 'function') return crypto.randomUUID();
-    return `nonce_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+    return crypto.randomUUID();
+}
+
+/**
+ * PKCE (RFC 7636, S256; security review L9): a 32-byte verifier kept in the
+ * HttpOnly signed state cookie, its SHA-256 challenge sent to Google.
+ */
+async function createPkcePair() {
+    const verifier = base64Url(crypto.getRandomValues(new Uint8Array(32)));
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+    return { verifier, challenge: base64Url(new Uint8Array(digest)) };
 }
 
 /**
@@ -46,6 +53,7 @@ export async function GET(request) {
         const next = normalizeNextPath(url.searchParams.get('next')) || '';
         const rememberMe = url.searchParams.get('rm') === '1';
         const nonce = createNonce();
+        const pkce = await createPkcePair();
         const origin = getAppOrigin(request);
         const redirectUri = new URL('/api/auth/google/callback', origin).toString();
 
@@ -55,6 +63,7 @@ export async function GET(request) {
                 nonce,
                 next,
                 rm: rememberMe ? 1 : 0,
+                cv: pkce.verifier,
             },
             { ttlSeconds: OAUTH_STATE_TTL_SECONDS }
         );
@@ -65,13 +74,15 @@ export async function GET(request) {
         authorizeUrl.searchParams.set('response_type', 'code');
         authorizeUrl.searchParams.set('scope', 'openid email profile');
         authorizeUrl.searchParams.set('state', nonce);
+        authorizeUrl.searchParams.set('code_challenge', pkce.challenge);
+        authorizeUrl.searchParams.set('code_challenge_method', 'S256');
         authorizeUrl.searchParams.set('prompt', 'select_account');
 
         const response = NextResponse.redirect(authorizeUrl.toString());
         response.cookies.set(OAUTH_STATE_COOKIE, stateToken, getSessionCookieOptions(OAUTH_STATE_TTL_SECONDS));
         return response;
     } catch (err) {
-        console.error('[auth/google/start] failed', err);
+        console.error('[auth/google/start] failed', err instanceof Error ? err.message : 'unknown error');
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
     }
 }

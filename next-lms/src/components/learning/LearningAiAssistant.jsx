@@ -189,7 +189,7 @@ function AssistantFeedbackBox({
                         onChange={(e) => onReasonChange(e.target.value)}
                         placeholder="Additional reason (optional)"
                         disabled={isSubmitting}
-                        className="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs outline-none focus:border-violet-300"
+                        className="w-full rounded-field border border-gray-200 px-3.5 py-1.5 text-xs outline-none focus:border-violet-300"
                     />
                     <div className="mt-1.5 flex items-center justify-between">
                         <span className="text-[11px] text-gray-400">{reason.length}/{MAX_FEEDBACK_REASON_CHARS}</span>
@@ -648,7 +648,7 @@ export default function LearningAiAssistant({
             </div>
 
             <div className="p-3 border-t border-gray-100">
-                <div className="flex items-center gap-2 bg-gray-50 rounded-xl px-4 py-2 border border-gray-200 focus-within:border-violet-300 focus-within:ring-2 focus-within:ring-violet-100 transition-all">
+                <div className="flex items-center gap-2 bg-gray-50 rounded-field px-4 py-2 border border-gray-200 focus-within:border-violet-300 focus-within:ring-2 focus-within:ring-violet-100 transition-all">
                     <input
                         type="text"
                         value={message}

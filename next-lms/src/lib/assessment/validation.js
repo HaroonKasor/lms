@@ -1,0 +1,86 @@
+import { toAssessmentId } from '@/lib/assessment/scoring';
+
+export class AssessmentAnswerError extends Error {
+    constructor(message = 'Answers are invalid') {
+        super(message);
+        this.code = 'INVALID_ANSWERS';
+    }
+}
+
+/** Validate that answers belong to active questions and their local options. */
+export function validateAssessmentAnswers(assessment, answers) {
+    if (!Array.isArray(answers)) {
+        throw new AssessmentAnswerError();
+    }
+
+    const questionsById = new Map(
+        (assessment?.questions || []).map((question) => [String(question.id), question])
+    );
+    const answeredQuestionIds = new Set();
+    const normalizedAnswers = [];
+
+    for (const answer of answers) {
+        const questionId = toAssessmentId(answer?.questionId);
+        const optionId = toAssessmentId(answer?.optionId);
+        const question = questionsById.get(String(questionId));
+
+        if (!questionId || !optionId || !question || question.isActive === false) {
+            throw new AssessmentAnswerError();
+        }
+        if (answeredQuestionIds.has(String(questionId))) {
+            throw new AssessmentAnswerError();
+        }
+        const optionExists = (question.options || []).some((option) => String(option.id) === String(optionId));
+        if (!optionExists) {
+            throw new AssessmentAnswerError();
+        }
+
+        answeredQuestionIds.add(String(questionId));
+        normalizedAnswers.push({ questionId, optionId });
+    }
+
+    return normalizedAnswers;
+}
+
+/** Validate a complete draft before it can become public. */
+export function validateAssessmentForPublish(assessment) {
+    const errors = [];
+    const warnings = [];
+    const activeQuestions = (assessment?.questions || []).filter((question) => question.isActive !== false);
+
+    for (const skill of assessment?.skills || []) {
+        const questions = activeQuestions.filter((question) => String(question.skillId) === String(skill.id));
+        if (questions.length < 3) {
+            errors.push(`Skill "${skill.name}" must have at least 3 active questions.`);
+        }
+
+        const hasZeroRule = (assessment?.levelRules || []).some((rule) => (
+            String(rule.skillId) === String(skill.id) && Number(rule.minPercent) === 0
+        ));
+        if (!hasZeroRule) {
+            errors.push(`Skill "${skill.name}" must have a level rule at 0%.`);
+        }
+
+        for (const level of ['beginner', 'intermediate', 'advanced']) {
+            const hasRecommendation = (assessment?.recommendations || []).some((recommendation) => (
+                String(recommendation.skillId) === String(skill.id) && recommendation.level === level
+            ));
+            if (!hasRecommendation) {
+                warnings.push(`Skill "${skill.name}" at ${level} uses the fallback recommendation.`);
+            }
+        }
+    }
+
+    for (const question of activeQuestions) {
+        const options = Array.isArray(question.options) ? question.options : [];
+        if (options.length < 2 || options.length > 6) {
+            errors.push(`Question "${question.text}" must have 2–6 options.`);
+            continue;
+        }
+        if (!options.some((option) => Number(option.points) === 3)) {
+            errors.push(`Question "${question.text}" must have an option at the maximum points.`);
+        }
+    }
+
+    return { valid: errors.length === 0, errors, warnings };
+}

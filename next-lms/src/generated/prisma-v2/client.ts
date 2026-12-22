@@ -47,10 +47,65 @@ export { Prisma }
  */
 export type User = Prisma.UserModel
 /**
+ * Model EmailVerificationToken
+ * 
+ */
+export type EmailVerificationToken = Prisma.EmailVerificationTokenModel
+/**
+ * Model HelpCategory
+ * 
+ */
+export type HelpCategory = Prisma.HelpCategoryModel
+/**
+ * Model HelpArticle
+ * 
+ */
+export type HelpArticle = Prisma.HelpArticleModel
+/**
+ * Model ContactMessage
+ * 
+ */
+export type ContactMessage = Prisma.ContactMessageModel
+/**
  * Model UserProfile
  * 
  */
 export type UserProfile = Prisma.UserProfileModel
+/**
+ * Model Assessment
+ * 
+ */
+export type Assessment = Prisma.AssessmentModel
+/**
+ * Model AssessmentSkill
+ * 
+ */
+export type AssessmentSkill = Prisma.AssessmentSkillModel
+/**
+ * Model AssessmentQuestion
+ * 
+ */
+export type AssessmentQuestion = Prisma.AssessmentQuestionModel
+/**
+ * Model AssessmentOption
+ * 
+ */
+export type AssessmentOption = Prisma.AssessmentOptionModel
+/**
+ * Model AssessmentLevelRule
+ * 
+ */
+export type AssessmentLevelRule = Prisma.AssessmentLevelRuleModel
+/**
+ * Model AssessmentRecommendation
+ * 
+ */
+export type AssessmentRecommendation = Prisma.AssessmentRecommendationModel
+/**
+ * Model AssessmentResult
+ * 
+ */
+export type AssessmentResult = Prisma.AssessmentResultModel
 /**
  * Model Role
  * 
@@ -77,6 +132,41 @@ export type Tag = Prisma.TagModel
  */
 export type Course = Prisma.CourseModel
 /**
+ * Model MediaCategory
+ * 
+ */
+export type MediaCategory = Prisma.MediaCategoryModel
+/**
+ * Model MediaItem
+ * 
+ */
+export type MediaItem = Prisma.MediaItemModel
+/**
+ * Model Transcript
+ * 
+ */
+export type Transcript = Prisma.TranscriptModel
+/**
+ * Model MediaCourse
+ * 
+ */
+export type MediaCourse = Prisma.MediaCourseModel
+/**
+ * Model MediaCourseItem
+ * 
+ */
+export type MediaCourseItem = Prisma.MediaCourseItemModel
+/**
+ * Model MediaProgress
+ * 
+ */
+export type MediaProgress = Prisma.MediaProgressModel
+/**
+ * Model LearnerNote
+ * 
+ */
+export type LearnerNote = Prisma.LearnerNoteModel
+/**
  * Model CourseInstructor
  * 
  */
@@ -101,6 +191,46 @@ export type LearningAsset = Prisma.LearningAssetModel
  * 
  */
 export type Section = Prisma.SectionModel
+/**
+ * Model Book
+ * 
+ */
+export type Book = Prisma.BookModel
+/**
+ * Model BookCourse
+ * 
+ */
+export type BookCourse = Prisma.BookCourseModel
+/**
+ * Model BookProgress
+ * 
+ */
+export type BookProgress = Prisma.BookProgressModel
+/**
+ * Model BookBookmark
+ * 
+ */
+export type BookBookmark = Prisma.BookBookmarkModel
+/**
+ * Model LessonPackage
+ * 
+ */
+export type LessonPackage = Prisma.LessonPackageModel
+/**
+ * Model LessonPage
+ * 
+ */
+export type LessonPage = Prisma.LessonPageModel
+/**
+ * Model LessonQuizQuestion
+ * 
+ */
+export type LessonQuizQuestion = Prisma.LessonQuizQuestionModel
+/**
+ * Model LessonProgress
+ * 
+ */
+export type LessonProgress = Prisma.LessonProgressModel
 /**
  * Model Enrollment
  * 
@@ -131,6 +261,64 @@ export type QuizAttempt = Prisma.QuizAttemptModel
  * 
  */
 export type Certificate = Prisma.CertificateModel
+/**
+ * Model LearningTimeDaily
+ * Seconds of media playback credited per learner per Asia/Bangkok calendar day.
+ * Written only by POST /api/media/progress, bounded per request by wall-clock
+ * time since the previous credit, so a client cannot inflate it.
+ */
+export type LearningTimeDaily = Prisma.LearningTimeDailyModel
+/**
+ * Model UserNotificationPreference
+ * 
+ */
+export type UserNotificationPreference = Prisma.UserNotificationPreferenceModel
+/**
+ * Model CookieConsentLog
+ * Managed by the existing cookie-consent raw SQL helper. Keeping this mapping
+ * prevents Prisma migration diff from treating the retained consent log as drift.
+ */
+export type CookieConsentLog = Prisma.CookieConsentLogModel
+/**
+ * Model CertificateTemplate
+ * 
+ */
+export type CertificateTemplate = Prisma.CertificateTemplateModel
+/**
+ * Model CertificateRequest
+ * 
+ */
+export type CertificateRequest = Prisma.CertificateRequestModel
+/**
+ * Model Questionnaire
+ * 
+ */
+export type Questionnaire = Prisma.QuestionnaireModel
+/**
+ * Model QuestionnaireSection
+ * 
+ */
+export type QuestionnaireSection = Prisma.QuestionnaireSectionModel
+/**
+ * Model QuestionnaireQuestion
+ * 
+ */
+export type QuestionnaireQuestion = Prisma.QuestionnaireQuestionModel
+/**
+ * Model QuestionnaireOption
+ * 
+ */
+export type QuestionnaireOption = Prisma.QuestionnaireOptionModel
+/**
+ * Model QuestionnaireResponse
+ * 
+ */
+export type QuestionnaireResponse = Prisma.QuestionnaireResponseModel
+/**
+ * Model QuestionnaireAnswer
+ * 
+ */
+export type QuestionnaireAnswer = Prisma.QuestionnaireAnswerModel
 /**
  * Model XapiRegistration
  * 
@@ -201,3 +389,84 @@ export type organizations = Prisma.organizationsModel
  * This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
  */
 export type user_learning_paths = Prisma.user_learning_pathsModel
+/**
+ * Model DepartmentGroupMetadata
+ * Compatibility metadata for role groups migrated from LearningAsset __map__ rows.
+ * The department remains the authoritative membership container; legacy_group_id
+ * keeps persisted round restrictions stable even if a department id was occupied.
+ */
+export type DepartmentGroupMetadata = Prisma.DepartmentGroupMetadataModel
+/**
+ * Model LoginEvent
+ * 
+ */
+export type LoginEvent = Prisma.LoginEventModel
+/**
+ * Model RevokedSession
+ * Logged-out sessions (P7-BUG-001 / security review M2). A session token
+ * carries a random `sid` that survives /api/auth/touch renewals; logout
+ * stores it here until the token could have expired anyway.
+ */
+export type RevokedSession = Prisma.RevokedSessionModel
+/**
+ * Model PasswordResetToken
+ * 
+ */
+export type PasswordResetToken = Prisma.PasswordResetTokenModel
+/**
+ * Model UserAuthIdentity
+ * 
+ */
+export type UserAuthIdentity = Prisma.UserAuthIdentityModel
+/**
+ * Model QuestionBank
+ * 
+ */
+export type QuestionBank = Prisma.QuestionBankModel
+/**
+ * Model QuestionBankCategory
+ * 
+ */
+export type QuestionBankCategory = Prisma.QuestionBankCategoryModel
+/**
+ * Model BankQuestion
+ * One question in a bank. `answerKey` is kept apart from `options` so a
+ * learner-facing select can never pick it up by accident.
+ */
+export type BankQuestion = Prisma.BankQuestionModel
+/**
+ * Model QuizDrawRule
+ * "Draw `count` active questions from this bank (optionally one category,
+ * optionally one difficulty)". Evaluated per attempt, in orderNo order.
+ */
+export type QuizDrawRule = Prisma.QuizDrawRuleModel
+/**
+ * Model QuizFixedQuestion
+ * 
+ */
+export type QuizFixedQuestion = Prisma.QuizFixedQuestionModel
+/**
+ * Model QuizAttemptQuestion
+ * Immutable copy of one question as an attempt saw it (snapshot at start).
+ */
+export type QuizAttemptQuestion = Prisma.QuizAttemptQuestionModel
+/**
+ * Model NewsletterSubscriber
+ * 
+ */
+export type NewsletterSubscriber = Prisma.NewsletterSubscriberModel
+/**
+ * Model GroupPermission
+ * 
+ */
+export type GroupPermission = Prisma.GroupPermissionModel
+/**
+ * Model GroupPermissionVersion
+ * 
+ */
+export type GroupPermissionVersion = Prisma.GroupPermissionVersionModel
+/**
+ * Model RbacVersion
+ * 
+ */
+export type RbacVersion = Prisma.RbacVersionModel

@@ -46,7 +46,7 @@ function hasResendConfig() {
 
 function hasStrictSmtpConfig() {
     const cfg = getSmtpConfig();
-    return Boolean(cfg.host && cfg.port && cfg.user && cfg.pass);
+    return Boolean(cfg.host && cfg.port && cfg.from);
 }
 
 export function hasMailConfig() {
@@ -62,8 +62,8 @@ function getTransporter() {
     if (cachedTransporter) return cachedTransporter;
     const cfg = getSmtpConfig();
 
-    if (!cfg.host || !cfg.port || !cfg.user || !cfg.pass) {
-        throw new Error('Email service is not configured. Set RESEND_API_KEY/RESEND_FROM or SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS.');
+    if (!cfg.host || !cfg.port || !cfg.from) {
+        throw new Error('Email service is not configured. Set RESEND_API_KEY/RESEND_FROM or SMTP_HOST/SMTP_PORT/SMTP_FROM.');
     }
 
     cachedTransporter = nodemailer.createTransport({
@@ -73,10 +73,7 @@ function getTransporter() {
         connectionTimeout: MAIL_TIMEOUT_MS,
         greetingTimeout: MAIL_TIMEOUT_MS,
         socketTimeout: MAIL_TIMEOUT_MS,
-        auth: {
-            user: cfg.user,
-            pass: cfg.pass,
-        },
+        ...(cfg.user || cfg.pass ? { auth: { user: cfg.user, pass: cfg.pass } } : {}),
     });
 
     return cachedTransporter;
@@ -249,6 +246,47 @@ export async function sendRegistrationSuccessEmail({ to, name } = {}) {
         subject,
         text,
         html,
+    });
+}
+
+export async function sendPasswordChangedEmail({ to, name } = {}) {
+    if (!to) throw new Error('Missing recipient email');
+    const safeName = escapeHtml(String(name || '').trim() || 'ผู้เรียน');
+    await sendEmail({
+        to,
+        subject: '[SkillUp] Your password was changed',
+        text: `Hi ${String(name || 'Learner').trim() || 'Learner'},\n\nYour SkillUp password was changed. If this was not you, contact support immediately.`,
+        html: `<p>สวัสดี ${safeName}</p><p>รหัสผ่าน SkillUp ของคุณถูกเปลี่ยนแล้ว</p><p>หากคุณไม่ได้ดำเนินการนี้ โปรดติดต่อฝ่ายสนับสนุนทันที</p>`,
+    });
+}
+
+export async function sendEmailVerificationEmail({ to, name, verificationUrl } = {}) {
+    const safeName = String(name || '').trim() || 'ผู้เรียน';
+    const safeUrl = String(verificationUrl || '').trim();
+    if (!to || !safeUrl) throw new Error('Verification email requires recipient and URL');
+    await sendEmail({
+        to,
+        subject: 'ยืนยันอีเมลสำหรับ SkillUp',
+        text: `สวัสดี ${safeName}\n\nกรุณายืนยันอีเมลภายใน 24 ชั่วโมง: ${safeUrl}\n\nหากคุณไม่ได้สมัครสมาชิก โปรดละเว้นอีเมลนี้`,
+        html: `<p>สวัสดี ${escapeHtml(safeName)}</p><p>กรุณายืนยันอีเมลภายใน 24 ชั่วโมง</p><p><a href="${escapeHtml(safeUrl)}">ยืนยันอีเมล</a></p><p>หากคุณไม่ได้สมัครสมาชิก โปรดละเว้นอีเมลนี้</p>`,
+    });
+}
+
+/**
+ * Sent instead of a second account when someone registers with an email that
+ * already has one. The register API answers the same either way, so only the
+ * mailbox owner learns that the address is registered.
+ */
+export async function sendAccountExistsEmail({ to, name, loginUrl, resetUrl } = {}) {
+    const safeName = String(name || '').trim() || 'ผู้เรียน';
+    const safeLogin = String(loginUrl || '').trim();
+    const safeReset = String(resetUrl || '').trim();
+    if (!to || !safeLogin || !safeReset) throw new Error('Account-exists email requires recipient and URLs');
+    await sendEmail({
+        to,
+        subject: 'คุณมีบัญชี SkillUp อยู่แล้ว',
+        text: `สวัสดี ${safeName}\n\nมีการสมัครสมาชิกด้วยอีเมลนี้ แต่คุณมีบัญชีอยู่แล้ว\nเข้าสู่ระบบ: ${safeLogin}\nลืมรหัสผ่าน: ${safeReset}\n\nหากคุณไม่ได้เป็นผู้สมัคร โปรดละเว้นอีเมลนี้ บัญชีของคุณยังปลอดภัย`,
+        html: `<p>สวัสดี ${escapeHtml(safeName)}</p><p>มีการสมัครสมาชิกด้วยอีเมลนี้ แต่คุณมีบัญชีอยู่แล้ว</p><p><a href="${escapeHtml(safeLogin)}">เข้าสู่ระบบ</a> · <a href="${escapeHtml(safeReset)}">ลืมรหัสผ่าน</a></p><p>หากคุณไม่ได้เป็นผู้สมัคร โปรดละเว้นอีเมลนี้ บัญชีของคุณยังปลอดภัย</p>`,
     });
 }
 

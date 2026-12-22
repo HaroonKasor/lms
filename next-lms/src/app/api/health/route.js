@@ -37,10 +37,11 @@ export async function GET() {
         await prisma.$queryRaw`SELECT 1`;
         responsePayload.checks.database.ok = true;
         responsePayload.checks.database.latencyMs = Date.now() - dbStartedAt;
-    } catch (err) {
+    } catch {
         responsePayload.status = 'degraded';
         responsePayload.checks.database.ok = false;
-        responsePayload.checks.database.error = String(err?.message || err || 'Database check failed');
+        // Never echo the driver message: it can contain the DB host or user name.
+        responsePayload.checks.database.error = 'Database check failed';
     }
 
     responsePayload.totalLatencyMs = Date.now() - startedAt;

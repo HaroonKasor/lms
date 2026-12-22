@@ -193,7 +193,7 @@ export type CourseTagGroupByOutputType = {
   _max: CourseTagMaxAggregateOutputType | null
 }
 
-type GetCourseTagGroupByPayload<T extends CourseTagGroupByArgs> = Prisma.PrismaPromise<
+export type GetCourseTagGroupByPayload<T extends CourseTagGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<CourseTagGroupByOutputType, T['by']> &
       {
@@ -1170,6 +1170,11 @@ export type CourseTagFindManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Skip the first `n` CourseTags.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of CourseTags.
+   */
   distinct?: Prisma.CourseTagScalarFieldEnum | Prisma.CourseTagScalarFieldEnum[]
 }
 

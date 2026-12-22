@@ -207,7 +207,7 @@ export type DepartmentsGroupByOutputType = {
   _max: DepartmentsMaxAggregateOutputType | null
 }
 
-type GetDepartmentsGroupByPayload<T extends departmentsGroupByArgs> = Prisma.PrismaPromise<
+export type GetDepartmentsGroupByPayload<T extends departmentsGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<DepartmentsGroupByOutputType, T['by']> &
       {
@@ -234,6 +234,9 @@ export type departmentsWhereInput = {
   status?: Prisma.Enumdepartments_statusFilter<"departments"> | $Enums.departments_status
   course_departments?: Prisma.Course_departmentsListRelationFilter
   department_users?: Prisma.Department_usersListRelationFilter
+  group_metadata?: Prisma.XOR<Prisma.DepartmentGroupMetadataNullableScalarRelationFilter, Prisma.DepartmentGroupMetadataWhereInput> | null
+  group_permissions?: Prisma.GroupPermissionListRelationFilter
+  group_permission_version?: Prisma.XOR<Prisma.GroupPermissionVersionNullableScalarRelationFilter, Prisma.GroupPermissionVersionWhereInput> | null
   organizations?: Prisma.XOR<Prisma.OrganizationsScalarRelationFilter, Prisma.organizationsWhereInput>
   departments?: Prisma.XOR<Prisma.DepartmentsNullableScalarRelationFilter, Prisma.departmentsWhereInput> | null
   other_departments?: Prisma.DepartmentsListRelationFilter
@@ -249,6 +252,9 @@ export type departmentsOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   course_departments?: Prisma.course_departmentsOrderByRelationAggregateInput
   department_users?: Prisma.department_usersOrderByRelationAggregateInput
+  group_metadata?: Prisma.DepartmentGroupMetadataOrderByWithRelationInput
+  group_permissions?: Prisma.GroupPermissionOrderByRelationAggregateInput
+  group_permission_version?: Prisma.GroupPermissionVersionOrderByWithRelationInput
   organizations?: Prisma.organizationsOrderByWithRelationInput
   departments?: Prisma.departmentsOrderByWithRelationInput
   other_departments?: Prisma.departmentsOrderByRelationAggregateInput
@@ -270,6 +276,9 @@ export type departmentsWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.Enumdepartments_statusFilter<"departments"> | $Enums.departments_status
   course_departments?: Prisma.Course_departmentsListRelationFilter
   department_users?: Prisma.Department_usersListRelationFilter
+  group_metadata?: Prisma.XOR<Prisma.DepartmentGroupMetadataNullableScalarRelationFilter, Prisma.DepartmentGroupMetadataWhereInput> | null
+  group_permissions?: Prisma.GroupPermissionListRelationFilter
+  group_permission_version?: Prisma.XOR<Prisma.GroupPermissionVersionNullableScalarRelationFilter, Prisma.GroupPermissionVersionWhereInput> | null
   organizations?: Prisma.XOR<Prisma.OrganizationsScalarRelationFilter, Prisma.organizationsWhereInput>
   departments?: Prisma.XOR<Prisma.DepartmentsNullableScalarRelationFilter, Prisma.departmentsWhereInput> | null
   other_departments?: Prisma.DepartmentsListRelationFilter
@@ -309,6 +318,9 @@ export type departmentsCreateInput = {
   status?: $Enums.departments_status
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutDepartmentsInput
   department_users?: Prisma.department_usersCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataCreateNestedOneWithoutDepartmentInput
+  group_permissions?: Prisma.GroupPermissionCreateNestedManyWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionCreateNestedOneWithoutDepartmentInput
   organizations: Prisma.organizationsCreateNestedOneWithoutDepartmentsInput
   departments?: Prisma.departmentsCreateNestedOneWithoutOther_departmentsInput
   other_departments?: Prisma.departmentsCreateNestedManyWithoutDepartmentsInput
@@ -324,6 +336,9 @@ export type departmentsUncheckedCreateInput = {
   status?: $Enums.departments_status
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
   department_users?: Prisma.department_usersUncheckedCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedCreateNestedOneWithoutDepartmentInput
+  group_permissions?: Prisma.GroupPermissionUncheckedCreateNestedManyWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedCreateNestedOneWithoutDepartmentInput
   other_departments?: Prisma.departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
   learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutDepartmentsInput
 }
@@ -335,6 +350,9 @@ export type departmentsUpdateInput = {
   status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
   course_departments?: Prisma.course_departmentsUpdateManyWithoutDepartmentsNestedInput
   department_users?: Prisma.department_usersUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUpdateOneWithoutDepartmentNestedInput
+  group_permissions?: Prisma.GroupPermissionUpdateManyWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUpdateOneWithoutDepartmentNestedInput
   organizations?: Prisma.organizationsUpdateOneRequiredWithoutDepartmentsNestedInput
   departments?: Prisma.departmentsUpdateOneWithoutOther_departmentsNestedInput
   other_departments?: Prisma.departmentsUpdateManyWithoutDepartmentsNestedInput
@@ -350,6 +368,9 @@ export type departmentsUncheckedUpdateInput = {
   status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
   department_users?: Prisma.department_usersUncheckedUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedUpdateOneWithoutDepartmentNestedInput
+  group_permissions?: Prisma.GroupPermissionUncheckedUpdateManyWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedUpdateOneWithoutDepartmentNestedInput
   other_departments?: Prisma.departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
   learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutDepartmentsNestedInput
 }
@@ -602,12 +623,57 @@ export type departmentsUncheckedUpdateManyWithoutOrganizationsNestedInput = {
   deleteMany?: Prisma.departmentsScalarWhereInput | Prisma.departmentsScalarWhereInput[]
 }
 
+export type departmentsCreateNestedOneWithoutGroup_metadataInput = {
+  create?: Prisma.XOR<Prisma.departmentsCreateWithoutGroup_metadataInput, Prisma.departmentsUncheckedCreateWithoutGroup_metadataInput>
+  connectOrCreate?: Prisma.departmentsCreateOrConnectWithoutGroup_metadataInput
+  connect?: Prisma.departmentsWhereUniqueInput
+}
+
+export type departmentsUpdateOneRequiredWithoutGroup_metadataNestedInput = {
+  create?: Prisma.XOR<Prisma.departmentsCreateWithoutGroup_metadataInput, Prisma.departmentsUncheckedCreateWithoutGroup_metadataInput>
+  connectOrCreate?: Prisma.departmentsCreateOrConnectWithoutGroup_metadataInput
+  upsert?: Prisma.departmentsUpsertWithoutGroup_metadataInput
+  connect?: Prisma.departmentsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.departmentsUpdateToOneWithWhereWithoutGroup_metadataInput, Prisma.departmentsUpdateWithoutGroup_metadataInput>, Prisma.departmentsUncheckedUpdateWithoutGroup_metadataInput>
+}
+
+export type departmentsCreateNestedOneWithoutGroup_permissionsInput = {
+  create?: Prisma.XOR<Prisma.departmentsCreateWithoutGroup_permissionsInput, Prisma.departmentsUncheckedCreateWithoutGroup_permissionsInput>
+  connectOrCreate?: Prisma.departmentsCreateOrConnectWithoutGroup_permissionsInput
+  connect?: Prisma.departmentsWhereUniqueInput
+}
+
+export type departmentsUpdateOneRequiredWithoutGroup_permissionsNestedInput = {
+  create?: Prisma.XOR<Prisma.departmentsCreateWithoutGroup_permissionsInput, Prisma.departmentsUncheckedCreateWithoutGroup_permissionsInput>
+  connectOrCreate?: Prisma.departmentsCreateOrConnectWithoutGroup_permissionsInput
+  upsert?: Prisma.departmentsUpsertWithoutGroup_permissionsInput
+  connect?: Prisma.departmentsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.departmentsUpdateToOneWithWhereWithoutGroup_permissionsInput, Prisma.departmentsUpdateWithoutGroup_permissionsInput>, Prisma.departmentsUncheckedUpdateWithoutGroup_permissionsInput>
+}
+
+export type departmentsCreateNestedOneWithoutGroup_permission_versionInput = {
+  create?: Prisma.XOR<Prisma.departmentsCreateWithoutGroup_permission_versionInput, Prisma.departmentsUncheckedCreateWithoutGroup_permission_versionInput>
+  connectOrCreate?: Prisma.departmentsCreateOrConnectWithoutGroup_permission_versionInput
+  connect?: Prisma.departmentsWhereUniqueInput
+}
+
+export type departmentsUpdateOneRequiredWithoutGroup_permission_versionNestedInput = {
+  create?: Prisma.XOR<Prisma.departmentsCreateWithoutGroup_permission_versionInput, Prisma.departmentsUncheckedCreateWithoutGroup_permission_versionInput>
+  connectOrCreate?: Prisma.departmentsCreateOrConnectWithoutGroup_permission_versionInput
+  upsert?: Prisma.departmentsUpsertWithoutGroup_permission_versionInput
+  connect?: Prisma.departmentsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.departmentsUpdateToOneWithWhereWithoutGroup_permission_versionInput, Prisma.departmentsUpdateWithoutGroup_permission_versionInput>, Prisma.departmentsUncheckedUpdateWithoutGroup_permission_versionInput>
+}
+
 export type departmentsCreateWithoutCourse_departmentsInput = {
   id?: bigint | number
   code: string
   name: string
   status?: $Enums.departments_status
   department_users?: Prisma.department_usersCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataCreateNestedOneWithoutDepartmentInput
+  group_permissions?: Prisma.GroupPermissionCreateNestedManyWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionCreateNestedOneWithoutDepartmentInput
   organizations: Prisma.organizationsCreateNestedOneWithoutDepartmentsInput
   departments?: Prisma.departmentsCreateNestedOneWithoutOther_departmentsInput
   other_departments?: Prisma.departmentsCreateNestedManyWithoutDepartmentsInput
@@ -622,6 +688,9 @@ export type departmentsUncheckedCreateWithoutCourse_departmentsInput = {
   name: string
   status?: $Enums.departments_status
   department_users?: Prisma.department_usersUncheckedCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedCreateNestedOneWithoutDepartmentInput
+  group_permissions?: Prisma.GroupPermissionUncheckedCreateNestedManyWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedCreateNestedOneWithoutDepartmentInput
   other_departments?: Prisma.departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
   learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutDepartmentsInput
 }
@@ -648,6 +717,9 @@ export type departmentsUpdateWithoutCourse_departmentsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
   department_users?: Prisma.department_usersUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUpdateOneWithoutDepartmentNestedInput
+  group_permissions?: Prisma.GroupPermissionUpdateManyWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUpdateOneWithoutDepartmentNestedInput
   organizations?: Prisma.organizationsUpdateOneRequiredWithoutDepartmentsNestedInput
   departments?: Prisma.departmentsUpdateOneWithoutOther_departmentsNestedInput
   other_departments?: Prisma.departmentsUpdateManyWithoutDepartmentsNestedInput
@@ -662,6 +734,9 @@ export type departmentsUncheckedUpdateWithoutCourse_departmentsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
   department_users?: Prisma.department_usersUncheckedUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedUpdateOneWithoutDepartmentNestedInput
+  group_permissions?: Prisma.GroupPermissionUncheckedUpdateManyWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedUpdateOneWithoutDepartmentNestedInput
   other_departments?: Prisma.departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
   learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutDepartmentsNestedInput
 }
@@ -672,6 +747,9 @@ export type departmentsCreateWithoutDepartment_usersInput = {
   name: string
   status?: $Enums.departments_status
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataCreateNestedOneWithoutDepartmentInput
+  group_permissions?: Prisma.GroupPermissionCreateNestedManyWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionCreateNestedOneWithoutDepartmentInput
   organizations: Prisma.organizationsCreateNestedOneWithoutDepartmentsInput
   departments?: Prisma.departmentsCreateNestedOneWithoutOther_departmentsInput
   other_departments?: Prisma.departmentsCreateNestedManyWithoutDepartmentsInput
@@ -686,6 +764,9 @@ export type departmentsUncheckedCreateWithoutDepartment_usersInput = {
   name: string
   status?: $Enums.departments_status
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedCreateNestedOneWithoutDepartmentInput
+  group_permissions?: Prisma.GroupPermissionUncheckedCreateNestedManyWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedCreateNestedOneWithoutDepartmentInput
   other_departments?: Prisma.departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
   learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutDepartmentsInput
 }
@@ -712,6 +793,9 @@ export type departmentsUpdateWithoutDepartment_usersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
   course_departments?: Prisma.course_departmentsUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUpdateOneWithoutDepartmentNestedInput
+  group_permissions?: Prisma.GroupPermissionUpdateManyWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUpdateOneWithoutDepartmentNestedInput
   organizations?: Prisma.organizationsUpdateOneRequiredWithoutDepartmentsNestedInput
   departments?: Prisma.departmentsUpdateOneWithoutOther_departmentsNestedInput
   other_departments?: Prisma.departmentsUpdateManyWithoutDepartmentsNestedInput
@@ -726,6 +810,9 @@ export type departmentsUncheckedUpdateWithoutDepartment_usersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedUpdateOneWithoutDepartmentNestedInput
+  group_permissions?: Prisma.GroupPermissionUncheckedUpdateManyWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedUpdateOneWithoutDepartmentNestedInput
   other_departments?: Prisma.departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
   learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutDepartmentsNestedInput
 }
@@ -737,6 +824,9 @@ export type departmentsCreateWithoutOther_departmentsInput = {
   status?: $Enums.departments_status
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutDepartmentsInput
   department_users?: Prisma.department_usersCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataCreateNestedOneWithoutDepartmentInput
+  group_permissions?: Prisma.GroupPermissionCreateNestedManyWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionCreateNestedOneWithoutDepartmentInput
   organizations: Prisma.organizationsCreateNestedOneWithoutDepartmentsInput
   departments?: Prisma.departmentsCreateNestedOneWithoutOther_departmentsInput
   learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutDepartmentsInput
@@ -751,6 +841,9 @@ export type departmentsUncheckedCreateWithoutOther_departmentsInput = {
   status?: $Enums.departments_status
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
   department_users?: Prisma.department_usersUncheckedCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedCreateNestedOneWithoutDepartmentInput
+  group_permissions?: Prisma.GroupPermissionUncheckedCreateNestedManyWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedCreateNestedOneWithoutDepartmentInput
   learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutDepartmentsInput
 }
 
@@ -766,6 +859,9 @@ export type departmentsCreateWithoutDepartmentsInput = {
   status?: $Enums.departments_status
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutDepartmentsInput
   department_users?: Prisma.department_usersCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataCreateNestedOneWithoutDepartmentInput
+  group_permissions?: Prisma.GroupPermissionCreateNestedManyWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionCreateNestedOneWithoutDepartmentInput
   organizations: Prisma.organizationsCreateNestedOneWithoutDepartmentsInput
   other_departments?: Prisma.departmentsCreateNestedManyWithoutDepartmentsInput
   learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutDepartmentsInput
@@ -778,6 +874,9 @@ export type departmentsUncheckedCreateWithoutDepartmentsInput = {
   status?: $Enums.departments_status
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
   department_users?: Prisma.department_usersUncheckedCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedCreateNestedOneWithoutDepartmentInput
+  group_permissions?: Prisma.GroupPermissionUncheckedCreateNestedManyWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedCreateNestedOneWithoutDepartmentInput
   other_departments?: Prisma.departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
   learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutDepartmentsInput
 }
@@ -810,6 +909,9 @@ export type departmentsUpdateWithoutOther_departmentsInput = {
   status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
   course_departments?: Prisma.course_departmentsUpdateManyWithoutDepartmentsNestedInput
   department_users?: Prisma.department_usersUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUpdateOneWithoutDepartmentNestedInput
+  group_permissions?: Prisma.GroupPermissionUpdateManyWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUpdateOneWithoutDepartmentNestedInput
   organizations?: Prisma.organizationsUpdateOneRequiredWithoutDepartmentsNestedInput
   departments?: Prisma.departmentsUpdateOneWithoutOther_departmentsNestedInput
   learning_paths?: Prisma.learning_pathsUpdateManyWithoutDepartmentsNestedInput
@@ -824,6 +926,9 @@ export type departmentsUncheckedUpdateWithoutOther_departmentsInput = {
   status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
   department_users?: Prisma.department_usersUncheckedUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedUpdateOneWithoutDepartmentNestedInput
+  group_permissions?: Prisma.GroupPermissionUncheckedUpdateManyWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedUpdateOneWithoutDepartmentNestedInput
   learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutDepartmentsNestedInput
 }
 
@@ -862,6 +967,9 @@ export type departmentsCreateWithoutLearning_pathsInput = {
   status?: $Enums.departments_status
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutDepartmentsInput
   department_users?: Prisma.department_usersCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataCreateNestedOneWithoutDepartmentInput
+  group_permissions?: Prisma.GroupPermissionCreateNestedManyWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionCreateNestedOneWithoutDepartmentInput
   organizations: Prisma.organizationsCreateNestedOneWithoutDepartmentsInput
   departments?: Prisma.departmentsCreateNestedOneWithoutOther_departmentsInput
   other_departments?: Prisma.departmentsCreateNestedManyWithoutDepartmentsInput
@@ -876,6 +984,9 @@ export type departmentsUncheckedCreateWithoutLearning_pathsInput = {
   status?: $Enums.departments_status
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
   department_users?: Prisma.department_usersUncheckedCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedCreateNestedOneWithoutDepartmentInput
+  group_permissions?: Prisma.GroupPermissionUncheckedCreateNestedManyWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedCreateNestedOneWithoutDepartmentInput
   other_departments?: Prisma.departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
 }
 
@@ -902,6 +1013,9 @@ export type departmentsUpdateWithoutLearning_pathsInput = {
   status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
   course_departments?: Prisma.course_departmentsUpdateManyWithoutDepartmentsNestedInput
   department_users?: Prisma.department_usersUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUpdateOneWithoutDepartmentNestedInput
+  group_permissions?: Prisma.GroupPermissionUpdateManyWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUpdateOneWithoutDepartmentNestedInput
   organizations?: Prisma.organizationsUpdateOneRequiredWithoutDepartmentsNestedInput
   departments?: Prisma.departmentsUpdateOneWithoutOther_departmentsNestedInput
   other_departments?: Prisma.departmentsUpdateManyWithoutDepartmentsNestedInput
@@ -916,6 +1030,9 @@ export type departmentsUncheckedUpdateWithoutLearning_pathsInput = {
   status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
   department_users?: Prisma.department_usersUncheckedUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedUpdateOneWithoutDepartmentNestedInput
+  group_permissions?: Prisma.GroupPermissionUncheckedUpdateManyWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedUpdateOneWithoutDepartmentNestedInput
   other_departments?: Prisma.departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
 }
 
@@ -926,6 +1043,9 @@ export type departmentsCreateWithoutOrganizationsInput = {
   status?: $Enums.departments_status
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutDepartmentsInput
   department_users?: Prisma.department_usersCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataCreateNestedOneWithoutDepartmentInput
+  group_permissions?: Prisma.GroupPermissionCreateNestedManyWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionCreateNestedOneWithoutDepartmentInput
   departments?: Prisma.departmentsCreateNestedOneWithoutOther_departmentsInput
   other_departments?: Prisma.departmentsCreateNestedManyWithoutDepartmentsInput
   learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutDepartmentsInput
@@ -939,6 +1059,9 @@ export type departmentsUncheckedCreateWithoutOrganizationsInput = {
   status?: $Enums.departments_status
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
   department_users?: Prisma.department_usersUncheckedCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedCreateNestedOneWithoutDepartmentInput
+  group_permissions?: Prisma.GroupPermissionUncheckedCreateNestedManyWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedCreateNestedOneWithoutDepartmentInput
   other_departments?: Prisma.departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
   learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutDepartmentsInput
 }
@@ -969,6 +1092,234 @@ export type departmentsUpdateManyWithWhereWithoutOrganizationsInput = {
   data: Prisma.XOR<Prisma.departmentsUpdateManyMutationInput, Prisma.departmentsUncheckedUpdateManyWithoutOrganizationsInput>
 }
 
+export type departmentsCreateWithoutGroup_metadataInput = {
+  id?: bigint | number
+  code: string
+  name: string
+  status?: $Enums.departments_status
+  course_departments?: Prisma.course_departmentsCreateNestedManyWithoutDepartmentsInput
+  department_users?: Prisma.department_usersCreateNestedManyWithoutDepartmentsInput
+  group_permissions?: Prisma.GroupPermissionCreateNestedManyWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionCreateNestedOneWithoutDepartmentInput
+  organizations: Prisma.organizationsCreateNestedOneWithoutDepartmentsInput
+  departments?: Prisma.departmentsCreateNestedOneWithoutOther_departmentsInput
+  other_departments?: Prisma.departmentsCreateNestedManyWithoutDepartmentsInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutDepartmentsInput
+}
+
+export type departmentsUncheckedCreateWithoutGroup_metadataInput = {
+  id?: bigint | number
+  organization_id: bigint | number
+  parent_id?: bigint | number | null
+  code: string
+  name: string
+  status?: $Enums.departments_status
+  course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
+  department_users?: Prisma.department_usersUncheckedCreateNestedManyWithoutDepartmentsInput
+  group_permissions?: Prisma.GroupPermissionUncheckedCreateNestedManyWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedCreateNestedOneWithoutDepartmentInput
+  other_departments?: Prisma.departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutDepartmentsInput
+}
+
+export type departmentsCreateOrConnectWithoutGroup_metadataInput = {
+  where: Prisma.departmentsWhereUniqueInput
+  create: Prisma.XOR<Prisma.departmentsCreateWithoutGroup_metadataInput, Prisma.departmentsUncheckedCreateWithoutGroup_metadataInput>
+}
+
+export type departmentsUpsertWithoutGroup_metadataInput = {
+  update: Prisma.XOR<Prisma.departmentsUpdateWithoutGroup_metadataInput, Prisma.departmentsUncheckedUpdateWithoutGroup_metadataInput>
+  create: Prisma.XOR<Prisma.departmentsCreateWithoutGroup_metadataInput, Prisma.departmentsUncheckedCreateWithoutGroup_metadataInput>
+  where?: Prisma.departmentsWhereInput
+}
+
+export type departmentsUpdateToOneWithWhereWithoutGroup_metadataInput = {
+  where?: Prisma.departmentsWhereInput
+  data: Prisma.XOR<Prisma.departmentsUpdateWithoutGroup_metadataInput, Prisma.departmentsUncheckedUpdateWithoutGroup_metadataInput>
+}
+
+export type departmentsUpdateWithoutGroup_metadataInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
+  course_departments?: Prisma.course_departmentsUpdateManyWithoutDepartmentsNestedInput
+  department_users?: Prisma.department_usersUpdateManyWithoutDepartmentsNestedInput
+  group_permissions?: Prisma.GroupPermissionUpdateManyWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUpdateOneWithoutDepartmentNestedInput
+  organizations?: Prisma.organizationsUpdateOneRequiredWithoutDepartmentsNestedInput
+  departments?: Prisma.departmentsUpdateOneWithoutOther_departmentsNestedInput
+  other_departments?: Prisma.departmentsUpdateManyWithoutDepartmentsNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutDepartmentsNestedInput
+}
+
+export type departmentsUncheckedUpdateWithoutGroup_metadataInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  organization_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  parent_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
+  course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
+  department_users?: Prisma.department_usersUncheckedUpdateManyWithoutDepartmentsNestedInput
+  group_permissions?: Prisma.GroupPermissionUncheckedUpdateManyWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedUpdateOneWithoutDepartmentNestedInput
+  other_departments?: Prisma.departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutDepartmentsNestedInput
+}
+
+export type departmentsCreateWithoutGroup_permissionsInput = {
+  id?: bigint | number
+  code: string
+  name: string
+  status?: $Enums.departments_status
+  course_departments?: Prisma.course_departmentsCreateNestedManyWithoutDepartmentsInput
+  department_users?: Prisma.department_usersCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataCreateNestedOneWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionCreateNestedOneWithoutDepartmentInput
+  organizations: Prisma.organizationsCreateNestedOneWithoutDepartmentsInput
+  departments?: Prisma.departmentsCreateNestedOneWithoutOther_departmentsInput
+  other_departments?: Prisma.departmentsCreateNestedManyWithoutDepartmentsInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutDepartmentsInput
+}
+
+export type departmentsUncheckedCreateWithoutGroup_permissionsInput = {
+  id?: bigint | number
+  organization_id: bigint | number
+  parent_id?: bigint | number | null
+  code: string
+  name: string
+  status?: $Enums.departments_status
+  course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
+  department_users?: Prisma.department_usersUncheckedCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedCreateNestedOneWithoutDepartmentInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedCreateNestedOneWithoutDepartmentInput
+  other_departments?: Prisma.departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutDepartmentsInput
+}
+
+export type departmentsCreateOrConnectWithoutGroup_permissionsInput = {
+  where: Prisma.departmentsWhereUniqueInput
+  create: Prisma.XOR<Prisma.departmentsCreateWithoutGroup_permissionsInput, Prisma.departmentsUncheckedCreateWithoutGroup_permissionsInput>
+}
+
+export type departmentsUpsertWithoutGroup_permissionsInput = {
+  update: Prisma.XOR<Prisma.departmentsUpdateWithoutGroup_permissionsInput, Prisma.departmentsUncheckedUpdateWithoutGroup_permissionsInput>
+  create: Prisma.XOR<Prisma.departmentsCreateWithoutGroup_permissionsInput, Prisma.departmentsUncheckedCreateWithoutGroup_permissionsInput>
+  where?: Prisma.departmentsWhereInput
+}
+
+export type departmentsUpdateToOneWithWhereWithoutGroup_permissionsInput = {
+  where?: Prisma.departmentsWhereInput
+  data: Prisma.XOR<Prisma.departmentsUpdateWithoutGroup_permissionsInput, Prisma.departmentsUncheckedUpdateWithoutGroup_permissionsInput>
+}
+
+export type departmentsUpdateWithoutGroup_permissionsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
+  course_departments?: Prisma.course_departmentsUpdateManyWithoutDepartmentsNestedInput
+  department_users?: Prisma.department_usersUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUpdateOneWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUpdateOneWithoutDepartmentNestedInput
+  organizations?: Prisma.organizationsUpdateOneRequiredWithoutDepartmentsNestedInput
+  departments?: Prisma.departmentsUpdateOneWithoutOther_departmentsNestedInput
+  other_departments?: Prisma.departmentsUpdateManyWithoutDepartmentsNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutDepartmentsNestedInput
+}
+
+export type departmentsUncheckedUpdateWithoutGroup_permissionsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  organization_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  parent_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
+  course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
+  department_users?: Prisma.department_usersUncheckedUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedUpdateOneWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedUpdateOneWithoutDepartmentNestedInput
+  other_departments?: Prisma.departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutDepartmentsNestedInput
+}
+
+export type departmentsCreateWithoutGroup_permission_versionInput = {
+  id?: bigint | number
+  code: string
+  name: string
+  status?: $Enums.departments_status
+  course_departments?: Prisma.course_departmentsCreateNestedManyWithoutDepartmentsInput
+  department_users?: Prisma.department_usersCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataCreateNestedOneWithoutDepartmentInput
+  group_permissions?: Prisma.GroupPermissionCreateNestedManyWithoutDepartmentInput
+  organizations: Prisma.organizationsCreateNestedOneWithoutDepartmentsInput
+  departments?: Prisma.departmentsCreateNestedOneWithoutOther_departmentsInput
+  other_departments?: Prisma.departmentsCreateNestedManyWithoutDepartmentsInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutDepartmentsInput
+}
+
+export type departmentsUncheckedCreateWithoutGroup_permission_versionInput = {
+  id?: bigint | number
+  organization_id: bigint | number
+  parent_id?: bigint | number | null
+  code: string
+  name: string
+  status?: $Enums.departments_status
+  course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
+  department_users?: Prisma.department_usersUncheckedCreateNestedManyWithoutDepartmentsInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedCreateNestedOneWithoutDepartmentInput
+  group_permissions?: Prisma.GroupPermissionUncheckedCreateNestedManyWithoutDepartmentInput
+  other_departments?: Prisma.departmentsUncheckedCreateNestedManyWithoutDepartmentsInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutDepartmentsInput
+}
+
+export type departmentsCreateOrConnectWithoutGroup_permission_versionInput = {
+  where: Prisma.departmentsWhereUniqueInput
+  create: Prisma.XOR<Prisma.departmentsCreateWithoutGroup_permission_versionInput, Prisma.departmentsUncheckedCreateWithoutGroup_permission_versionInput>
+}
+
+export type departmentsUpsertWithoutGroup_permission_versionInput = {
+  update: Prisma.XOR<Prisma.departmentsUpdateWithoutGroup_permission_versionInput, Prisma.departmentsUncheckedUpdateWithoutGroup_permission_versionInput>
+  create: Prisma.XOR<Prisma.departmentsCreateWithoutGroup_permission_versionInput, Prisma.departmentsUncheckedCreateWithoutGroup_permission_versionInput>
+  where?: Prisma.departmentsWhereInput
+}
+
+export type departmentsUpdateToOneWithWhereWithoutGroup_permission_versionInput = {
+  where?: Prisma.departmentsWhereInput
+  data: Prisma.XOR<Prisma.departmentsUpdateWithoutGroup_permission_versionInput, Prisma.departmentsUncheckedUpdateWithoutGroup_permission_versionInput>
+}
+
+export type departmentsUpdateWithoutGroup_permission_versionInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
+  course_departments?: Prisma.course_departmentsUpdateManyWithoutDepartmentsNestedInput
+  department_users?: Prisma.department_usersUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUpdateOneWithoutDepartmentNestedInput
+  group_permissions?: Prisma.GroupPermissionUpdateManyWithoutDepartmentNestedInput
+  organizations?: Prisma.organizationsUpdateOneRequiredWithoutDepartmentsNestedInput
+  departments?: Prisma.departmentsUpdateOneWithoutOther_departmentsNestedInput
+  other_departments?: Prisma.departmentsUpdateManyWithoutDepartmentsNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutDepartmentsNestedInput
+}
+
+export type departmentsUncheckedUpdateWithoutGroup_permission_versionInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  organization_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  parent_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
+  course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
+  department_users?: Prisma.department_usersUncheckedUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedUpdateOneWithoutDepartmentNestedInput
+  group_permissions?: Prisma.GroupPermissionUncheckedUpdateManyWithoutDepartmentNestedInput
+  other_departments?: Prisma.departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutDepartmentsNestedInput
+}
+
 export type departmentsCreateManyDepartmentsInput = {
   id?: bigint | number
   code: string
@@ -983,6 +1334,9 @@ export type departmentsUpdateWithoutDepartmentsInput = {
   status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
   course_departments?: Prisma.course_departmentsUpdateManyWithoutDepartmentsNestedInput
   department_users?: Prisma.department_usersUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUpdateOneWithoutDepartmentNestedInput
+  group_permissions?: Prisma.GroupPermissionUpdateManyWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUpdateOneWithoutDepartmentNestedInput
   organizations?: Prisma.organizationsUpdateOneRequiredWithoutDepartmentsNestedInput
   other_departments?: Prisma.departmentsUpdateManyWithoutDepartmentsNestedInput
   learning_paths?: Prisma.learning_pathsUpdateManyWithoutDepartmentsNestedInput
@@ -995,6 +1349,9 @@ export type departmentsUncheckedUpdateWithoutDepartmentsInput = {
   status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
   department_users?: Prisma.department_usersUncheckedUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedUpdateOneWithoutDepartmentNestedInput
+  group_permissions?: Prisma.GroupPermissionUncheckedUpdateManyWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedUpdateOneWithoutDepartmentNestedInput
   other_departments?: Prisma.departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
   learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutDepartmentsNestedInput
 }
@@ -1021,6 +1378,9 @@ export type departmentsUpdateWithoutOrganizationsInput = {
   status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
   course_departments?: Prisma.course_departmentsUpdateManyWithoutDepartmentsNestedInput
   department_users?: Prisma.department_usersUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUpdateOneWithoutDepartmentNestedInput
+  group_permissions?: Prisma.GroupPermissionUpdateManyWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUpdateOneWithoutDepartmentNestedInput
   departments?: Prisma.departmentsUpdateOneWithoutOther_departmentsNestedInput
   other_departments?: Prisma.departmentsUpdateManyWithoutDepartmentsNestedInput
   learning_paths?: Prisma.learning_pathsUpdateManyWithoutDepartmentsNestedInput
@@ -1034,6 +1394,9 @@ export type departmentsUncheckedUpdateWithoutOrganizationsInput = {
   status?: Prisma.Enumdepartments_statusFieldUpdateOperationsInput | $Enums.departments_status
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
   department_users?: Prisma.department_usersUncheckedUpdateManyWithoutDepartmentsNestedInput
+  group_metadata?: Prisma.DepartmentGroupMetadataUncheckedUpdateOneWithoutDepartmentNestedInput
+  group_permissions?: Prisma.GroupPermissionUncheckedUpdateManyWithoutDepartmentNestedInput
+  group_permission_version?: Prisma.GroupPermissionVersionUncheckedUpdateOneWithoutDepartmentNestedInput
   other_departments?: Prisma.departmentsUncheckedUpdateManyWithoutDepartmentsNestedInput
   learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutDepartmentsNestedInput
 }
@@ -1054,6 +1417,7 @@ export type departmentsUncheckedUpdateManyWithoutOrganizationsInput = {
 export type DepartmentsCountOutputType = {
   course_departments: number
   department_users: number
+  group_permissions: number
   other_departments: number
   learning_paths: number
 }
@@ -1061,6 +1425,7 @@ export type DepartmentsCountOutputType = {
 export type DepartmentsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   course_departments?: boolean | DepartmentsCountOutputTypeCountCourse_departmentsArgs
   department_users?: boolean | DepartmentsCountOutputTypeCountDepartment_usersArgs
+  group_permissions?: boolean | DepartmentsCountOutputTypeCountGroup_permissionsArgs
   other_departments?: boolean | DepartmentsCountOutputTypeCountOther_departmentsArgs
   learning_paths?: boolean | DepartmentsCountOutputTypeCountLearning_pathsArgs
 }
@@ -1092,6 +1457,13 @@ export type DepartmentsCountOutputTypeCountDepartment_usersArgs<ExtArgs extends 
 /**
  * DepartmentsCountOutputType without action
  */
+export type DepartmentsCountOutputTypeCountGroup_permissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GroupPermissionWhereInput
+}
+
+/**
+ * DepartmentsCountOutputType without action
+ */
 export type DepartmentsCountOutputTypeCountOther_departmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.departmentsWhereInput
 }
@@ -1113,6 +1485,9 @@ export type departmentsSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   status?: boolean
   course_departments?: boolean | Prisma.departments$course_departmentsArgs<ExtArgs>
   department_users?: boolean | Prisma.departments$department_usersArgs<ExtArgs>
+  group_metadata?: boolean | Prisma.departments$group_metadataArgs<ExtArgs>
+  group_permissions?: boolean | Prisma.departments$group_permissionsArgs<ExtArgs>
+  group_permission_version?: boolean | Prisma.departments$group_permission_versionArgs<ExtArgs>
   organizations?: boolean | Prisma.organizationsDefaultArgs<ExtArgs>
   departments?: boolean | Prisma.departments$departmentsArgs<ExtArgs>
   other_departments?: boolean | Prisma.departments$other_departmentsArgs<ExtArgs>
@@ -1135,6 +1510,9 @@ export type departmentsOmit<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type departmentsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   course_departments?: boolean | Prisma.departments$course_departmentsArgs<ExtArgs>
   department_users?: boolean | Prisma.departments$department_usersArgs<ExtArgs>
+  group_metadata?: boolean | Prisma.departments$group_metadataArgs<ExtArgs>
+  group_permissions?: boolean | Prisma.departments$group_permissionsArgs<ExtArgs>
+  group_permission_version?: boolean | Prisma.departments$group_permission_versionArgs<ExtArgs>
   organizations?: boolean | Prisma.organizationsDefaultArgs<ExtArgs>
   departments?: boolean | Prisma.departments$departmentsArgs<ExtArgs>
   other_departments?: boolean | Prisma.departments$other_departmentsArgs<ExtArgs>
@@ -1147,6 +1525,9 @@ export type $departmentsPayload<ExtArgs extends runtime.Types.Extensions.Interna
   objects: {
     course_departments: Prisma.$course_departmentsPayload<ExtArgs>[]
     department_users: Prisma.$department_usersPayload<ExtArgs>[]
+    group_metadata: Prisma.$DepartmentGroupMetadataPayload<ExtArgs> | null
+    group_permissions: Prisma.$GroupPermissionPayload<ExtArgs>[]
+    group_permission_version: Prisma.$GroupPermissionVersionPayload<ExtArgs> | null
     organizations: Prisma.$organizationsPayload<ExtArgs>
     departments: Prisma.$departmentsPayload<ExtArgs> | null
     other_departments: Prisma.$departmentsPayload<ExtArgs>[]
@@ -1501,6 +1882,9 @@ export interface Prisma__departmentsClient<T, Null = never, ExtArgs extends runt
   readonly [Symbol.toStringTag]: "PrismaPromise"
   course_departments<T extends Prisma.departments$course_departmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.departments$course_departmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$course_departmentsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   department_users<T extends Prisma.departments$department_usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.departments$department_usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$department_usersPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  group_metadata<T extends Prisma.departments$group_metadataArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.departments$group_metadataArgs<ExtArgs>>): Prisma.Prisma__DepartmentGroupMetadataClient<runtime.Types.Result.GetResult<Prisma.$DepartmentGroupMetadataPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  group_permissions<T extends Prisma.departments$group_permissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.departments$group_permissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GroupPermissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  group_permission_version<T extends Prisma.departments$group_permission_versionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.departments$group_permission_versionArgs<ExtArgs>>): Prisma.Prisma__GroupPermissionVersionClient<runtime.Types.Result.GetResult<Prisma.$GroupPermissionVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   organizations<T extends Prisma.organizationsDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.organizationsDefaultArgs<ExtArgs>>): Prisma.Prisma__organizationsClient<runtime.Types.Result.GetResult<Prisma.$organizationsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   departments<T extends Prisma.departments$departmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.departments$departmentsArgs<ExtArgs>>): Prisma.Prisma__departmentsClient<runtime.Types.Result.GetResult<Prisma.$departmentsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   other_departments<T extends Prisma.departments$other_departmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.departments$other_departmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$departmentsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1736,6 +2120,11 @@ export type departmentsFindManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Skip the first `n` departments.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of departments.
+   */
   distinct?: Prisma.DepartmentsScalarFieldEnum | Prisma.DepartmentsScalarFieldEnum[]
 }
 
@@ -1928,6 +2317,68 @@ export type departments$department_usersArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.Department_usersScalarFieldEnum | Prisma.Department_usersScalarFieldEnum[]
+}
+
+/**
+ * departments.group_metadata
+ */
+export type departments$group_metadataArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DepartmentGroupMetadata
+   */
+  select?: Prisma.DepartmentGroupMetadataSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DepartmentGroupMetadata
+   */
+  omit?: Prisma.DepartmentGroupMetadataOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DepartmentGroupMetadataInclude<ExtArgs> | null
+  where?: Prisma.DepartmentGroupMetadataWhereInput
+}
+
+/**
+ * departments.group_permissions
+ */
+export type departments$group_permissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GroupPermission
+   */
+  select?: Prisma.GroupPermissionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GroupPermission
+   */
+  omit?: Prisma.GroupPermissionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GroupPermissionInclude<ExtArgs> | null
+  where?: Prisma.GroupPermissionWhereInput
+  orderBy?: Prisma.GroupPermissionOrderByWithRelationInput | Prisma.GroupPermissionOrderByWithRelationInput[]
+  cursor?: Prisma.GroupPermissionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GroupPermissionScalarFieldEnum | Prisma.GroupPermissionScalarFieldEnum[]
+}
+
+/**
+ * departments.group_permission_version
+ */
+export type departments$group_permission_versionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GroupPermissionVersion
+   */
+  select?: Prisma.GroupPermissionVersionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GroupPermissionVersion
+   */
+  omit?: Prisma.GroupPermissionVersionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GroupPermissionVersionInclude<ExtArgs> | null
+  where?: Prisma.GroupPermissionVersionWhereInput
 }
 
 /**

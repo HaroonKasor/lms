@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireSession } from '@/lib/server/auth';
 import { ensureDefaultOrganization } from '@/lib/server/enterprise-context';
 import { listChatFeedback } from '@/lib/server/chat-feedback';
+import { withoutReportIdentity } from '@/lib/reports/privacy';
 
 function toPositiveInt(value, fallback = 1) {
     const n = Number(value);
@@ -36,7 +37,7 @@ export async function GET(request) {
             course,
             q,
         });
-        return NextResponse.json(result);
+        return NextResponse.json(withoutReportIdentity({ ...result, total: Number(result.total ?? result.totalCount ?? 0), page, pageSize: limit }));
     } catch (err) {
         console.error('[reports/ai-feedback][GET] failed', err);
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

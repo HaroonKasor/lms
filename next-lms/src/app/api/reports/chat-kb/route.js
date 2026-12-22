@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isBodyTooLarge, payloadTooLargeResponse, readJsonCapped } from '@/lib/server/request-validation';
 import { requireSession } from '@/lib/server/auth';
 import {
     listChatKnowledgeBase,
@@ -31,8 +32,10 @@ export async function GET(request) {
         const organizationId = Number(session?.organizationId || 0);
         const { searchParams } = new URL(request.url);
         const q = String(searchParams.get('q') || '').trim();
-        const items = await listChatKnowledgeBase({ organizationId, q });
-        return NextResponse.json({ items });
+        const page = Math.max(1, toPositiveInt(searchParams.get('page'), 1));
+        const pageSize = Math.min(100, Math.max(1, toPositiveInt(searchParams.get('pageSize'), 20)));
+        const allItems = await listChatKnowledgeBase({ organizationId, q });
+        return NextResponse.json({ items: allItems.slice((page - 1) * pageSize, page * pageSize), total: allItems.length, page, pageSize });
     } catch (err) {
         console.error('[reports/chat-kb][GET] failed', err);
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
@@ -44,7 +47,14 @@ export async function POST(request) {
         const { session, response } = await requireSession(request, { requireAdmin: true, allowInstructor: true });
         if (response) return response;
         const organizationId = Number(session?.organizationId || 0);
-        const payload = normalizePayload(await request.json());
+        let rawPayload;
+        try {
+            rawPayload = await readJsonCapped(request, 1024 * 1024);
+        } catch (error) {
+            if (isBodyTooLarge(error)) return payloadTooLargeResponse();
+            return NextResponse.json({ error: { code: 'INVALID_JSON', message: 'รูปแบบข้อมูลที่ส่งมาไม่ถูกต้อง' } }, { status: 400 });
+        }
+        const payload = normalizePayload(rawPayload);
         if (!payload.title || !payload.content) {
             return NextResponse.json({ error: 'title and content are required' }, { status: 400 });
         }

@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getRequestIp } from '@/lib/server/auth';
+import { accountLimiterIp } from '@/lib/request-ip';
 import { takeRateLimitToken } from '@/lib/server/rate-limit';
 import { readJsonBody } from '@/lib/server/request-validation';
 import { cleanupPasswordResetTokens, createPasswordResetToken } from '@/lib/server/password-reset';
 import { sendPasswordResetEmail } from '@/lib/server/mailer';
+import { codedError } from '@/lib/server/api-errors';
 
 const FORGOT_WINDOW_MS = 15 * 60 * 1000;
 const FORGOT_MAX_ATTEMPTS = 5;
@@ -38,35 +40,28 @@ function buildResetUrl(request, token) {
 export async function POST(request) {
     try {
         const { data: body, response: invalidBodyResponse } = await readJsonBody(request);
-        if (invalidBodyResponse) return invalidBodyResponse;
+        if (invalidBodyResponse) return invalidBodyResponse.status === 413 ? invalidBodyResponse : codedError(invalidBodyResponse.status, 'INVALID_JSON', 'รูปแบบข้อมูลที่ส่งมาไม่ถูกต้อง');
 
         const email = String(body?.email || '').trim().toLowerCase();
         if (!email) {
-            return NextResponse.json({ error: 'Email is required' }, { status: 400 });
+            return codedError(400, 'INVALID_EMAIL', 'กรอกอีเมล', 'email');
         }
 
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-            return NextResponse.json({ error: 'Invalid email format' }, { status: 400 });
+        if (email.length > 255 || !emailRegex.test(email)) {
+            return codedError(400, 'INVALID_EMAIL', 'รูปแบบอีเมลไม่ถูกต้อง', 'email');
         }
 
         const ip = getRequestIp(request);
-        const limiterKey = `forgot-password:${ip}:${email}`;
+        // An unvouched address keys by the e-mail alone (security review M1).
+        const limiterKey = `forgot-password:${accountLimiterIp(ip)}:${email}`;
         const rate = takeRateLimitToken({
             key: limiterKey,
             windowMs: FORGOT_WINDOW_MS,
             maxAttempts: FORGOT_MAX_ATTEMPTS,
         });
         if (!rate.allowed) {
-            return NextResponse.json(
-                { error: 'Too many requests. Please try again later.' },
-                {
-                    status: 429,
-                    headers: {
-                        'Retry-After': String(rate.retryAfterSeconds),
-                    },
-                }
-            );
+            return codedError(429, 'RATE_LIMITED', 'ขอลิงก์บ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่', null, { 'Retry-After': String(rate.retryAfterSeconds) });
         }
 
         const user = await prisma.user.findFirst({
@@ -89,14 +84,16 @@ export async function POST(request) {
                 const resetUrl = buildResetUrl(request, token);
                 const fullName = `${String(user.profile?.firstName || '').trim()} ${String(user.profile?.lastName || '').trim()}`.trim();
 
-                await sendPasswordResetEmail({
+                // Not awaited: waiting on the mail server only for registered
+                // addresses would let response time reveal who has an account.
+                sendPasswordResetEmail({
                     to: user.email,
                     name: fullName || user.username || user.email,
                     resetUrl,
                     ttlMinutes: RESET_TOKEN_TTL_MINUTES,
-                });
+                }).catch(() => console.error('[auth/forgot-password] email delivery failed'));
             } catch (resetErr) {
-                console.error('[auth/forgot-password] email flow failed', resetErr);
+                console.error('[auth/forgot-password] email flow failed', { name: resetErr?.name, code: resetErr?.code });
             }
         }
 
@@ -110,6 +107,6 @@ export async function POST(request) {
         if (String(err?.code || '').toUpperCase() === 'ETIMEDOUT' || message.toLowerCase().includes('timeout')) {
             return NextResponse.json(GENERIC_FORGOT_PASSWORD_RESPONSE);
         }
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        return codedError(500, 'INTERNAL_ERROR', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง');
     }
 }

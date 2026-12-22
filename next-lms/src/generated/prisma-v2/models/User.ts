@@ -28,10 +28,14 @@ export type AggregateUser = {
 
 export type UserAvgAggregateOutputType = {
   id: number | null
+  tokenVersion: number | null
+  deletedById: number | null
 }
 
 export type UserSumAggregateOutputType = {
   id: bigint | null
+  tokenVersion: number | null
+  deletedById: bigint | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -39,9 +43,17 @@ export type UserMinAggregateOutputType = {
   username: string | null
   email: string | null
   passwordHash: string | null
+  passwordSetAt: Date | null
+  emailVerified: boolean | null
+  createdAt: Date | null
+  updatedAt: Date | null
   status: $Enums.users_status | null
   lastLoginAt: Date | null
+  mustChangePassword: boolean | null
   deletedAt: Date | null
+  tokenVersion: number | null
+  deletedById: bigint | null
+  purgedAt: Date | null
 }
 
 export type UserMaxAggregateOutputType = {
@@ -49,9 +61,17 @@ export type UserMaxAggregateOutputType = {
   username: string | null
   email: string | null
   passwordHash: string | null
+  passwordSetAt: Date | null
+  emailVerified: boolean | null
+  createdAt: Date | null
+  updatedAt: Date | null
   status: $Enums.users_status | null
   lastLoginAt: Date | null
+  mustChangePassword: boolean | null
   deletedAt: Date | null
+  tokenVersion: number | null
+  deletedById: bigint | null
+  purgedAt: Date | null
 }
 
 export type UserCountAggregateOutputType = {
@@ -59,19 +79,31 @@ export type UserCountAggregateOutputType = {
   username: number
   email: number
   passwordHash: number
+  passwordSetAt: number
+  emailVerified: number
+  createdAt: number
+  updatedAt: number
   status: number
   lastLoginAt: number
+  mustChangePassword: number
   deletedAt: number
+  tokenVersion: number
+  deletedById: number
+  purgedAt: number
   _all: number
 }
 
 
 export type UserAvgAggregateInputType = {
   id?: true
+  tokenVersion?: true
+  deletedById?: true
 }
 
 export type UserSumAggregateInputType = {
   id?: true
+  tokenVersion?: true
+  deletedById?: true
 }
 
 export type UserMinAggregateInputType = {
@@ -79,9 +111,17 @@ export type UserMinAggregateInputType = {
   username?: true
   email?: true
   passwordHash?: true
+  passwordSetAt?: true
+  emailVerified?: true
+  createdAt?: true
+  updatedAt?: true
   status?: true
   lastLoginAt?: true
+  mustChangePassword?: true
   deletedAt?: true
+  tokenVersion?: true
+  deletedById?: true
+  purgedAt?: true
 }
 
 export type UserMaxAggregateInputType = {
@@ -89,9 +129,17 @@ export type UserMaxAggregateInputType = {
   username?: true
   email?: true
   passwordHash?: true
+  passwordSetAt?: true
+  emailVerified?: true
+  createdAt?: true
+  updatedAt?: true
   status?: true
   lastLoginAt?: true
+  mustChangePassword?: true
   deletedAt?: true
+  tokenVersion?: true
+  deletedById?: true
+  purgedAt?: true
 }
 
 export type UserCountAggregateInputType = {
@@ -99,9 +147,17 @@ export type UserCountAggregateInputType = {
   username?: true
   email?: true
   passwordHash?: true
+  passwordSetAt?: true
+  emailVerified?: true
+  createdAt?: true
+  updatedAt?: true
   status?: true
   lastLoginAt?: true
+  mustChangePassword?: true
   deletedAt?: true
+  tokenVersion?: true
+  deletedById?: true
+  purgedAt?: true
   _all?: true
 }
 
@@ -196,9 +252,17 @@ export type UserGroupByOutputType = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt: Date | null
+  emailVerified: boolean
+  createdAt: Date
+  updatedAt: Date
   status: $Enums.users_status
   lastLoginAt: Date | null
+  mustChangePassword: boolean
   deletedAt: Date | null
+  tokenVersion: number
+  deletedById: bigint | null
+  purgedAt: Date | null
   _count: UserCountAggregateOutputType | null
   _avg: UserAvgAggregateOutputType | null
   _sum: UserSumAggregateOutputType | null
@@ -206,7 +270,7 @@ export type UserGroupByOutputType = {
   _max: UserMaxAggregateOutputType | null
 }
 
-type GetUserGroupByPayload<T extends UserGroupByArgs> = Prisma.PrismaPromise<
+export type GetUserGroupByPayload<T extends UserGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<UserGroupByOutputType, T['by']> &
       {
@@ -229,9 +293,17 @@ export type UserWhereInput = {
   username?: Prisma.StringFilter<"User"> | string
   email?: Prisma.StringFilter<"User"> | string
   passwordHash?: Prisma.StringFilter<"User"> | string
+  passwordSetAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  emailVerified?: Prisma.BoolFilter<"User"> | boolean
+  createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   status?: Prisma.Enumusers_statusFilter<"User"> | $Enums.users_status
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
   deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  tokenVersion?: Prisma.IntFilter<"User"> | number
+  deletedById?: Prisma.BigIntNullableFilter<"User"> | bigint | number | null
+  purgedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   issuedCertificates?: Prisma.CertificateListRelationFilter
   createdCourses?: Prisma.CourseListRelationFilter
   uploadedAssets?: Prisma.LearningAssetListRelationFilter
@@ -243,6 +315,27 @@ export type UserWhereInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.User_learning_pathsListRelationFilter
   profile?: Prisma.XOR<Prisma.UserProfileNullableScalarRelationFilter, Prisma.UserProfileWhereInput> | null
   xapiStatements?: Prisma.XapiStatementListRelationFilter
+  createdMediaItems?: Prisma.MediaItemListRelationFilter
+  editedTranscripts?: Prisma.TranscriptListRelationFilter
+  createdMediaCourses?: Prisma.MediaCourseListRelationFilter
+  mediaProgress?: Prisma.MediaProgressListRelationFilter
+  learningTimeDaily?: Prisma.LearningTimeDailyListRelationFilter
+  heldCertificates?: Prisma.CertificateListRelationFilter
+  createdQuestionBanks?: Prisma.QuestionBankListRelationFilter
+  createdAssessments?: Prisma.AssessmentListRelationFilter
+  assessmentResults?: Prisma.AssessmentResultListRelationFilter
+  certificateRequestsDecided?: Prisma.CertificateRequestListRelationFilter
+  emailVerificationTokens?: Prisma.EmailVerificationTokenListRelationFilter
+  learnerNotes?: Prisma.LearnerNoteListRelationFilter
+  createdQuestionnaires?: Prisma.QuestionnaireListRelationFilter
+  questionnaireResponses?: Prisma.QuestionnaireResponseListRelationFilter
+  notificationPreferences?: Prisma.XOR<Prisma.UserNotificationPreferenceNullableScalarRelationFilter, Prisma.UserNotificationPreferenceWhereInput> | null
+  createdBooks?: Prisma.BookListRelationFilter
+  bookProgress?: Prisma.BookProgressListRelationFilter
+  bookBookmarks?: Prisma.BookBookmarkListRelationFilter
+  createdLessonPackages?: Prisma.LessonPackageListRelationFilter
+  lessonProgress?: Prisma.LessonProgressListRelationFilter
+  loginEvents?: Prisma.LoginEventListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -250,9 +343,17 @@ export type UserOrderByWithRelationInput = {
   username?: Prisma.SortOrder
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
+  passwordSetAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  emailVerified?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  mustChangePassword?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
+  deletedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  purgedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   issuedCertificates?: Prisma.CertificateOrderByRelationAggregateInput
   createdCourses?: Prisma.CourseOrderByRelationAggregateInput
   uploadedAssets?: Prisma.LearningAssetOrderByRelationAggregateInput
@@ -264,6 +365,27 @@ export type UserOrderByWithRelationInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsOrderByRelationAggregateInput
   profile?: Prisma.UserProfileOrderByWithRelationInput
   xapiStatements?: Prisma.XapiStatementOrderByRelationAggregateInput
+  createdMediaItems?: Prisma.MediaItemOrderByRelationAggregateInput
+  editedTranscripts?: Prisma.TranscriptOrderByRelationAggregateInput
+  createdMediaCourses?: Prisma.MediaCourseOrderByRelationAggregateInput
+  mediaProgress?: Prisma.MediaProgressOrderByRelationAggregateInput
+  learningTimeDaily?: Prisma.LearningTimeDailyOrderByRelationAggregateInput
+  heldCertificates?: Prisma.CertificateOrderByRelationAggregateInput
+  createdQuestionBanks?: Prisma.QuestionBankOrderByRelationAggregateInput
+  createdAssessments?: Prisma.AssessmentOrderByRelationAggregateInput
+  assessmentResults?: Prisma.AssessmentResultOrderByRelationAggregateInput
+  certificateRequestsDecided?: Prisma.CertificateRequestOrderByRelationAggregateInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenOrderByRelationAggregateInput
+  learnerNotes?: Prisma.LearnerNoteOrderByRelationAggregateInput
+  createdQuestionnaires?: Prisma.QuestionnaireOrderByRelationAggregateInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseOrderByRelationAggregateInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceOrderByWithRelationInput
+  createdBooks?: Prisma.BookOrderByRelationAggregateInput
+  bookProgress?: Prisma.BookProgressOrderByRelationAggregateInput
+  bookBookmarks?: Prisma.BookBookmarkOrderByRelationAggregateInput
+  createdLessonPackages?: Prisma.LessonPackageOrderByRelationAggregateInput
+  lessonProgress?: Prisma.LessonProgressOrderByRelationAggregateInput
+  loginEvents?: Prisma.LoginEventOrderByRelationAggregateInput
   _relevance?: Prisma.UserOrderByRelevanceInput
 }
 
@@ -275,9 +397,17 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   passwordHash?: Prisma.StringFilter<"User"> | string
+  passwordSetAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  emailVerified?: Prisma.BoolFilter<"User"> | boolean
+  createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   status?: Prisma.Enumusers_statusFilter<"User"> | $Enums.users_status
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
   deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  tokenVersion?: Prisma.IntFilter<"User"> | number
+  deletedById?: Prisma.BigIntNullableFilter<"User"> | bigint | number | null
+  purgedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   issuedCertificates?: Prisma.CertificateListRelationFilter
   createdCourses?: Prisma.CourseListRelationFilter
   uploadedAssets?: Prisma.LearningAssetListRelationFilter
@@ -289,6 +419,27 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.User_learning_pathsListRelationFilter
   profile?: Prisma.XOR<Prisma.UserProfileNullableScalarRelationFilter, Prisma.UserProfileWhereInput> | null
   xapiStatements?: Prisma.XapiStatementListRelationFilter
+  createdMediaItems?: Prisma.MediaItemListRelationFilter
+  editedTranscripts?: Prisma.TranscriptListRelationFilter
+  createdMediaCourses?: Prisma.MediaCourseListRelationFilter
+  mediaProgress?: Prisma.MediaProgressListRelationFilter
+  learningTimeDaily?: Prisma.LearningTimeDailyListRelationFilter
+  heldCertificates?: Prisma.CertificateListRelationFilter
+  createdQuestionBanks?: Prisma.QuestionBankListRelationFilter
+  createdAssessments?: Prisma.AssessmentListRelationFilter
+  assessmentResults?: Prisma.AssessmentResultListRelationFilter
+  certificateRequestsDecided?: Prisma.CertificateRequestListRelationFilter
+  emailVerificationTokens?: Prisma.EmailVerificationTokenListRelationFilter
+  learnerNotes?: Prisma.LearnerNoteListRelationFilter
+  createdQuestionnaires?: Prisma.QuestionnaireListRelationFilter
+  questionnaireResponses?: Prisma.QuestionnaireResponseListRelationFilter
+  notificationPreferences?: Prisma.XOR<Prisma.UserNotificationPreferenceNullableScalarRelationFilter, Prisma.UserNotificationPreferenceWhereInput> | null
+  createdBooks?: Prisma.BookListRelationFilter
+  bookProgress?: Prisma.BookProgressListRelationFilter
+  bookBookmarks?: Prisma.BookBookmarkListRelationFilter
+  createdLessonPackages?: Prisma.LessonPackageListRelationFilter
+  lessonProgress?: Prisma.LessonProgressListRelationFilter
+  loginEvents?: Prisma.LoginEventListRelationFilter
 }, "id" | "username" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -296,9 +447,17 @@ export type UserOrderByWithAggregationInput = {
   username?: Prisma.SortOrder
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
+  passwordSetAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  emailVerified?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  mustChangePassword?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
+  deletedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  purgedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _avg?: Prisma.UserAvgOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
@@ -314,9 +473,17 @@ export type UserScalarWhereWithAggregatesInput = {
   username?: Prisma.StringWithAggregatesFilter<"User"> | string
   email?: Prisma.StringWithAggregatesFilter<"User"> | string
   passwordHash?: Prisma.StringWithAggregatesFilter<"User"> | string
+  passwordSetAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  emailVerified?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   status?: Prisma.Enumusers_statusWithAggregatesFilter<"User"> | $Enums.users_status
   lastLoginAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  mustChangePassword?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  tokenVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
+  deletedById?: Prisma.BigIntNullableWithAggregatesFilter<"User"> | bigint | number | null
+  purgedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
 }
 
 export type UserCreateInput = {
@@ -324,9 +491,17 @@ export type UserCreateInput = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
@@ -338,6 +513,27 @@ export type UserCreateInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -345,9 +541,17 @@ export type UserUncheckedCreateInput = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
@@ -359,6 +563,27 @@ export type UserUncheckedCreateInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -366,9 +591,17 @@ export type UserUpdateInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
@@ -380,6 +613,27 @@ export type UserUpdateInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -387,9 +641,17 @@ export type UserUncheckedUpdateInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -401,6 +663,27 @@ export type UserUncheckedUpdateInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -408,9 +691,17 @@ export type UserCreateManyInput = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
 }
 
 export type UserUpdateManyMutationInput = {
@@ -418,9 +709,17 @@ export type UserUpdateManyMutationInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -428,9 +727,17 @@ export type UserUncheckedUpdateManyInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type UserOrderByRelevanceInput = {
@@ -444,13 +751,23 @@ export type UserCountOrderByAggregateInput = {
   username?: Prisma.SortOrder
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
+  passwordSetAt?: Prisma.SortOrder
+  emailVerified?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
+  mustChangePassword?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
+  deletedById?: Prisma.SortOrder
+  purgedAt?: Prisma.SortOrder
 }
 
 export type UserAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
+  deletedById?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -458,9 +775,17 @@ export type UserMaxOrderByAggregateInput = {
   username?: Prisma.SortOrder
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
+  passwordSetAt?: Prisma.SortOrder
+  emailVerified?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
+  mustChangePassword?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
+  deletedById?: Prisma.SortOrder
+  purgedAt?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
@@ -468,13 +793,23 @@ export type UserMinOrderByAggregateInput = {
   username?: Prisma.SortOrder
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
+  passwordSetAt?: Prisma.SortOrder
+  emailVerified?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
+  mustChangePassword?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
+  deletedById?: Prisma.SortOrder
+  purgedAt?: Prisma.SortOrder
 }
 
 export type UserSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
+  deletedById?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -499,12 +834,50 @@ export type StringFieldUpdateOperationsInput = {
   set?: string
 }
 
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
+export type DateTimeFieldUpdateOperationsInput = {
+  set?: Date | string
+}
+
 export type Enumusers_statusFieldUpdateOperationsInput = {
   set?: $Enums.users_status
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type NullableBigIntFieldUpdateOperationsInput = {
+  set?: bigint | number | null
+  increment?: bigint | number
+  decrement?: bigint | number
+  multiply?: bigint | number
+  divide?: bigint | number
+}
+
+export type UserCreateNestedOneWithoutEmailVerificationTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEmailVerificationTokensInput, Prisma.UserUncheckedCreateWithoutEmailVerificationTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEmailVerificationTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutEmailVerificationTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEmailVerificationTokensInput, Prisma.UserUncheckedCreateWithoutEmailVerificationTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEmailVerificationTokensInput
+  upsert?: Prisma.UserUpsertWithoutEmailVerificationTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEmailVerificationTokensInput, Prisma.UserUpdateWithoutEmailVerificationTokensInput>, Prisma.UserUncheckedUpdateWithoutEmailVerificationTokensInput>
 }
 
 export type UserCreateNestedOneWithoutProfileInput = {
@@ -519,6 +892,36 @@ export type UserUpdateOneRequiredWithoutProfileNestedInput = {
   upsert?: Prisma.UserUpsertWithoutProfileInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutProfileInput, Prisma.UserUpdateWithoutProfileInput>, Prisma.UserUncheckedUpdateWithoutProfileInput>
+}
+
+export type UserCreateNestedOneWithoutCreatedAssessmentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedAssessmentsInput, Prisma.UserUncheckedCreateWithoutCreatedAssessmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedAssessmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutCreatedAssessmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedAssessmentsInput, Prisma.UserUncheckedCreateWithoutCreatedAssessmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedAssessmentsInput
+  upsert?: Prisma.UserUpsertWithoutCreatedAssessmentsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedAssessmentsInput, Prisma.UserUpdateWithoutCreatedAssessmentsInput>, Prisma.UserUncheckedUpdateWithoutCreatedAssessmentsInput>
+}
+
+export type UserCreateNestedOneWithoutAssessmentResultsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssessmentResultsInput, Prisma.UserUncheckedCreateWithoutAssessmentResultsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssessmentResultsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAssessmentResultsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssessmentResultsInput, Prisma.UserUncheckedCreateWithoutAssessmentResultsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssessmentResultsInput
+  upsert?: Prisma.UserUpsertWithoutAssessmentResultsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssessmentResultsInput, Prisma.UserUpdateWithoutAssessmentResultsInput>, Prisma.UserUncheckedUpdateWithoutAssessmentResultsInput>
 }
 
 export type UserCreateNestedOneWithoutCreatedCoursesInput = {
@@ -537,6 +940,78 @@ export type UserUpdateOneWithoutCreatedCoursesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedCoursesInput, Prisma.UserUpdateWithoutCreatedCoursesInput>, Prisma.UserUncheckedUpdateWithoutCreatedCoursesInput>
 }
 
+export type UserCreateNestedOneWithoutCreatedMediaItemsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedMediaItemsInput, Prisma.UserUncheckedCreateWithoutCreatedMediaItemsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedMediaItemsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCreatedMediaItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedMediaItemsInput, Prisma.UserUncheckedCreateWithoutCreatedMediaItemsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedMediaItemsInput
+  upsert?: Prisma.UserUpsertWithoutCreatedMediaItemsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedMediaItemsInput, Prisma.UserUpdateWithoutCreatedMediaItemsInput>, Prisma.UserUncheckedUpdateWithoutCreatedMediaItemsInput>
+}
+
+export type UserCreateNestedOneWithoutEditedTranscriptsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEditedTranscriptsInput, Prisma.UserUncheckedCreateWithoutEditedTranscriptsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEditedTranscriptsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutEditedTranscriptsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEditedTranscriptsInput, Prisma.UserUncheckedCreateWithoutEditedTranscriptsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEditedTranscriptsInput
+  upsert?: Prisma.UserUpsertWithoutEditedTranscriptsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEditedTranscriptsInput, Prisma.UserUpdateWithoutEditedTranscriptsInput>, Prisma.UserUncheckedUpdateWithoutEditedTranscriptsInput>
+}
+
+export type UserCreateNestedOneWithoutCreatedMediaCoursesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedMediaCoursesInput, Prisma.UserUncheckedCreateWithoutCreatedMediaCoursesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedMediaCoursesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCreatedMediaCoursesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedMediaCoursesInput, Prisma.UserUncheckedCreateWithoutCreatedMediaCoursesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedMediaCoursesInput
+  upsert?: Prisma.UserUpsertWithoutCreatedMediaCoursesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedMediaCoursesInput, Prisma.UserUpdateWithoutCreatedMediaCoursesInput>, Prisma.UserUncheckedUpdateWithoutCreatedMediaCoursesInput>
+}
+
+export type UserCreateNestedOneWithoutMediaProgressInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMediaProgressInput, Prisma.UserUncheckedCreateWithoutMediaProgressInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMediaProgressInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutMediaProgressNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMediaProgressInput, Prisma.UserUncheckedCreateWithoutMediaProgressInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMediaProgressInput
+  upsert?: Prisma.UserUpsertWithoutMediaProgressInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMediaProgressInput, Prisma.UserUpdateWithoutMediaProgressInput>, Prisma.UserUncheckedUpdateWithoutMediaProgressInput>
+}
+
+export type UserCreateNestedOneWithoutLearnerNotesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLearnerNotesInput, Prisma.UserUncheckedCreateWithoutLearnerNotesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLearnerNotesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutLearnerNotesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLearnerNotesInput, Prisma.UserUncheckedCreateWithoutLearnerNotesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLearnerNotesInput
+  upsert?: Prisma.UserUpsertWithoutLearnerNotesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLearnerNotesInput, Prisma.UserUpdateWithoutLearnerNotesInput>, Prisma.UserUncheckedUpdateWithoutLearnerNotesInput>
+}
+
 export type UserCreateNestedOneWithoutUploadedAssetsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutUploadedAssetsInput, Prisma.UserUncheckedCreateWithoutUploadedAssetsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutUploadedAssetsInput
@@ -553,10 +1028,96 @@ export type UserUpdateOneWithoutUploadedAssetsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutUploadedAssetsInput, Prisma.UserUpdateWithoutUploadedAssetsInput>, Prisma.UserUncheckedUpdateWithoutUploadedAssetsInput>
 }
 
+export type UserCreateNestedOneWithoutCreatedBooksInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedBooksInput, Prisma.UserUncheckedCreateWithoutCreatedBooksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedBooksInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCreatedBooksNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedBooksInput, Prisma.UserUncheckedCreateWithoutCreatedBooksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedBooksInput
+  upsert?: Prisma.UserUpsertWithoutCreatedBooksInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedBooksInput, Prisma.UserUpdateWithoutCreatedBooksInput>, Prisma.UserUncheckedUpdateWithoutCreatedBooksInput>
+}
+
+export type UserCreateNestedOneWithoutBookProgressInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBookProgressInput, Prisma.UserUncheckedCreateWithoutBookProgressInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBookProgressInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutBookProgressNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBookProgressInput, Prisma.UserUncheckedCreateWithoutBookProgressInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBookProgressInput
+  upsert?: Prisma.UserUpsertWithoutBookProgressInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBookProgressInput, Prisma.UserUpdateWithoutBookProgressInput>, Prisma.UserUncheckedUpdateWithoutBookProgressInput>
+}
+
+export type UserCreateNestedOneWithoutBookBookmarksInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBookBookmarksInput, Prisma.UserUncheckedCreateWithoutBookBookmarksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBookBookmarksInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutBookBookmarksNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBookBookmarksInput, Prisma.UserUncheckedCreateWithoutBookBookmarksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBookBookmarksInput
+  upsert?: Prisma.UserUpsertWithoutBookBookmarksInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBookBookmarksInput, Prisma.UserUpdateWithoutBookBookmarksInput>, Prisma.UserUncheckedUpdateWithoutBookBookmarksInput>
+}
+
+export type UserCreateNestedOneWithoutCreatedLessonPackagesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedLessonPackagesInput, Prisma.UserUncheckedCreateWithoutCreatedLessonPackagesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedLessonPackagesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCreatedLessonPackagesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedLessonPackagesInput, Prisma.UserUncheckedCreateWithoutCreatedLessonPackagesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedLessonPackagesInput
+  upsert?: Prisma.UserUpsertWithoutCreatedLessonPackagesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedLessonPackagesInput, Prisma.UserUpdateWithoutCreatedLessonPackagesInput>, Prisma.UserUncheckedUpdateWithoutCreatedLessonPackagesInput>
+}
+
+export type UserCreateNestedOneWithoutLessonProgressInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLessonProgressInput, Prisma.UserUncheckedCreateWithoutLessonProgressInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLessonProgressInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutLessonProgressNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLessonProgressInput, Prisma.UserUncheckedCreateWithoutLessonProgressInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLessonProgressInput
+  upsert?: Prisma.UserUpsertWithoutLessonProgressInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLessonProgressInput, Prisma.UserUpdateWithoutLessonProgressInput>, Prisma.UserUncheckedUpdateWithoutLessonProgressInput>
+}
+
+export type UserCreateNestedOneWithoutHeldCertificatesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutHeldCertificatesInput, Prisma.UserUncheckedCreateWithoutHeldCertificatesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutHeldCertificatesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
 export type UserCreateNestedOneWithoutIssuedCertificatesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutIssuedCertificatesInput, Prisma.UserUncheckedCreateWithoutIssuedCertificatesInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutIssuedCertificatesInput
   connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutHeldCertificatesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutHeldCertificatesInput, Prisma.UserUncheckedCreateWithoutHeldCertificatesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutHeldCertificatesInput
+  upsert?: Prisma.UserUpsertWithoutHeldCertificatesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutHeldCertificatesInput, Prisma.UserUpdateWithoutHeldCertificatesInput>, Prisma.UserUncheckedUpdateWithoutHeldCertificatesInput>
 }
 
 export type UserUpdateOneWithoutIssuedCertificatesNestedInput = {
@@ -567,6 +1128,78 @@ export type UserUpdateOneWithoutIssuedCertificatesNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutIssuedCertificatesInput, Prisma.UserUpdateWithoutIssuedCertificatesInput>, Prisma.UserUncheckedUpdateWithoutIssuedCertificatesInput>
+}
+
+export type UserCreateNestedOneWithoutLearningTimeDailyInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLearningTimeDailyInput, Prisma.UserUncheckedCreateWithoutLearningTimeDailyInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLearningTimeDailyInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutLearningTimeDailyNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLearningTimeDailyInput, Prisma.UserUncheckedCreateWithoutLearningTimeDailyInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLearningTimeDailyInput
+  upsert?: Prisma.UserUpsertWithoutLearningTimeDailyInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLearningTimeDailyInput, Prisma.UserUpdateWithoutLearningTimeDailyInput>, Prisma.UserUncheckedUpdateWithoutLearningTimeDailyInput>
+}
+
+export type UserCreateNestedOneWithoutNotificationPreferencesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationPreferencesInput, Prisma.UserUncheckedCreateWithoutNotificationPreferencesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationPreferencesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutNotificationPreferencesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationPreferencesInput, Prisma.UserUncheckedCreateWithoutNotificationPreferencesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationPreferencesInput
+  upsert?: Prisma.UserUpsertWithoutNotificationPreferencesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotificationPreferencesInput, Prisma.UserUpdateWithoutNotificationPreferencesInput>, Prisma.UserUncheckedUpdateWithoutNotificationPreferencesInput>
+}
+
+export type UserCreateNestedOneWithoutCertificateRequestsDecidedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCertificateRequestsDecidedInput, Prisma.UserUncheckedCreateWithoutCertificateRequestsDecidedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCertificateRequestsDecidedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutCertificateRequestsDecidedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCertificateRequestsDecidedInput, Prisma.UserUncheckedCreateWithoutCertificateRequestsDecidedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCertificateRequestsDecidedInput
+  upsert?: Prisma.UserUpsertWithoutCertificateRequestsDecidedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCertificateRequestsDecidedInput, Prisma.UserUpdateWithoutCertificateRequestsDecidedInput>, Prisma.UserUncheckedUpdateWithoutCertificateRequestsDecidedInput>
+}
+
+export type UserCreateNestedOneWithoutCreatedQuestionnairesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedQuestionnairesInput, Prisma.UserUncheckedCreateWithoutCreatedQuestionnairesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedQuestionnairesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCreatedQuestionnairesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedQuestionnairesInput, Prisma.UserUncheckedCreateWithoutCreatedQuestionnairesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedQuestionnairesInput
+  upsert?: Prisma.UserUpsertWithoutCreatedQuestionnairesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedQuestionnairesInput, Prisma.UserUpdateWithoutCreatedQuestionnairesInput>, Prisma.UserUncheckedUpdateWithoutCreatedQuestionnairesInput>
+}
+
+export type UserCreateNestedOneWithoutQuestionnaireResponsesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutQuestionnaireResponsesInput, Prisma.UserUncheckedCreateWithoutQuestionnaireResponsesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutQuestionnaireResponsesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutQuestionnaireResponsesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutQuestionnaireResponsesInput, Prisma.UserUncheckedCreateWithoutQuestionnaireResponsesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutQuestionnaireResponsesInput
+  upsert?: Prisma.UserUpsertWithoutQuestionnaireResponsesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutQuestionnaireResponsesInput, Prisma.UserUpdateWithoutQuestionnaireResponsesInput>, Prisma.UserUncheckedUpdateWithoutQuestionnaireResponsesInput>
 }
 
 export type UserCreateNestedOneWithoutXapiStatementsInput = {
@@ -675,14 +1308,262 @@ export type UserUpdateOneRequiredWithoutUser_learning_paths_user_learning_paths_
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutUser_learning_paths_user_learning_paths_user_idTousersInput, Prisma.UserUpdateWithoutUser_learning_paths_user_learning_paths_user_idTousersInput>, Prisma.UserUncheckedUpdateWithoutUser_learning_paths_user_learning_paths_user_idTousersInput>
 }
 
+export type UserCreateNestedOneWithoutLoginEventsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLoginEventsInput, Prisma.UserUncheckedCreateWithoutLoginEventsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLoginEventsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutLoginEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLoginEventsInput, Prisma.UserUncheckedCreateWithoutLoginEventsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLoginEventsInput
+  upsert?: Prisma.UserUpsertWithoutLoginEventsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLoginEventsInput, Prisma.UserUpdateWithoutLoginEventsInput>, Prisma.UserUncheckedUpdateWithoutLoginEventsInput>
+}
+
+export type UserCreateNestedOneWithoutCreatedQuestionBanksInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedQuestionBanksInput, Prisma.UserUncheckedCreateWithoutCreatedQuestionBanksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedQuestionBanksInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCreatedQuestionBanksNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedQuestionBanksInput, Prisma.UserUncheckedCreateWithoutCreatedQuestionBanksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedQuestionBanksInput
+  upsert?: Prisma.UserUpsertWithoutCreatedQuestionBanksInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedQuestionBanksInput, Prisma.UserUpdateWithoutCreatedQuestionBanksInput>, Prisma.UserUncheckedUpdateWithoutCreatedQuestionBanksInput>
+}
+
+export type UserCreateWithoutEmailVerificationTokensInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutEmailVerificationTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutEmailVerificationTokensInput, Prisma.UserUncheckedCreateWithoutEmailVerificationTokensInput>
+}
+
+export type UserUpsertWithoutEmailVerificationTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutEmailVerificationTokensInput, Prisma.UserUncheckedUpdateWithoutEmailVerificationTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutEmailVerificationTokensInput, Prisma.UserUncheckedCreateWithoutEmailVerificationTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutEmailVerificationTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutEmailVerificationTokensInput, Prisma.UserUncheckedUpdateWithoutEmailVerificationTokensInput>
+}
+
+export type UserUpdateWithoutEmailVerificationTokensInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
 export type UserCreateWithoutProfileInput = {
   id?: bigint | number
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
@@ -693,6 +1574,27 @@ export type UserCreateWithoutProfileInput = {
   user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProfileInput = {
@@ -700,9 +1602,17 @@ export type UserUncheckedCreateWithoutProfileInput = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
@@ -713,6 +1623,27 @@ export type UserUncheckedCreateWithoutProfileInput = {
   user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProfileInput = {
@@ -736,9 +1667,17 @@ export type UserUpdateWithoutProfileInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
@@ -749,6 +1688,27 @@ export type UserUpdateWithoutProfileInput = {
   user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProfileInput = {
@@ -756,9 +1716,17 @@ export type UserUncheckedUpdateWithoutProfileInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -769,6 +1737,451 @@ export type UserUncheckedUpdateWithoutProfileInput = {
   user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutCreatedAssessmentsInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCreatedAssessmentsInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCreatedAssessmentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedAssessmentsInput, Prisma.UserUncheckedCreateWithoutCreatedAssessmentsInput>
+}
+
+export type UserUpsertWithoutCreatedAssessmentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedAssessmentsInput, Prisma.UserUncheckedUpdateWithoutCreatedAssessmentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedAssessmentsInput, Prisma.UserUncheckedCreateWithoutCreatedAssessmentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedAssessmentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedAssessmentsInput, Prisma.UserUncheckedUpdateWithoutCreatedAssessmentsInput>
+}
+
+export type UserUpdateWithoutCreatedAssessmentsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedAssessmentsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAssessmentResultsInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAssessmentResultsInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAssessmentResultsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssessmentResultsInput, Prisma.UserUncheckedCreateWithoutAssessmentResultsInput>
+}
+
+export type UserUpsertWithoutAssessmentResultsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssessmentResultsInput, Prisma.UserUncheckedUpdateWithoutAssessmentResultsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssessmentResultsInput, Prisma.UserUncheckedCreateWithoutAssessmentResultsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssessmentResultsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssessmentResultsInput, Prisma.UserUncheckedUpdateWithoutAssessmentResultsInput>
+}
+
+export type UserUpdateWithoutAssessmentResultsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssessmentResultsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedCoursesInput = {
@@ -776,9 +2189,17 @@ export type UserCreateWithoutCreatedCoursesInput = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
   uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
   learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
@@ -789,6 +2210,27 @@ export type UserCreateWithoutCreatedCoursesInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedCoursesInput = {
@@ -796,9 +2238,17 @@ export type UserUncheckedCreateWithoutCreatedCoursesInput = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
   uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
   learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
@@ -809,6 +2259,27 @@ export type UserUncheckedCreateWithoutCreatedCoursesInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedCoursesInput = {
@@ -832,9 +2303,17 @@ export type UserUpdateWithoutCreatedCoursesInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
   learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
@@ -845,6 +2324,27 @@ export type UserUpdateWithoutCreatedCoursesInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedCoursesInput = {
@@ -852,9 +2352,17 @@ export type UserUncheckedUpdateWithoutCreatedCoursesInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
@@ -865,6 +2373,1087 @@ export type UserUncheckedUpdateWithoutCreatedCoursesInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutCreatedMediaItemsInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCreatedMediaItemsInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCreatedMediaItemsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedMediaItemsInput, Prisma.UserUncheckedCreateWithoutCreatedMediaItemsInput>
+}
+
+export type UserUpsertWithoutCreatedMediaItemsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedMediaItemsInput, Prisma.UserUncheckedUpdateWithoutCreatedMediaItemsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedMediaItemsInput, Prisma.UserUncheckedCreateWithoutCreatedMediaItemsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedMediaItemsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedMediaItemsInput, Prisma.UserUncheckedUpdateWithoutCreatedMediaItemsInput>
+}
+
+export type UserUpdateWithoutCreatedMediaItemsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedMediaItemsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutEditedTranscriptsInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutEditedTranscriptsInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutEditedTranscriptsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutEditedTranscriptsInput, Prisma.UserUncheckedCreateWithoutEditedTranscriptsInput>
+}
+
+export type UserUpsertWithoutEditedTranscriptsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutEditedTranscriptsInput, Prisma.UserUncheckedUpdateWithoutEditedTranscriptsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutEditedTranscriptsInput, Prisma.UserUncheckedCreateWithoutEditedTranscriptsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutEditedTranscriptsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutEditedTranscriptsInput, Prisma.UserUncheckedUpdateWithoutEditedTranscriptsInput>
+}
+
+export type UserUpdateWithoutEditedTranscriptsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutEditedTranscriptsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutCreatedMediaCoursesInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCreatedMediaCoursesInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCreatedMediaCoursesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedMediaCoursesInput, Prisma.UserUncheckedCreateWithoutCreatedMediaCoursesInput>
+}
+
+export type UserUpsertWithoutCreatedMediaCoursesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedMediaCoursesInput, Prisma.UserUncheckedUpdateWithoutCreatedMediaCoursesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedMediaCoursesInput, Prisma.UserUncheckedCreateWithoutCreatedMediaCoursesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedMediaCoursesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedMediaCoursesInput, Prisma.UserUncheckedUpdateWithoutCreatedMediaCoursesInput>
+}
+
+export type UserUpdateWithoutCreatedMediaCoursesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedMediaCoursesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutMediaProgressInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutMediaProgressInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutMediaProgressInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutMediaProgressInput, Prisma.UserUncheckedCreateWithoutMediaProgressInput>
+}
+
+export type UserUpsertWithoutMediaProgressInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutMediaProgressInput, Prisma.UserUncheckedUpdateWithoutMediaProgressInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutMediaProgressInput, Prisma.UserUncheckedCreateWithoutMediaProgressInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutMediaProgressInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutMediaProgressInput, Prisma.UserUncheckedUpdateWithoutMediaProgressInput>
+}
+
+export type UserUpdateWithoutMediaProgressInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutMediaProgressInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutLearnerNotesInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutLearnerNotesInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutLearnerNotesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLearnerNotesInput, Prisma.UserUncheckedCreateWithoutLearnerNotesInput>
+}
+
+export type UserUpsertWithoutLearnerNotesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLearnerNotesInput, Prisma.UserUncheckedUpdateWithoutLearnerNotesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLearnerNotesInput, Prisma.UserUncheckedCreateWithoutLearnerNotesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLearnerNotesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLearnerNotesInput, Prisma.UserUncheckedUpdateWithoutLearnerNotesInput>
+}
+
+export type UserUpdateWithoutLearnerNotesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLearnerNotesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedAssetsInput = {
@@ -872,9 +3461,17 @@ export type UserCreateWithoutUploadedAssetsInput = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
@@ -885,6 +3482,27 @@ export type UserCreateWithoutUploadedAssetsInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedAssetsInput = {
@@ -892,9 +3510,17 @@ export type UserUncheckedCreateWithoutUploadedAssetsInput = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
@@ -905,6 +3531,27 @@ export type UserUncheckedCreateWithoutUploadedAssetsInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedAssetsInput = {
@@ -928,9 +3575,17 @@ export type UserUpdateWithoutUploadedAssetsInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
@@ -941,6 +3596,27 @@ export type UserUpdateWithoutUploadedAssetsInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedAssetsInput = {
@@ -948,9 +3624,17 @@ export type UserUncheckedUpdateWithoutUploadedAssetsInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
@@ -961,16 +3645,46 @@ export type UserUncheckedUpdateWithoutUploadedAssetsInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
 }
 
-export type UserCreateWithoutIssuedCertificatesInput = {
+export type UserCreateWithoutCreatedBooksInput = {
   id?: bigint | number
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
   learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
@@ -981,16 +3695,45 @@ export type UserCreateWithoutIssuedCertificatesInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
 }
 
-export type UserUncheckedCreateWithoutIssuedCertificatesInput = {
+export type UserUncheckedCreateWithoutCreatedBooksInput = {
   id?: bigint | number
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
   learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
@@ -1001,11 +3744,1303 @@ export type UserUncheckedCreateWithoutIssuedCertificatesInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCreatedBooksInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedBooksInput, Prisma.UserUncheckedCreateWithoutCreatedBooksInput>
+}
+
+export type UserUpsertWithoutCreatedBooksInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedBooksInput, Prisma.UserUncheckedUpdateWithoutCreatedBooksInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedBooksInput, Prisma.UserUncheckedCreateWithoutCreatedBooksInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedBooksInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedBooksInput, Prisma.UserUncheckedUpdateWithoutCreatedBooksInput>
+}
+
+export type UserUpdateWithoutCreatedBooksInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedBooksInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutBookProgressInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutBookProgressInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutBookProgressInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBookProgressInput, Prisma.UserUncheckedCreateWithoutBookProgressInput>
+}
+
+export type UserUpsertWithoutBookProgressInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBookProgressInput, Prisma.UserUncheckedUpdateWithoutBookProgressInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBookProgressInput, Prisma.UserUncheckedCreateWithoutBookProgressInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBookProgressInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBookProgressInput, Prisma.UserUncheckedUpdateWithoutBookProgressInput>
+}
+
+export type UserUpdateWithoutBookProgressInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBookProgressInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutBookBookmarksInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutBookBookmarksInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutBookBookmarksInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBookBookmarksInput, Prisma.UserUncheckedCreateWithoutBookBookmarksInput>
+}
+
+export type UserUpsertWithoutBookBookmarksInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBookBookmarksInput, Prisma.UserUncheckedUpdateWithoutBookBookmarksInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBookBookmarksInput, Prisma.UserUncheckedCreateWithoutBookBookmarksInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBookBookmarksInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBookBookmarksInput, Prisma.UserUncheckedUpdateWithoutBookBookmarksInput>
+}
+
+export type UserUpdateWithoutBookBookmarksInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBookBookmarksInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutCreatedLessonPackagesInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCreatedLessonPackagesInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCreatedLessonPackagesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedLessonPackagesInput, Prisma.UserUncheckedCreateWithoutCreatedLessonPackagesInput>
+}
+
+export type UserUpsertWithoutCreatedLessonPackagesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedLessonPackagesInput, Prisma.UserUncheckedUpdateWithoutCreatedLessonPackagesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedLessonPackagesInput, Prisma.UserUncheckedCreateWithoutCreatedLessonPackagesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedLessonPackagesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedLessonPackagesInput, Prisma.UserUncheckedUpdateWithoutCreatedLessonPackagesInput>
+}
+
+export type UserUpdateWithoutCreatedLessonPackagesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedLessonPackagesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutLessonProgressInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutLessonProgressInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutLessonProgressInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLessonProgressInput, Prisma.UserUncheckedCreateWithoutLessonProgressInput>
+}
+
+export type UserUpsertWithoutLessonProgressInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLessonProgressInput, Prisma.UserUncheckedUpdateWithoutLessonProgressInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLessonProgressInput, Prisma.UserUncheckedCreateWithoutLessonProgressInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLessonProgressInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLessonProgressInput, Prisma.UserUncheckedUpdateWithoutLessonProgressInput>
+}
+
+export type UserUpdateWithoutLessonProgressInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLessonProgressInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutHeldCertificatesInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutHeldCertificatesInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutHeldCertificatesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutHeldCertificatesInput, Prisma.UserUncheckedCreateWithoutHeldCertificatesInput>
+}
+
+export type UserCreateWithoutIssuedCertificatesInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutIssuedCertificatesInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutIssuedCertificatesInput = {
   where: Prisma.UserWhereUniqueInput
   create: Prisma.XOR<Prisma.UserCreateWithoutIssuedCertificatesInput, Prisma.UserUncheckedCreateWithoutIssuedCertificatesInput>
+}
+
+export type UserUpsertWithoutHeldCertificatesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutHeldCertificatesInput, Prisma.UserUncheckedUpdateWithoutHeldCertificatesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutHeldCertificatesInput, Prisma.UserUncheckedCreateWithoutHeldCertificatesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutHeldCertificatesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutHeldCertificatesInput, Prisma.UserUncheckedUpdateWithoutHeldCertificatesInput>
+}
+
+export type UserUpdateWithoutHeldCertificatesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutHeldCertificatesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutIssuedCertificatesInput = {
@@ -1024,9 +5059,17 @@ export type UserUpdateWithoutIssuedCertificatesInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
   learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
@@ -1037,6 +5080,27 @@ export type UserUpdateWithoutIssuedCertificatesInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIssuedCertificatesInput = {
@@ -1044,9 +5108,17 @@ export type UserUncheckedUpdateWithoutIssuedCertificatesInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1057,16 +5129,45 @@ export type UserUncheckedUpdateWithoutIssuedCertificatesInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
 }
 
-export type UserCreateWithoutXapiStatementsInput = {
+export type UserCreateWithoutLearningTimeDailyInput = {
   id?: bigint | number
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
@@ -1077,16 +5178,45 @@ export type UserCreateWithoutXapiStatementsInput = {
   user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
 }
 
-export type UserUncheckedCreateWithoutXapiStatementsInput = {
+export type UserUncheckedCreateWithoutLearningTimeDailyInput = {
   id?: bigint | number
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
@@ -1097,6 +5227,1087 @@ export type UserUncheckedCreateWithoutXapiStatementsInput = {
   user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutLearningTimeDailyInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLearningTimeDailyInput, Prisma.UserUncheckedCreateWithoutLearningTimeDailyInput>
+}
+
+export type UserUpsertWithoutLearningTimeDailyInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLearningTimeDailyInput, Prisma.UserUncheckedUpdateWithoutLearningTimeDailyInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLearningTimeDailyInput, Prisma.UserUncheckedCreateWithoutLearningTimeDailyInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLearningTimeDailyInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLearningTimeDailyInput, Prisma.UserUncheckedUpdateWithoutLearningTimeDailyInput>
+}
+
+export type UserUpdateWithoutLearningTimeDailyInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLearningTimeDailyInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutNotificationPreferencesInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutNotificationPreferencesInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutNotificationPreferencesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationPreferencesInput, Prisma.UserUncheckedCreateWithoutNotificationPreferencesInput>
+}
+
+export type UserUpsertWithoutNotificationPreferencesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutNotificationPreferencesInput, Prisma.UserUncheckedUpdateWithoutNotificationPreferencesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationPreferencesInput, Prisma.UserUncheckedCreateWithoutNotificationPreferencesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutNotificationPreferencesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutNotificationPreferencesInput, Prisma.UserUncheckedUpdateWithoutNotificationPreferencesInput>
+}
+
+export type UserUpdateWithoutNotificationPreferencesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutNotificationPreferencesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutCertificateRequestsDecidedInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCertificateRequestsDecidedInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCertificateRequestsDecidedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCertificateRequestsDecidedInput, Prisma.UserUncheckedCreateWithoutCertificateRequestsDecidedInput>
+}
+
+export type UserUpsertWithoutCertificateRequestsDecidedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCertificateRequestsDecidedInput, Prisma.UserUncheckedUpdateWithoutCertificateRequestsDecidedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCertificateRequestsDecidedInput, Prisma.UserUncheckedCreateWithoutCertificateRequestsDecidedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCertificateRequestsDecidedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCertificateRequestsDecidedInput, Prisma.UserUncheckedUpdateWithoutCertificateRequestsDecidedInput>
+}
+
+export type UserUpdateWithoutCertificateRequestsDecidedInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCertificateRequestsDecidedInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutCreatedQuestionnairesInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCreatedQuestionnairesInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCreatedQuestionnairesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedQuestionnairesInput, Prisma.UserUncheckedCreateWithoutCreatedQuestionnairesInput>
+}
+
+export type UserUpsertWithoutCreatedQuestionnairesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedQuestionnairesInput, Prisma.UserUncheckedUpdateWithoutCreatedQuestionnairesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedQuestionnairesInput, Prisma.UserUncheckedCreateWithoutCreatedQuestionnairesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedQuestionnairesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedQuestionnairesInput, Prisma.UserUncheckedUpdateWithoutCreatedQuestionnairesInput>
+}
+
+export type UserUpdateWithoutCreatedQuestionnairesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedQuestionnairesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutQuestionnaireResponsesInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutQuestionnaireResponsesInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutQuestionnaireResponsesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutQuestionnaireResponsesInput, Prisma.UserUncheckedCreateWithoutQuestionnaireResponsesInput>
+}
+
+export type UserUpsertWithoutQuestionnaireResponsesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutQuestionnaireResponsesInput, Prisma.UserUncheckedUpdateWithoutQuestionnaireResponsesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutQuestionnaireResponsesInput, Prisma.UserUncheckedCreateWithoutQuestionnaireResponsesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutQuestionnaireResponsesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutQuestionnaireResponsesInput, Prisma.UserUncheckedUpdateWithoutQuestionnaireResponsesInput>
+}
+
+export type UserUpdateWithoutQuestionnaireResponsesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutQuestionnaireResponsesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutXapiStatementsInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutXapiStatementsInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutXapiStatementsInput = {
@@ -1120,9 +6331,17 @@ export type UserUpdateWithoutXapiStatementsInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
@@ -1133,6 +6352,27 @@ export type UserUpdateWithoutXapiStatementsInput = {
   user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutXapiStatementsInput = {
@@ -1140,9 +6380,17 @@ export type UserUncheckedUpdateWithoutXapiStatementsInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -1153,6 +6401,27 @@ export type UserUncheckedUpdateWithoutXapiStatementsInput = {
   user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLearning_pathsInput = {
@@ -1160,9 +6429,17 @@ export type UserCreateWithoutLearning_pathsInput = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
@@ -1173,6 +6450,27 @@ export type UserCreateWithoutLearning_pathsInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLearning_pathsInput = {
@@ -1180,9 +6478,17 @@ export type UserUncheckedCreateWithoutLearning_pathsInput = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
@@ -1193,6 +6499,27 @@ export type UserUncheckedCreateWithoutLearning_pathsInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLearning_pathsInput = {
@@ -1216,9 +6543,17 @@ export type UserUpdateWithoutLearning_pathsInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
@@ -1229,6 +6564,27 @@ export type UserUpdateWithoutLearning_pathsInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLearning_pathsInput = {
@@ -1236,9 +6592,17 @@ export type UserUncheckedUpdateWithoutLearning_pathsInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -1249,6 +6613,27 @@ export type UserUncheckedUpdateWithoutLearning_pathsInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotification_recipientsInput = {
@@ -1256,9 +6641,17 @@ export type UserCreateWithoutNotification_recipientsInput = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
@@ -1269,6 +6662,27 @@ export type UserCreateWithoutNotification_recipientsInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotification_recipientsInput = {
@@ -1276,9 +6690,17 @@ export type UserUncheckedCreateWithoutNotification_recipientsInput = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
@@ -1289,6 +6711,27 @@ export type UserUncheckedCreateWithoutNotification_recipientsInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotification_recipientsInput = {
@@ -1312,9 +6755,17 @@ export type UserUpdateWithoutNotification_recipientsInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
@@ -1325,6 +6776,27 @@ export type UserUpdateWithoutNotification_recipientsInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotification_recipientsInput = {
@@ -1332,9 +6804,17 @@ export type UserUncheckedUpdateWithoutNotification_recipientsInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -1345,6 +6825,27 @@ export type UserUncheckedUpdateWithoutNotification_recipientsInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -1352,9 +6853,17 @@ export type UserCreateWithoutNotificationsInput = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
@@ -1365,6 +6874,27 @@ export type UserCreateWithoutNotificationsInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -1372,9 +6902,17 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
@@ -1385,6 +6923,27 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -1408,9 +6967,17 @@ export type UserUpdateWithoutNotificationsInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
@@ -1421,6 +6988,27 @@ export type UserUpdateWithoutNotificationsInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -1428,9 +7016,17 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -1441,6 +7037,27 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOrganization_usersInput = {
@@ -1448,9 +7065,17 @@ export type UserCreateWithoutOrganization_usersInput = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
@@ -1461,6 +7086,27 @@ export type UserCreateWithoutOrganization_usersInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrganization_usersInput = {
@@ -1468,9 +7114,17 @@ export type UserUncheckedCreateWithoutOrganization_usersInput = {
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
@@ -1481,6 +7135,27 @@ export type UserUncheckedCreateWithoutOrganization_usersInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrganization_usersInput = {
@@ -1504,9 +7179,17 @@ export type UserUpdateWithoutOrganization_usersInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
@@ -1517,6 +7200,27 @@ export type UserUpdateWithoutOrganization_usersInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganization_usersInput = {
@@ -1524,9 +7228,17 @@ export type UserUncheckedUpdateWithoutOrganization_usersInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -1537,6 +7249,27 @@ export type UserUncheckedUpdateWithoutOrganization_usersInput = {
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUser_learning_paths_user_learning_paths_assigned_byTousersInput = {
@@ -1544,9 +7277,17 @@ export type UserCreateWithoutUser_learning_paths_user_learning_paths_assigned_by
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
@@ -1557,6 +7298,27 @@ export type UserCreateWithoutUser_learning_paths_user_learning_paths_assigned_by
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUser_learning_paths_user_learning_paths_assigned_byTousersInput = {
@@ -1564,9 +7326,17 @@ export type UserUncheckedCreateWithoutUser_learning_paths_user_learning_paths_as
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
@@ -1577,6 +7347,27 @@ export type UserUncheckedCreateWithoutUser_learning_paths_user_learning_paths_as
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
   profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUser_learning_paths_user_learning_paths_assigned_byTousersInput = {
@@ -1589,9 +7380,17 @@ export type UserCreateWithoutUser_learning_paths_user_learning_paths_user_idTous
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
@@ -1602,6 +7401,27 @@ export type UserCreateWithoutUser_learning_paths_user_learning_paths_user_idTous
   user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
   profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUser_learning_paths_user_learning_paths_user_idTousersInput = {
@@ -1609,9 +7429,17 @@ export type UserUncheckedCreateWithoutUser_learning_paths_user_learning_paths_us
   username: string
   email: string
   passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
   status?: $Enums.users_status
   lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
   deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
   createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
   uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
@@ -1622,6 +7450,27 @@ export type UserUncheckedCreateWithoutUser_learning_paths_user_learning_paths_us
   user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
   profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
   xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUser_learning_paths_user_learning_paths_user_idTousersInput = {
@@ -1645,9 +7494,17 @@ export type UserUpdateWithoutUser_learning_paths_user_learning_paths_assigned_by
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
@@ -1658,6 +7515,27 @@ export type UserUpdateWithoutUser_learning_paths_user_learning_paths_assigned_by
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUser_learning_paths_user_learning_paths_assigned_byTousersInput = {
@@ -1665,9 +7543,17 @@ export type UserUncheckedUpdateWithoutUser_learning_paths_user_learning_paths_as
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -1678,6 +7564,27 @@ export type UserUncheckedUpdateWithoutUser_learning_paths_user_learning_paths_as
   user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
   profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutUser_learning_paths_user_learning_paths_user_idTousersInput = {
@@ -1696,9 +7603,17 @@ export type UserUpdateWithoutUser_learning_paths_user_learning_paths_user_idTous
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
@@ -1709,6 +7624,27 @@ export type UserUpdateWithoutUser_learning_paths_user_learning_paths_user_idTous
   user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
   profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUser_learning_paths_user_learning_paths_user_idTousersInput = {
@@ -1716,9 +7652,17 @@ export type UserUncheckedUpdateWithoutUser_learning_paths_user_learning_paths_us
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
   createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
   uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -1729,6 +7673,451 @@ export type UserUncheckedUpdateWithoutUser_learning_paths_user_learning_paths_us
   user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
   profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
   xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutLoginEventsInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutLoginEventsInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedCreateNestedManyWithoutCreatedByInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutLoginEventsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLoginEventsInput, Prisma.UserUncheckedCreateWithoutLoginEventsInput>
+}
+
+export type UserUpsertWithoutLoginEventsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLoginEventsInput, Prisma.UserUncheckedUpdateWithoutLoginEventsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLoginEventsInput, Prisma.UserUncheckedCreateWithoutLoginEventsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLoginEventsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLoginEventsInput, Prisma.UserUncheckedUpdateWithoutLoginEventsInput>
+}
+
+export type UserUpdateWithoutLoginEventsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLoginEventsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdQuestionBanks?: Prisma.QuestionBankUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutCreatedQuestionBanksInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateCreateNestedManyWithoutHolderInput
+  createdAssessments?: Prisma.AssessmentCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCreatedQuestionBanksInput = {
+  id?: bigint | number
+  username: string
+  email: string
+  passwordHash: string
+  passwordSetAt?: Date | string | null
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.users_status
+  lastLoginAt?: Date | string | null
+  mustChangePassword?: boolean
+  deletedAt?: Date | string | null
+  tokenVersion?: number
+  deletedById?: bigint | number | null
+  purgedAt?: Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutIssuedByInput
+  createdCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutCreatedByInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutUsersInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutUsersInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_assigned_byTousersInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutUsers_user_learning_paths_user_idTousersInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  xapiStatements?: Prisma.XapiStatementUncheckedCreateNestedManyWithoutActorInput
+  createdMediaItems?: Prisma.MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+  editedTranscripts?: Prisma.TranscriptUncheckedCreateNestedManyWithoutEditedByInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedCreateNestedManyWithoutCreatedByInput
+  mediaProgress?: Prisma.MediaProgressUncheckedCreateNestedManyWithoutUserInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedCreateNestedManyWithoutUserInput
+  heldCertificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutHolderInput
+  createdAssessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCreatedByInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedCreateNestedManyWithoutUserInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutUserInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutCreatedByInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdBooks?: Prisma.BookUncheckedCreateNestedManyWithoutCreatedByInput
+  bookProgress?: Prisma.BookProgressUncheckedCreateNestedManyWithoutUserInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedCreateNestedManyWithoutUserInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCreatedByInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  loginEvents?: Prisma.LoginEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCreatedQuestionBanksInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedQuestionBanksInput, Prisma.UserUncheckedCreateWithoutCreatedQuestionBanksInput>
+}
+
+export type UserUpsertWithoutCreatedQuestionBanksInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedQuestionBanksInput, Prisma.UserUncheckedUpdateWithoutCreatedQuestionBanksInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedQuestionBanksInput, Prisma.UserUncheckedCreateWithoutCreatedQuestionBanksInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedQuestionBanksInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedQuestionBanksInput, Prisma.UserUncheckedUpdateWithoutCreatedQuestionBanksInput>
+}
+
+export type UserUpdateWithoutCreatedQuestionBanksInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUpdateManyWithoutHolderNestedInput
+  createdAssessments?: Prisma.AssessmentUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedQuestionBanksInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.Enumusers_statusFieldUpdateOperationsInput | $Enums.users_status
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  purgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  issuedCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutIssuedByNestedInput
+  createdCourses?: Prisma.CourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  uploadedAssets?: Prisma.LearningAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutUsersNestedInput
+  notification_recipients?: Prisma.notification_recipientsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutUsersNestedInput
+  user_learning_paths_user_learning_paths_assigned_byTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_assigned_byTousersNestedInput
+  user_learning_paths_user_learning_paths_user_idTousers?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutUsers_user_learning_paths_user_idTousersNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  xapiStatements?: Prisma.XapiStatementUncheckedUpdateManyWithoutActorNestedInput
+  createdMediaItems?: Prisma.MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  editedTranscripts?: Prisma.TranscriptUncheckedUpdateManyWithoutEditedByNestedInput
+  createdMediaCourses?: Prisma.MediaCourseUncheckedUpdateManyWithoutCreatedByNestedInput
+  mediaProgress?: Prisma.MediaProgressUncheckedUpdateManyWithoutUserNestedInput
+  learningTimeDaily?: Prisma.LearningTimeDailyUncheckedUpdateManyWithoutUserNestedInput
+  heldCertificates?: Prisma.CertificateUncheckedUpdateManyWithoutHolderNestedInput
+  createdAssessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessmentResults?: Prisma.AssessmentResultUncheckedUpdateManyWithoutUserNestedInput
+  certificateRequestsDecided?: Prisma.CertificateRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutUserNestedInput
+  createdQuestionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutCreatedByNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdBooks?: Prisma.BookUncheckedUpdateManyWithoutCreatedByNestedInput
+  bookProgress?: Prisma.BookProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookBookmarks?: Prisma.BookBookmarkUncheckedUpdateManyWithoutUserNestedInput
+  createdLessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCreatedByNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  loginEvents?: Prisma.LoginEventUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1747,6 +8136,26 @@ export type UserCountOutputType = {
   user_learning_paths_user_learning_paths_assigned_byTousers: number
   user_learning_paths_user_learning_paths_user_idTousers: number
   xapiStatements: number
+  createdMediaItems: number
+  editedTranscripts: number
+  createdMediaCourses: number
+  mediaProgress: number
+  learningTimeDaily: number
+  heldCertificates: number
+  createdQuestionBanks: number
+  createdAssessments: number
+  assessmentResults: number
+  certificateRequestsDecided: number
+  emailVerificationTokens: number
+  learnerNotes: number
+  createdQuestionnaires: number
+  questionnaireResponses: number
+  createdBooks: number
+  bookProgress: number
+  bookBookmarks: number
+  createdLessonPackages: number
+  lessonProgress: number
+  loginEvents: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1760,6 +8169,26 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   user_learning_paths_user_learning_paths_assigned_byTousers?: boolean | UserCountOutputTypeCountUser_learning_paths_user_learning_paths_assigned_byTousersArgs
   user_learning_paths_user_learning_paths_user_idTousers?: boolean | UserCountOutputTypeCountUser_learning_paths_user_learning_paths_user_idTousersArgs
   xapiStatements?: boolean | UserCountOutputTypeCountXapiStatementsArgs
+  createdMediaItems?: boolean | UserCountOutputTypeCountCreatedMediaItemsArgs
+  editedTranscripts?: boolean | UserCountOutputTypeCountEditedTranscriptsArgs
+  createdMediaCourses?: boolean | UserCountOutputTypeCountCreatedMediaCoursesArgs
+  mediaProgress?: boolean | UserCountOutputTypeCountMediaProgressArgs
+  learningTimeDaily?: boolean | UserCountOutputTypeCountLearningTimeDailyArgs
+  heldCertificates?: boolean | UserCountOutputTypeCountHeldCertificatesArgs
+  createdQuestionBanks?: boolean | UserCountOutputTypeCountCreatedQuestionBanksArgs
+  createdAssessments?: boolean | UserCountOutputTypeCountCreatedAssessmentsArgs
+  assessmentResults?: boolean | UserCountOutputTypeCountAssessmentResultsArgs
+  certificateRequestsDecided?: boolean | UserCountOutputTypeCountCertificateRequestsDecidedArgs
+  emailVerificationTokens?: boolean | UserCountOutputTypeCountEmailVerificationTokensArgs
+  learnerNotes?: boolean | UserCountOutputTypeCountLearnerNotesArgs
+  createdQuestionnaires?: boolean | UserCountOutputTypeCountCreatedQuestionnairesArgs
+  questionnaireResponses?: boolean | UserCountOutputTypeCountQuestionnaireResponsesArgs
+  createdBooks?: boolean | UserCountOutputTypeCountCreatedBooksArgs
+  bookProgress?: boolean | UserCountOutputTypeCountBookProgressArgs
+  bookBookmarks?: boolean | UserCountOutputTypeCountBookBookmarksArgs
+  createdLessonPackages?: boolean | UserCountOutputTypeCountCreatedLessonPackagesArgs
+  lessonProgress?: boolean | UserCountOutputTypeCountLessonProgressArgs
+  loginEvents?: boolean | UserCountOutputTypeCountLoginEventsArgs
 }
 
 /**
@@ -1842,15 +8271,163 @@ export type UserCountOutputTypeCountXapiStatementsArgs<ExtArgs extends runtime.T
   where?: Prisma.XapiStatementWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedMediaItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MediaItemWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountEditedTranscriptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TranscriptWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedMediaCoursesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MediaCourseWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMediaProgressArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MediaProgressWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountLearningTimeDailyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LearningTimeDailyWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountHeldCertificatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CertificateWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedQuestionBanksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuestionBankWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedAssessmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssessmentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssessmentResultsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssessmentResultWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCertificateRequestsDecidedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CertificateRequestWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountEmailVerificationTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmailVerificationTokenWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountLearnerNotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LearnerNoteWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedQuestionnairesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuestionnaireWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountQuestionnaireResponsesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuestionnaireResponseWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedBooksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBookProgressArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookProgressWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBookBookmarksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookBookmarkWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedLessonPackagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LessonPackageWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountLessonProgressArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LessonProgressWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountLoginEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LoginEventWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   username?: boolean
   email?: boolean
   passwordHash?: boolean
+  passwordSetAt?: boolean
+  emailVerified?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   status?: boolean
   lastLoginAt?: boolean
+  mustChangePassword?: boolean
   deletedAt?: boolean
+  tokenVersion?: boolean
+  deletedById?: boolean
+  purgedAt?: boolean
   issuedCertificates?: boolean | Prisma.User$issuedCertificatesArgs<ExtArgs>
   createdCourses?: boolean | Prisma.User$createdCoursesArgs<ExtArgs>
   uploadedAssets?: boolean | Prisma.User$uploadedAssetsArgs<ExtArgs>
@@ -1862,6 +8439,27 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   user_learning_paths_user_learning_paths_user_idTousers?: boolean | Prisma.User$user_learning_paths_user_learning_paths_user_idTousersArgs<ExtArgs>
   profile?: boolean | Prisma.User$profileArgs<ExtArgs>
   xapiStatements?: boolean | Prisma.User$xapiStatementsArgs<ExtArgs>
+  createdMediaItems?: boolean | Prisma.User$createdMediaItemsArgs<ExtArgs>
+  editedTranscripts?: boolean | Prisma.User$editedTranscriptsArgs<ExtArgs>
+  createdMediaCourses?: boolean | Prisma.User$createdMediaCoursesArgs<ExtArgs>
+  mediaProgress?: boolean | Prisma.User$mediaProgressArgs<ExtArgs>
+  learningTimeDaily?: boolean | Prisma.User$learningTimeDailyArgs<ExtArgs>
+  heldCertificates?: boolean | Prisma.User$heldCertificatesArgs<ExtArgs>
+  createdQuestionBanks?: boolean | Prisma.User$createdQuestionBanksArgs<ExtArgs>
+  createdAssessments?: boolean | Prisma.User$createdAssessmentsArgs<ExtArgs>
+  assessmentResults?: boolean | Prisma.User$assessmentResultsArgs<ExtArgs>
+  certificateRequestsDecided?: boolean | Prisma.User$certificateRequestsDecidedArgs<ExtArgs>
+  emailVerificationTokens?: boolean | Prisma.User$emailVerificationTokensArgs<ExtArgs>
+  learnerNotes?: boolean | Prisma.User$learnerNotesArgs<ExtArgs>
+  createdQuestionnaires?: boolean | Prisma.User$createdQuestionnairesArgs<ExtArgs>
+  questionnaireResponses?: boolean | Prisma.User$questionnaireResponsesArgs<ExtArgs>
+  notificationPreferences?: boolean | Prisma.User$notificationPreferencesArgs<ExtArgs>
+  createdBooks?: boolean | Prisma.User$createdBooksArgs<ExtArgs>
+  bookProgress?: boolean | Prisma.User$bookProgressArgs<ExtArgs>
+  bookBookmarks?: boolean | Prisma.User$bookBookmarksArgs<ExtArgs>
+  createdLessonPackages?: boolean | Prisma.User$createdLessonPackagesArgs<ExtArgs>
+  lessonProgress?: boolean | Prisma.User$lessonProgressArgs<ExtArgs>
+  loginEvents?: boolean | Prisma.User$loginEventsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1872,12 +8470,20 @@ export type UserSelectScalar = {
   username?: boolean
   email?: boolean
   passwordHash?: boolean
+  passwordSetAt?: boolean
+  emailVerified?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   status?: boolean
   lastLoginAt?: boolean
+  mustChangePassword?: boolean
   deletedAt?: boolean
+  tokenVersion?: boolean
+  deletedById?: boolean
+  purgedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "email" | "passwordHash" | "status" | "lastLoginAt" | "deletedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "email" | "passwordHash" | "passwordSetAt" | "emailVerified" | "createdAt" | "updatedAt" | "status" | "lastLoginAt" | "mustChangePassword" | "deletedAt" | "tokenVersion" | "deletedById" | "purgedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   issuedCertificates?: boolean | Prisma.User$issuedCertificatesArgs<ExtArgs>
   createdCourses?: boolean | Prisma.User$createdCoursesArgs<ExtArgs>
@@ -1890,6 +8496,27 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   user_learning_paths_user_learning_paths_user_idTousers?: boolean | Prisma.User$user_learning_paths_user_learning_paths_user_idTousersArgs<ExtArgs>
   profile?: boolean | Prisma.User$profileArgs<ExtArgs>
   xapiStatements?: boolean | Prisma.User$xapiStatementsArgs<ExtArgs>
+  createdMediaItems?: boolean | Prisma.User$createdMediaItemsArgs<ExtArgs>
+  editedTranscripts?: boolean | Prisma.User$editedTranscriptsArgs<ExtArgs>
+  createdMediaCourses?: boolean | Prisma.User$createdMediaCoursesArgs<ExtArgs>
+  mediaProgress?: boolean | Prisma.User$mediaProgressArgs<ExtArgs>
+  learningTimeDaily?: boolean | Prisma.User$learningTimeDailyArgs<ExtArgs>
+  heldCertificates?: boolean | Prisma.User$heldCertificatesArgs<ExtArgs>
+  createdQuestionBanks?: boolean | Prisma.User$createdQuestionBanksArgs<ExtArgs>
+  createdAssessments?: boolean | Prisma.User$createdAssessmentsArgs<ExtArgs>
+  assessmentResults?: boolean | Prisma.User$assessmentResultsArgs<ExtArgs>
+  certificateRequestsDecided?: boolean | Prisma.User$certificateRequestsDecidedArgs<ExtArgs>
+  emailVerificationTokens?: boolean | Prisma.User$emailVerificationTokensArgs<ExtArgs>
+  learnerNotes?: boolean | Prisma.User$learnerNotesArgs<ExtArgs>
+  createdQuestionnaires?: boolean | Prisma.User$createdQuestionnairesArgs<ExtArgs>
+  questionnaireResponses?: boolean | Prisma.User$questionnaireResponsesArgs<ExtArgs>
+  notificationPreferences?: boolean | Prisma.User$notificationPreferencesArgs<ExtArgs>
+  createdBooks?: boolean | Prisma.User$createdBooksArgs<ExtArgs>
+  bookProgress?: boolean | Prisma.User$bookProgressArgs<ExtArgs>
+  bookBookmarks?: boolean | Prisma.User$bookBookmarksArgs<ExtArgs>
+  createdLessonPackages?: boolean | Prisma.User$createdLessonPackagesArgs<ExtArgs>
+  lessonProgress?: boolean | Prisma.User$lessonProgressArgs<ExtArgs>
+  loginEvents?: boolean | Prisma.User$loginEventsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1907,15 +8534,44 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     user_learning_paths_user_learning_paths_user_idTousers: Prisma.$user_learning_pathsPayload<ExtArgs>[]
     profile: Prisma.$UserProfilePayload<ExtArgs> | null
     xapiStatements: Prisma.$XapiStatementPayload<ExtArgs>[]
+    createdMediaItems: Prisma.$MediaItemPayload<ExtArgs>[]
+    editedTranscripts: Prisma.$TranscriptPayload<ExtArgs>[]
+    createdMediaCourses: Prisma.$MediaCoursePayload<ExtArgs>[]
+    mediaProgress: Prisma.$MediaProgressPayload<ExtArgs>[]
+    learningTimeDaily: Prisma.$LearningTimeDailyPayload<ExtArgs>[]
+    heldCertificates: Prisma.$CertificatePayload<ExtArgs>[]
+    createdQuestionBanks: Prisma.$QuestionBankPayload<ExtArgs>[]
+    createdAssessments: Prisma.$AssessmentPayload<ExtArgs>[]
+    assessmentResults: Prisma.$AssessmentResultPayload<ExtArgs>[]
+    certificateRequestsDecided: Prisma.$CertificateRequestPayload<ExtArgs>[]
+    emailVerificationTokens: Prisma.$EmailVerificationTokenPayload<ExtArgs>[]
+    learnerNotes: Prisma.$LearnerNotePayload<ExtArgs>[]
+    createdQuestionnaires: Prisma.$QuestionnairePayload<ExtArgs>[]
+    questionnaireResponses: Prisma.$QuestionnaireResponsePayload<ExtArgs>[]
+    notificationPreferences: Prisma.$UserNotificationPreferencePayload<ExtArgs> | null
+    createdBooks: Prisma.$BookPayload<ExtArgs>[]
+    bookProgress: Prisma.$BookProgressPayload<ExtArgs>[]
+    bookBookmarks: Prisma.$BookBookmarkPayload<ExtArgs>[]
+    createdLessonPackages: Prisma.$LessonPackagePayload<ExtArgs>[]
+    lessonProgress: Prisma.$LessonProgressPayload<ExtArgs>[]
+    loginEvents: Prisma.$LoginEventPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
     username: string
     email: string
     passwordHash: string
+    passwordSetAt: Date | null
+    emailVerified: boolean
+    createdAt: Date
+    updatedAt: Date
     status: $Enums.users_status
     lastLoginAt: Date | null
+    mustChangePassword: boolean
     deletedAt: Date | null
+    tokenVersion: number
+    deletedById: bigint | null
+    purgedAt: Date | null
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -2267,6 +8923,27 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   user_learning_paths_user_learning_paths_user_idTousers<T extends Prisma.User$user_learning_paths_user_learning_paths_user_idTousersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$user_learning_paths_user_learning_paths_user_idTousersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$user_learning_pathsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   profile<T extends Prisma.User$profileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$profileArgs<ExtArgs>>): Prisma.Prisma__UserProfileClient<runtime.Types.Result.GetResult<Prisma.$UserProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   xapiStatements<T extends Prisma.User$xapiStatementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$xapiStatementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$XapiStatementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdMediaItems<T extends Prisma.User$createdMediaItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdMediaItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MediaItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  editedTranscripts<T extends Prisma.User$editedTranscriptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$editedTranscriptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TranscriptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdMediaCourses<T extends Prisma.User$createdMediaCoursesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdMediaCoursesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MediaCoursePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mediaProgress<T extends Prisma.User$mediaProgressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$mediaProgressArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MediaProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  learningTimeDaily<T extends Prisma.User$learningTimeDailyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$learningTimeDailyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LearningTimeDailyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  heldCertificates<T extends Prisma.User$heldCertificatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$heldCertificatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdQuestionBanks<T extends Prisma.User$createdQuestionBanksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdQuestionBanksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuestionBankPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdAssessments<T extends Prisma.User$createdAssessmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdAssessmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assessmentResults<T extends Prisma.User$assessmentResultsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assessmentResultsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  certificateRequestsDecided<T extends Prisma.User$certificateRequestsDecidedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$certificateRequestsDecidedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificateRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  emailVerificationTokens<T extends Prisma.User$emailVerificationTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$emailVerificationTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailVerificationTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  learnerNotes<T extends Prisma.User$learnerNotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$learnerNotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LearnerNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdQuestionnaires<T extends Prisma.User$createdQuestionnairesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdQuestionnairesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuestionnairePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  questionnaireResponses<T extends Prisma.User$questionnaireResponsesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$questionnaireResponsesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuestionnaireResponsePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  notificationPreferences<T extends Prisma.User$notificationPreferencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationPreferencesArgs<ExtArgs>>): Prisma.Prisma__UserNotificationPreferenceClient<runtime.Types.Result.GetResult<Prisma.$UserNotificationPreferencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  createdBooks<T extends Prisma.User$createdBooksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdBooksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  bookProgress<T extends Prisma.User$bookProgressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$bookProgressArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  bookBookmarks<T extends Prisma.User$bookBookmarksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$bookBookmarksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookBookmarkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdLessonPackages<T extends Prisma.User$createdLessonPackagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdLessonPackagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonPackagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  lessonProgress<T extends Prisma.User$lessonProgressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$lessonProgressArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  loginEvents<T extends Prisma.User$loginEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$loginEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LoginEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2300,9 +8977,17 @@ export interface UserFieldRefs {
   readonly username: Prisma.FieldRef<"User", 'String'>
   readonly email: Prisma.FieldRef<"User", 'String'>
   readonly passwordHash: Prisma.FieldRef<"User", 'String'>
+  readonly passwordSetAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly emailVerified: Prisma.FieldRef<"User", 'Boolean'>
+  readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly status: Prisma.FieldRef<"User", 'users_status'>
   readonly lastLoginAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly mustChangePassword: Prisma.FieldRef<"User", 'Boolean'>
   readonly deletedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly tokenVersion: Prisma.FieldRef<"User", 'Int'>
+  readonly deletedById: Prisma.FieldRef<"User", 'BigInt'>
+  readonly purgedAt: Prisma.FieldRef<"User", 'DateTime'>
 }
     
 
@@ -2499,6 +9184,11 @@ export type UserFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Skip the first `n` Users.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Users.
+   */
   distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
 }
 
@@ -2902,6 +9592,505 @@ export type User$xapiStatementsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.XapiStatementScalarFieldEnum | Prisma.XapiStatementScalarFieldEnum[]
+}
+
+/**
+ * User.createdMediaItems
+ */
+export type User$createdMediaItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MediaItem
+   */
+  select?: Prisma.MediaItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MediaItem
+   */
+  omit?: Prisma.MediaItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MediaItemInclude<ExtArgs> | null
+  where?: Prisma.MediaItemWhereInput
+  orderBy?: Prisma.MediaItemOrderByWithRelationInput | Prisma.MediaItemOrderByWithRelationInput[]
+  cursor?: Prisma.MediaItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MediaItemScalarFieldEnum | Prisma.MediaItemScalarFieldEnum[]
+}
+
+/**
+ * User.editedTranscripts
+ */
+export type User$editedTranscriptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Transcript
+   */
+  select?: Prisma.TranscriptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Transcript
+   */
+  omit?: Prisma.TranscriptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TranscriptInclude<ExtArgs> | null
+  where?: Prisma.TranscriptWhereInput
+  orderBy?: Prisma.TranscriptOrderByWithRelationInput | Prisma.TranscriptOrderByWithRelationInput[]
+  cursor?: Prisma.TranscriptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TranscriptScalarFieldEnum | Prisma.TranscriptScalarFieldEnum[]
+}
+
+/**
+ * User.createdMediaCourses
+ */
+export type User$createdMediaCoursesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MediaCourse
+   */
+  select?: Prisma.MediaCourseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MediaCourse
+   */
+  omit?: Prisma.MediaCourseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MediaCourseInclude<ExtArgs> | null
+  where?: Prisma.MediaCourseWhereInput
+  orderBy?: Prisma.MediaCourseOrderByWithRelationInput | Prisma.MediaCourseOrderByWithRelationInput[]
+  cursor?: Prisma.MediaCourseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MediaCourseScalarFieldEnum | Prisma.MediaCourseScalarFieldEnum[]
+}
+
+/**
+ * User.mediaProgress
+ */
+export type User$mediaProgressArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MediaProgress
+   */
+  select?: Prisma.MediaProgressSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MediaProgress
+   */
+  omit?: Prisma.MediaProgressOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MediaProgressInclude<ExtArgs> | null
+  where?: Prisma.MediaProgressWhereInput
+  orderBy?: Prisma.MediaProgressOrderByWithRelationInput | Prisma.MediaProgressOrderByWithRelationInput[]
+  cursor?: Prisma.MediaProgressWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MediaProgressScalarFieldEnum | Prisma.MediaProgressScalarFieldEnum[]
+}
+
+/**
+ * User.learningTimeDaily
+ */
+export type User$learningTimeDailyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LearningTimeDaily
+   */
+  select?: Prisma.LearningTimeDailySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LearningTimeDaily
+   */
+  omit?: Prisma.LearningTimeDailyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LearningTimeDailyInclude<ExtArgs> | null
+  where?: Prisma.LearningTimeDailyWhereInput
+  orderBy?: Prisma.LearningTimeDailyOrderByWithRelationInput | Prisma.LearningTimeDailyOrderByWithRelationInput[]
+  cursor?: Prisma.LearningTimeDailyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LearningTimeDailyScalarFieldEnum | Prisma.LearningTimeDailyScalarFieldEnum[]
+}
+
+/**
+ * User.heldCertificates
+ */
+export type User$heldCertificatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Certificate
+   */
+  select?: Prisma.CertificateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Certificate
+   */
+  omit?: Prisma.CertificateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificateInclude<ExtArgs> | null
+  where?: Prisma.CertificateWhereInput
+  orderBy?: Prisma.CertificateOrderByWithRelationInput | Prisma.CertificateOrderByWithRelationInput[]
+  cursor?: Prisma.CertificateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CertificateScalarFieldEnum | Prisma.CertificateScalarFieldEnum[]
+}
+
+/**
+ * User.createdQuestionBanks
+ */
+export type User$createdQuestionBanksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuestionBank
+   */
+  select?: Prisma.QuestionBankSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuestionBank
+   */
+  omit?: Prisma.QuestionBankOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuestionBankInclude<ExtArgs> | null
+  where?: Prisma.QuestionBankWhereInput
+  orderBy?: Prisma.QuestionBankOrderByWithRelationInput | Prisma.QuestionBankOrderByWithRelationInput[]
+  cursor?: Prisma.QuestionBankWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuestionBankScalarFieldEnum | Prisma.QuestionBankScalarFieldEnum[]
+}
+
+/**
+ * User.createdAssessments
+ */
+export type User$createdAssessmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Assessment
+   */
+  select?: Prisma.AssessmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Assessment
+   */
+  omit?: Prisma.AssessmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssessmentInclude<ExtArgs> | null
+  where?: Prisma.AssessmentWhereInput
+  orderBy?: Prisma.AssessmentOrderByWithRelationInput | Prisma.AssessmentOrderByWithRelationInput[]
+  cursor?: Prisma.AssessmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssessmentScalarFieldEnum | Prisma.AssessmentScalarFieldEnum[]
+}
+
+/**
+ * User.assessmentResults
+ */
+export type User$assessmentResultsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssessmentResult
+   */
+  select?: Prisma.AssessmentResultSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssessmentResult
+   */
+  omit?: Prisma.AssessmentResultOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssessmentResultInclude<ExtArgs> | null
+  where?: Prisma.AssessmentResultWhereInput
+  orderBy?: Prisma.AssessmentResultOrderByWithRelationInput | Prisma.AssessmentResultOrderByWithRelationInput[]
+  cursor?: Prisma.AssessmentResultWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssessmentResultScalarFieldEnum | Prisma.AssessmentResultScalarFieldEnum[]
+}
+
+/**
+ * User.certificateRequestsDecided
+ */
+export type User$certificateRequestsDecidedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CertificateRequest
+   */
+  select?: Prisma.CertificateRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CertificateRequest
+   */
+  omit?: Prisma.CertificateRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificateRequestInclude<ExtArgs> | null
+  where?: Prisma.CertificateRequestWhereInput
+  orderBy?: Prisma.CertificateRequestOrderByWithRelationInput | Prisma.CertificateRequestOrderByWithRelationInput[]
+  cursor?: Prisma.CertificateRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CertificateRequestScalarFieldEnum | Prisma.CertificateRequestScalarFieldEnum[]
+}
+
+/**
+ * User.emailVerificationTokens
+ */
+export type User$emailVerificationTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmailVerificationToken
+   */
+  select?: Prisma.EmailVerificationTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmailVerificationToken
+   */
+  omit?: Prisma.EmailVerificationTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailVerificationTokenInclude<ExtArgs> | null
+  where?: Prisma.EmailVerificationTokenWhereInput
+  orderBy?: Prisma.EmailVerificationTokenOrderByWithRelationInput | Prisma.EmailVerificationTokenOrderByWithRelationInput[]
+  cursor?: Prisma.EmailVerificationTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmailVerificationTokenScalarFieldEnum | Prisma.EmailVerificationTokenScalarFieldEnum[]
+}
+
+/**
+ * User.learnerNotes
+ */
+export type User$learnerNotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LearnerNote
+   */
+  select?: Prisma.LearnerNoteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LearnerNote
+   */
+  omit?: Prisma.LearnerNoteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LearnerNoteInclude<ExtArgs> | null
+  where?: Prisma.LearnerNoteWhereInput
+  orderBy?: Prisma.LearnerNoteOrderByWithRelationInput | Prisma.LearnerNoteOrderByWithRelationInput[]
+  cursor?: Prisma.LearnerNoteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LearnerNoteScalarFieldEnum | Prisma.LearnerNoteScalarFieldEnum[]
+}
+
+/**
+ * User.createdQuestionnaires
+ */
+export type User$createdQuestionnairesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Questionnaire
+   */
+  select?: Prisma.QuestionnaireSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Questionnaire
+   */
+  omit?: Prisma.QuestionnaireOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuestionnaireInclude<ExtArgs> | null
+  where?: Prisma.QuestionnaireWhereInput
+  orderBy?: Prisma.QuestionnaireOrderByWithRelationInput | Prisma.QuestionnaireOrderByWithRelationInput[]
+  cursor?: Prisma.QuestionnaireWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuestionnaireScalarFieldEnum | Prisma.QuestionnaireScalarFieldEnum[]
+}
+
+/**
+ * User.questionnaireResponses
+ */
+export type User$questionnaireResponsesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuestionnaireResponse
+   */
+  select?: Prisma.QuestionnaireResponseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuestionnaireResponse
+   */
+  omit?: Prisma.QuestionnaireResponseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuestionnaireResponseInclude<ExtArgs> | null
+  where?: Prisma.QuestionnaireResponseWhereInput
+  orderBy?: Prisma.QuestionnaireResponseOrderByWithRelationInput | Prisma.QuestionnaireResponseOrderByWithRelationInput[]
+  cursor?: Prisma.QuestionnaireResponseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuestionnaireResponseScalarFieldEnum | Prisma.QuestionnaireResponseScalarFieldEnum[]
+}
+
+/**
+ * User.notificationPreferences
+ */
+export type User$notificationPreferencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserNotificationPreference
+   */
+  select?: Prisma.UserNotificationPreferenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserNotificationPreference
+   */
+  omit?: Prisma.UserNotificationPreferenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserNotificationPreferenceInclude<ExtArgs> | null
+  where?: Prisma.UserNotificationPreferenceWhereInput
+}
+
+/**
+ * User.createdBooks
+ */
+export type User$createdBooksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Book
+   */
+  select?: Prisma.BookSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Book
+   */
+  omit?: Prisma.BookOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookInclude<ExtArgs> | null
+  where?: Prisma.BookWhereInput
+  orderBy?: Prisma.BookOrderByWithRelationInput | Prisma.BookOrderByWithRelationInput[]
+  cursor?: Prisma.BookWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookScalarFieldEnum | Prisma.BookScalarFieldEnum[]
+}
+
+/**
+ * User.bookProgress
+ */
+export type User$bookProgressArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BookProgress
+   */
+  select?: Prisma.BookProgressSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BookProgress
+   */
+  omit?: Prisma.BookProgressOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookProgressInclude<ExtArgs> | null
+  where?: Prisma.BookProgressWhereInput
+  orderBy?: Prisma.BookProgressOrderByWithRelationInput | Prisma.BookProgressOrderByWithRelationInput[]
+  cursor?: Prisma.BookProgressWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookProgressScalarFieldEnum | Prisma.BookProgressScalarFieldEnum[]
+}
+
+/**
+ * User.bookBookmarks
+ */
+export type User$bookBookmarksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BookBookmark
+   */
+  select?: Prisma.BookBookmarkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BookBookmark
+   */
+  omit?: Prisma.BookBookmarkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookBookmarkInclude<ExtArgs> | null
+  where?: Prisma.BookBookmarkWhereInput
+  orderBy?: Prisma.BookBookmarkOrderByWithRelationInput | Prisma.BookBookmarkOrderByWithRelationInput[]
+  cursor?: Prisma.BookBookmarkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookBookmarkScalarFieldEnum | Prisma.BookBookmarkScalarFieldEnum[]
+}
+
+/**
+ * User.createdLessonPackages
+ */
+export type User$createdLessonPackagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonPackage
+   */
+  select?: Prisma.LessonPackageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LessonPackage
+   */
+  omit?: Prisma.LessonPackageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LessonPackageInclude<ExtArgs> | null
+  where?: Prisma.LessonPackageWhereInput
+  orderBy?: Prisma.LessonPackageOrderByWithRelationInput | Prisma.LessonPackageOrderByWithRelationInput[]
+  cursor?: Prisma.LessonPackageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LessonPackageScalarFieldEnum | Prisma.LessonPackageScalarFieldEnum[]
+}
+
+/**
+ * User.lessonProgress
+ */
+export type User$lessonProgressArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonProgress
+   */
+  select?: Prisma.LessonProgressSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LessonProgress
+   */
+  omit?: Prisma.LessonProgressOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LessonProgressInclude<ExtArgs> | null
+  where?: Prisma.LessonProgressWhereInput
+  orderBy?: Prisma.LessonProgressOrderByWithRelationInput | Prisma.LessonProgressOrderByWithRelationInput[]
+  cursor?: Prisma.LessonProgressWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LessonProgressScalarFieldEnum | Prisma.LessonProgressScalarFieldEnum[]
+}
+
+/**
+ * User.loginEvents
+ */
+export type User$loginEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LoginEvent
+   */
+  select?: Prisma.LoginEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LoginEvent
+   */
+  omit?: Prisma.LoginEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LoginEventInclude<ExtArgs> | null
+  where?: Prisma.LoginEventWhereInput
+  orderBy?: Prisma.LoginEventOrderByWithRelationInput | Prisma.LoginEventOrderByWithRelationInput[]
+  cursor?: Prisma.LoginEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LoginEventScalarFieldEnum | Prisma.LoginEventScalarFieldEnum[]
 }
 
 /**

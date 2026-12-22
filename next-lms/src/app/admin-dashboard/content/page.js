@@ -386,7 +386,7 @@ export default function ContentManagementPage() {
                                     <select
                                         value={contentFilter}
                                         onChange={(event) => setContentFilter(event.target.value)}
-                                        className="h-[38px] rounded-xl border border-[#DDE4FF] bg-white px-3 text-[13px] text-[#334155] outline-none focus:border-[#687EFF]"
+                                        className="h-[38px] rounded-field border border-[#DDE4FF] bg-white px-4 text-[13px] text-[#334155] outline-none focus:border-[#687EFF]"
                                     >
                                         {CONTENT_FILTERS.map((item) => (
                                             <option key={item.id} value={item.id}>{item.label}</option>

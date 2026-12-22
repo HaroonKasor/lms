@@ -9,8 +9,8 @@ function cn(...values) {
     return values.filter(Boolean).join(' ');
 }
 
-export const adminInputClass = 'h-[42px] w-full rounded-xl border border-[#DDE4FF] bg-white px-3 text-[14px] text-[#1E293B] outline-none transition focus:border-[#687EFF] focus:ring-2 focus:ring-[#687EFF]/20';
-export const adminTextareaClass = 'w-full rounded-xl border border-[#DDE4FF] bg-white px-3 py-3 text-[14px] text-[#1E293B] outline-none transition focus:border-[#687EFF] focus:ring-2 focus:ring-[#687EFF]/20';
+export const adminInputClass = 'h-[42px] w-full rounded-field border border-[#DDE4FF] bg-white px-4 text-[14px] text-[#1E293B] outline-none transition focus:border-[#687EFF] focus:ring-2 focus:ring-[#687EFF]/20';
+export const adminTextareaClass = 'w-full rounded-field-multi border border-[#DDE4FF] bg-white px-3 py-3 text-[14px] text-[#1E293B] outline-none transition focus:border-[#687EFF] focus:ring-2 focus:ring-[#687EFF]/20';
 export const adminSelectClass = adminInputClass;
 export const adminSecondaryButtonClass = 'inline-flex h-[42px] items-center justify-center rounded-xl border border-[#DDE4FF] bg-white px-4 text-[14px] font-medium text-[#475569] transition hover:bg-[#F8FAFF]';
 export const adminDangerButtonClass = 'inline-flex h-[42px] items-center justify-center rounded-xl border border-rose-200 bg-white px-4 text-[14px] font-medium text-rose-600 transition hover:bg-rose-50';
@@ -61,7 +61,7 @@ export function AdminEntriesControl({ value, onChange, label = 'records' }) {
     return (
         <div className="flex items-center gap-2 text-[14px] text-[#64748B]">
             <select
-                className="h-[38px] rounded-xl border border-[#DDE4FF] bg-white px-3 text-[13px] text-[#334155] outline-none focus:border-[#687EFF]"
+                className="h-[38px] rounded-field border border-[#DDE4FF] bg-white px-4 text-[13px] text-[#334155] outline-none focus:border-[#687EFF]"
                 value={value}
                 onChange={(event) => onChange(Number(event.target.value))}
             >
@@ -81,7 +81,7 @@ export function AdminSearchInput({ value, onChange, placeholder, className = '' 
             value={value}
             onChange={onChange}
             placeholder={placeholder}
-            className={cn('h-[38px] w-full rounded-xl border border-[#DDE4FF] bg-white px-3 text-[13px] text-[#334155] outline-none transition focus:border-[#687EFF] focus:ring-2 focus:ring-[#687EFF]/20 lg:w-[320px]', className)}
+            className={cn('h-[38px] w-full rounded-field border border-[#DDE4FF] bg-white px-4 text-[13px] text-[#334155] outline-none transition focus:border-[#687EFF] focus:ring-2 focus:ring-[#687EFF]/20 lg:w-[320px]', className)}
         />
     );
 }

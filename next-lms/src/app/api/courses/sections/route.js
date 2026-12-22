@@ -5,6 +5,7 @@ import { requireSession } from '@/lib/server/auth';
 import { readJsonBody } from '@/lib/server/request-validation';
 import { ensureDefaultOrganization } from '@/lib/server/enterprise-context';
 import { writeAdminAudit } from '@/lib/server/admin-audit';
+import { managedCourseDenial as denyUnlessManaged } from '@/lib/course-authoring/route-utils';
 
 function isTruthyFlag(value) {
     if (value === true) return true;
@@ -59,7 +60,7 @@ function normalizeSection(section, sectionSettingsBySectionId = {}) {
  */
 export async function GET(request) {
     try {
-        const { response } = await requireSession(request, { requireAdmin: true, allowInstructor: true });
+        const { session, response } = await requireSession(request, { requireAdmin: true, allowInstructor: true });
         if (response) return response;
 
         const { searchParams } = new URL(request.url);
@@ -69,6 +70,8 @@ export async function GET(request) {
         if (!courseId) {
             return NextResponse.json({ error: 'courseId is required' }, { status: 400 });
         }
+        const denied = await denyUnlessManaged(courseId, await ensureDefaultOrganization(), session);
+        if (denied) return denied;
 
         const sections = await prisma.section.findMany({
             where: { courseId },
@@ -101,6 +104,9 @@ export async function POST(request) {
         if (!courseId) {
             return NextResponse.json({ error: 'courseId is required' }, { status: 400 });
         }
+
+        const deniedCourse = await denyUnlessManaged(courseId, organizationId, session);
+        if (deniedCourse) return deniedCourse;
 
         const title = String(body.name || body.title || '').trim();
         if (!title) {
@@ -195,6 +201,7 @@ export async function PUT(request) {
             where: { id },
             select: {
                 id: true,
+                courseId: true,
                 title: true,
                 sectionType: true,
                 maxLearner: true,
@@ -205,6 +212,9 @@ export async function PUT(request) {
         if (!existingSection) {
             return NextResponse.json({ error: 'Section not found' }, { status: 404 });
         }
+        // The section's own course decides (a body courseId is ignored).
+        const deniedSection = await denyUnlessManaged(existingSection.courseId, organizationId, session);
+        if (deniedSection) return deniedSection;
 
         const title = String(body.name || body.title || '').trim();
         if (!title) {
@@ -315,6 +325,8 @@ export async function DELETE(request) {
 
         const section = await prisma.section.findUnique({ where: { id }, select: { courseId: true } });
         if (!section) return NextResponse.json({ error: 'Section not found' }, { status: 404 });
+        const denied = await denyUnlessManaged(section.courseId, organizationId, session);
+        if (denied) return denied;
 
         const progressCount = await prisma.learningProgress.count({ where: { sectionId: id } });
         if (progressCount > 0) {

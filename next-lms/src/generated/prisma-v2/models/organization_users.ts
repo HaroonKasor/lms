@@ -196,7 +196,7 @@ export type Organization_usersGroupByOutputType = {
   _max: Organization_usersMaxAggregateOutputType | null
 }
 
-type GetOrganization_usersGroupByPayload<T extends organization_usersGroupByArgs> = Prisma.PrismaPromise<
+export type GetOrganization_usersGroupByPayload<T extends organization_usersGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<Organization_usersGroupByOutputType, T['by']> &
       {
@@ -1664,6 +1664,11 @@ export type organization_usersFindManyArgs<ExtArgs extends runtime.Types.Extensi
    * Skip the first `n` organization_users.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of organization_users.
+   */
   distinct?: Prisma.Organization_usersScalarFieldEnum | Prisma.Organization_usersScalarFieldEnum[]
 }
 

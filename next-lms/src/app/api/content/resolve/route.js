@@ -3,9 +3,10 @@ import path from 'path';
 import { NextResponse } from 'next/server';
 import { listContents } from '@/lib/server/compat-db';
 import { requireSession } from '@/lib/server/auth';
+import { isTinCanEnabled } from '@/lib/tincan/feature-flag';
+import { getTinCanStorageDir } from '@/lib/tincan/storage';
 
-const PUBLIC_DIR = path.join(process.cwd(), 'public');
-const CONTENT_DIR = path.join(PUBLIC_DIR, 'content');
+const CONTENT_DIR = getTinCanStorageDir();
 
 function normalizeLocalSrc(src) {
     const raw = String(src || '').trim();
@@ -99,15 +100,18 @@ function findFilesByExtensions(rootDir, extensions = []) {
     return found;
 }
 
-function fileExistsInPublic(publicRelativePath) {
-    const rel = String(publicRelativePath || '').replace(/^\/+/, '');
+function fileExistsInStorage(contentPath) {
+    const rel = String(contentPath || '').replace(/^\/?content\//i, '');
     if (!rel) return false;
-    const abs = path.join(PUBLIC_DIR, rel);
+    const abs = path.resolve(CONTENT_DIR, rel);
+    if (!abs.startsWith(`${CONTENT_DIR}${path.sep}`)) return false;
     return fs.existsSync(abs) && fs.statSync(abs).isFile();
 }
 
 export async function GET(request) {
     try {
+        if (!isTinCanEnabled()) return new NextResponse(null, { status: 404 });
+
         const { response } = await requireSession(request);
         if (response) return response;
 
@@ -120,10 +124,6 @@ export async function GET(request) {
         }
 
         if (/^https?:\/\//i.test(normalizedSrc)) {
-            return NextResponse.json({ resolvedSrc: normalizedSrc });
-        }
-
-        if (fileExistsInPublic(normalizedSrc)) {
             return NextResponse.json({ resolvedSrc: normalizedSrc });
         }
 
@@ -142,7 +142,7 @@ export async function GET(request) {
                 const caseInsensitive = resolveCaseInsensitivePath(contentRoot, rest);
                 if (caseInsensitive) {
                     const resolved = `/content/${contentId}/${caseInsensitive}`;
-                    if (fileExistsInPublic(resolved)) {
+                    if (fileExistsInStorage(resolved)) {
                         return NextResponse.json({ resolvedSrc: resolved });
                     }
                 }
@@ -150,7 +150,7 @@ export async function GET(request) {
                 const bySuffix = findFilesBySuffix(contentRoot, rest)[0];
                 if (bySuffix) {
                     const resolved = `/content/${contentId}/${bySuffix}`;
-                    if (fileExistsInPublic(resolved)) {
+                    if (fileExistsInStorage(resolved)) {
                         return NextResponse.json({ resolvedSrc: resolved });
                     }
                 }
@@ -166,7 +166,7 @@ export async function GET(request) {
 
             for (const candidate of launchFallbacks) {
                 const resolved = `/content/${contentId}/${candidate}`;
-                if (fileExistsInPublic(resolved)) {
+                if (fileExistsInStorage(resolved)) {
                     return NextResponse.json({ resolvedSrc: resolved });
                 }
             }
@@ -177,7 +177,7 @@ export async function GET(request) {
         const entryPoint = String(contentMeta?.entryPoint || '').replace(/^\/+/, '');
         if (entryPoint) {
             const resolved = `/${entryPoint}`;
-            if (fileExistsInPublic(resolved)) {
+            if (fileExistsInStorage(resolved)) {
                 return NextResponse.json({ resolvedSrc: resolved });
             }
         }

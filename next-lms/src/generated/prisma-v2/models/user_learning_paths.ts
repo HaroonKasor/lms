@@ -229,7 +229,7 @@ export type User_learning_pathsGroupByOutputType = {
   _max: User_learning_pathsMaxAggregateOutputType | null
 }
 
-type GetUser_learning_pathsGroupByPayload<T extends user_learning_pathsGroupByArgs> = Prisma.PrismaPromise<
+export type GetUser_learning_pathsGroupByPayload<T extends user_learning_pathsGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<User_learning_pathsGroupByOutputType, T['by']> &
       {
@@ -1491,6 +1491,11 @@ export type user_learning_pathsFindManyArgs<ExtArgs extends runtime.Types.Extens
    * Skip the first `n` user_learning_paths.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of user_learning_paths.
+   */
   distinct?: Prisma.User_learning_pathsScalarFieldEnum | Prisma.User_learning_pathsScalarFieldEnum[]
 }
 

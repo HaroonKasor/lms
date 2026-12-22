@@ -29,46 +29,64 @@ export type AggregateCertificate = {
 export type CertificateAvgAggregateOutputType = {
   id: number | null
   enrollmentId: number | null
+  learningPathId: number | null
   issuedById: number | null
+  templateVersion: number | null
+  userId: number | null
 }
 
 export type CertificateSumAggregateOutputType = {
   id: bigint | null
   enrollmentId: bigint | null
+  learningPathId: bigint | null
   issuedById: bigint | null
+  templateVersion: number | null
+  userId: bigint | null
 }
 
 export type CertificateMinAggregateOutputType = {
   id: bigint | null
   enrollmentId: bigint | null
+  learningPathId: bigint | null
   verifyCode: string | null
   certificateUrl: string | null
   recipientName: string | null
   issuedById: bigint | null
   issuedAt: Date | null
   status: $Enums.certificates_status | null
+  templateVersion: number | null
+  revokedReason: string | null
+  userId: bigint | null
 }
 
 export type CertificateMaxAggregateOutputType = {
   id: bigint | null
   enrollmentId: bigint | null
+  learningPathId: bigint | null
   verifyCode: string | null
   certificateUrl: string | null
   recipientName: string | null
   issuedById: bigint | null
   issuedAt: Date | null
   status: $Enums.certificates_status | null
+  templateVersion: number | null
+  revokedReason: string | null
+  userId: bigint | null
 }
 
 export type CertificateCountAggregateOutputType = {
   id: number
   enrollmentId: number
+  learningPathId: number
   verifyCode: number
   certificateUrl: number
   recipientName: number
   issuedById: number
   issuedAt: number
   status: number
+  templateVersion: number
+  revokedReason: number
+  userId: number
   _all: number
 }
 
@@ -76,46 +94,64 @@ export type CertificateCountAggregateOutputType = {
 export type CertificateAvgAggregateInputType = {
   id?: true
   enrollmentId?: true
+  learningPathId?: true
   issuedById?: true
+  templateVersion?: true
+  userId?: true
 }
 
 export type CertificateSumAggregateInputType = {
   id?: true
   enrollmentId?: true
+  learningPathId?: true
   issuedById?: true
+  templateVersion?: true
+  userId?: true
 }
 
 export type CertificateMinAggregateInputType = {
   id?: true
   enrollmentId?: true
+  learningPathId?: true
   verifyCode?: true
   certificateUrl?: true
   recipientName?: true
   issuedById?: true
   issuedAt?: true
   status?: true
+  templateVersion?: true
+  revokedReason?: true
+  userId?: true
 }
 
 export type CertificateMaxAggregateInputType = {
   id?: true
   enrollmentId?: true
+  learningPathId?: true
   verifyCode?: true
   certificateUrl?: true
   recipientName?: true
   issuedById?: true
   issuedAt?: true
   status?: true
+  templateVersion?: true
+  revokedReason?: true
+  userId?: true
 }
 
 export type CertificateCountAggregateInputType = {
   id?: true
   enrollmentId?: true
+  learningPathId?: true
   verifyCode?: true
   certificateUrl?: true
   recipientName?: true
   issuedById?: true
   issuedAt?: true
   status?: true
+  templateVersion?: true
+  revokedReason?: true
+  userId?: true
   _all?: true
 }
 
@@ -207,13 +243,17 @@ export type CertificateGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 
 export type CertificateGroupByOutputType = {
   id: bigint
-  enrollmentId: bigint
+  enrollmentId: bigint | null
+  learningPathId: bigint | null
   verifyCode: string
   certificateUrl: string | null
   recipientName: string
   issuedById: bigint | null
   issuedAt: Date | null
   status: $Enums.certificates_status
+  templateVersion: number | null
+  revokedReason: string | null
+  userId: bigint | null
   _count: CertificateCountAggregateOutputType | null
   _avg: CertificateAvgAggregateOutputType | null
   _sum: CertificateSumAggregateOutputType | null
@@ -221,7 +261,7 @@ export type CertificateGroupByOutputType = {
   _max: CertificateMaxAggregateOutputType | null
 }
 
-type GetCertificateGroupByPayload<T extends CertificateGroupByArgs> = Prisma.PrismaPromise<
+export type GetCertificateGroupByPayload<T extends CertificateGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<CertificateGroupByOutputType, T['by']> &
       {
@@ -241,27 +281,39 @@ export type CertificateWhereInput = {
   OR?: Prisma.CertificateWhereInput[]
   NOT?: Prisma.CertificateWhereInput | Prisma.CertificateWhereInput[]
   id?: Prisma.BigIntFilter<"Certificate"> | bigint | number
-  enrollmentId?: Prisma.BigIntFilter<"Certificate"> | bigint | number
+  enrollmentId?: Prisma.BigIntNullableFilter<"Certificate"> | bigint | number | null
+  learningPathId?: Prisma.BigIntNullableFilter<"Certificate"> | bigint | number | null
   verifyCode?: Prisma.StringFilter<"Certificate"> | string
   certificateUrl?: Prisma.StringNullableFilter<"Certificate"> | string | null
   recipientName?: Prisma.StringFilter<"Certificate"> | string
   issuedById?: Prisma.BigIntNullableFilter<"Certificate"> | bigint | number | null
   issuedAt?: Prisma.DateTimeNullableFilter<"Certificate"> | Date | string | null
   status?: Prisma.Enumcertificates_statusFilter<"Certificate"> | $Enums.certificates_status
-  enrollment?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
+  templateVersion?: Prisma.IntNullableFilter<"Certificate"> | number | null
+  revokedReason?: Prisma.StringNullableFilter<"Certificate"> | string | null
+  userId?: Prisma.BigIntNullableFilter<"Certificate"> | bigint | number | null
+  holder?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  enrollment?: Prisma.XOR<Prisma.EnrollmentNullableScalarRelationFilter, Prisma.EnrollmentWhereInput> | null
+  learningPath?: Prisma.XOR<Prisma.Learning_pathsNullableScalarRelationFilter, Prisma.learning_pathsWhereInput> | null
   issuedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type CertificateOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  enrollmentId?: Prisma.SortOrder
+  enrollmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  learningPathId?: Prisma.SortOrderInput | Prisma.SortOrder
   verifyCode?: Prisma.SortOrder
   certificateUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   recipientName?: Prisma.SortOrder
   issuedById?: Prisma.SortOrderInput | Prisma.SortOrder
   issuedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  templateVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  revokedReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  userId?: Prisma.SortOrderInput | Prisma.SortOrder
+  holder?: Prisma.UserOrderByWithRelationInput
   enrollment?: Prisma.EnrollmentOrderByWithRelationInput
+  learningPath?: Prisma.learning_pathsOrderByWithRelationInput
   issuedBy?: Prisma.UserOrderByWithRelationInput
   _relevance?: Prisma.CertificateOrderByRelevanceInput
 }
@@ -273,24 +325,34 @@ export type CertificateWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.CertificateWhereInput | Prisma.CertificateWhereInput[]
   OR?: Prisma.CertificateWhereInput[]
   NOT?: Prisma.CertificateWhereInput | Prisma.CertificateWhereInput[]
+  learningPathId?: Prisma.BigIntNullableFilter<"Certificate"> | bigint | number | null
   certificateUrl?: Prisma.StringNullableFilter<"Certificate"> | string | null
   recipientName?: Prisma.StringFilter<"Certificate"> | string
   issuedById?: Prisma.BigIntNullableFilter<"Certificate"> | bigint | number | null
   issuedAt?: Prisma.DateTimeNullableFilter<"Certificate"> | Date | string | null
   status?: Prisma.Enumcertificates_statusFilter<"Certificate"> | $Enums.certificates_status
-  enrollment?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
+  templateVersion?: Prisma.IntNullableFilter<"Certificate"> | number | null
+  revokedReason?: Prisma.StringNullableFilter<"Certificate"> | string | null
+  userId?: Prisma.BigIntNullableFilter<"Certificate"> | bigint | number | null
+  holder?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  enrollment?: Prisma.XOR<Prisma.EnrollmentNullableScalarRelationFilter, Prisma.EnrollmentWhereInput> | null
+  learningPath?: Prisma.XOR<Prisma.Learning_pathsNullableScalarRelationFilter, Prisma.learning_pathsWhereInput> | null
   issuedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "enrollmentId" | "verifyCode">
 
 export type CertificateOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  enrollmentId?: Prisma.SortOrder
+  enrollmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  learningPathId?: Prisma.SortOrderInput | Prisma.SortOrder
   verifyCode?: Prisma.SortOrder
   certificateUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   recipientName?: Prisma.SortOrder
   issuedById?: Prisma.SortOrderInput | Prisma.SortOrder
   issuedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  templateVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  revokedReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  userId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.CertificateCountOrderByAggregateInput
   _avg?: Prisma.CertificateAvgOrderByAggregateInput
   _max?: Prisma.CertificateMaxOrderByAggregateInput
@@ -303,13 +365,17 @@ export type CertificateScalarWhereWithAggregatesInput = {
   OR?: Prisma.CertificateScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CertificateScalarWhereWithAggregatesInput | Prisma.CertificateScalarWhereWithAggregatesInput[]
   id?: Prisma.BigIntWithAggregatesFilter<"Certificate"> | bigint | number
-  enrollmentId?: Prisma.BigIntWithAggregatesFilter<"Certificate"> | bigint | number
+  enrollmentId?: Prisma.BigIntNullableWithAggregatesFilter<"Certificate"> | bigint | number | null
+  learningPathId?: Prisma.BigIntNullableWithAggregatesFilter<"Certificate"> | bigint | number | null
   verifyCode?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
   certificateUrl?: Prisma.StringNullableWithAggregatesFilter<"Certificate"> | string | null
   recipientName?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
   issuedById?: Prisma.BigIntNullableWithAggregatesFilter<"Certificate"> | bigint | number | null
   issuedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Certificate"> | Date | string | null
   status?: Prisma.Enumcertificates_statusWithAggregatesFilter<"Certificate"> | $Enums.certificates_status
+  templateVersion?: Prisma.IntNullableWithAggregatesFilter<"Certificate"> | number | null
+  revokedReason?: Prisma.StringNullableWithAggregatesFilter<"Certificate"> | string | null
+  userId?: Prisma.BigIntNullableWithAggregatesFilter<"Certificate"> | bigint | number | null
 }
 
 export type CertificateCreateInput = {
@@ -319,19 +385,27 @@ export type CertificateCreateInput = {
   recipientName: string
   issuedAt?: Date | string | null
   status?: $Enums.certificates_status
-  enrollment: Prisma.EnrollmentCreateNestedOneWithoutCertificatesInput
+  templateVersion?: number | null
+  revokedReason?: string | null
+  holder?: Prisma.UserCreateNestedOneWithoutHeldCertificatesInput
+  enrollment?: Prisma.EnrollmentCreateNestedOneWithoutCertificatesInput
+  learningPath?: Prisma.learning_pathsCreateNestedOneWithoutCertificatesInput
   issuedBy?: Prisma.UserCreateNestedOneWithoutIssuedCertificatesInput
 }
 
 export type CertificateUncheckedCreateInput = {
   id?: bigint | number
-  enrollmentId: bigint | number
+  enrollmentId?: bigint | number | null
+  learningPathId?: bigint | number | null
   verifyCode: string
   certificateUrl?: string | null
   recipientName: string
   issuedById?: bigint | number | null
   issuedAt?: Date | string | null
   status?: $Enums.certificates_status
+  templateVersion?: number | null
+  revokedReason?: string | null
+  userId?: bigint | number | null
 }
 
 export type CertificateUpdateInput = {
@@ -341,30 +415,42 @@ export type CertificateUpdateInput = {
   recipientName?: Prisma.StringFieldUpdateOperationsInput | string
   issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.Enumcertificates_statusFieldUpdateOperationsInput | $Enums.certificates_status
-  enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutCertificatesNestedInput
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holder?: Prisma.UserUpdateOneWithoutHeldCertificatesNestedInput
+  enrollment?: Prisma.EnrollmentUpdateOneWithoutCertificatesNestedInput
+  learningPath?: Prisma.learning_pathsUpdateOneWithoutCertificatesNestedInput
   issuedBy?: Prisma.UserUpdateOneWithoutIssuedCertificatesNestedInput
 }
 
 export type CertificateUncheckedUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  enrollmentId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  enrollmentId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  learningPathId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   verifyCode?: Prisma.StringFieldUpdateOperationsInput | string
   certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientName?: Prisma.StringFieldUpdateOperationsInput | string
   issuedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.Enumcertificates_statusFieldUpdateOperationsInput | $Enums.certificates_status
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
 }
 
 export type CertificateCreateManyInput = {
   id?: bigint | number
-  enrollmentId: bigint | number
+  enrollmentId?: bigint | number | null
+  learningPathId?: bigint | number | null
   verifyCode: string
   certificateUrl?: string | null
   recipientName: string
   issuedById?: bigint | number | null
   issuedAt?: Date | string | null
   status?: $Enums.certificates_status
+  templateVersion?: number | null
+  revokedReason?: string | null
+  userId?: bigint | number | null
 }
 
 export type CertificateUpdateManyMutationInput = {
@@ -374,17 +460,23 @@ export type CertificateUpdateManyMutationInput = {
   recipientName?: Prisma.StringFieldUpdateOperationsInput | string
   issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.Enumcertificates_statusFieldUpdateOperationsInput | $Enums.certificates_status
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CertificateUncheckedUpdateManyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  enrollmentId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  enrollmentId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  learningPathId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   verifyCode?: Prisma.StringFieldUpdateOperationsInput | string
   certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientName?: Prisma.StringFieldUpdateOperationsInput | string
   issuedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.Enumcertificates_statusFieldUpdateOperationsInput | $Enums.certificates_status
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
 }
 
 export type CertificateListRelationFilter = {
@@ -411,46 +503,64 @@ export type CertificateOrderByRelevanceInput = {
 export type CertificateCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
+  learningPathId?: Prisma.SortOrder
   verifyCode?: Prisma.SortOrder
   certificateUrl?: Prisma.SortOrder
   recipientName?: Prisma.SortOrder
   issuedById?: Prisma.SortOrder
   issuedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  templateVersion?: Prisma.SortOrder
+  revokedReason?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
 }
 
 export type CertificateAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
+  learningPathId?: Prisma.SortOrder
   issuedById?: Prisma.SortOrder
+  templateVersion?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
 }
 
 export type CertificateMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
+  learningPathId?: Prisma.SortOrder
   verifyCode?: Prisma.SortOrder
   certificateUrl?: Prisma.SortOrder
   recipientName?: Prisma.SortOrder
   issuedById?: Prisma.SortOrder
   issuedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  templateVersion?: Prisma.SortOrder
+  revokedReason?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
 }
 
 export type CertificateMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
+  learningPathId?: Prisma.SortOrder
   verifyCode?: Prisma.SortOrder
   certificateUrl?: Prisma.SortOrder
   recipientName?: Prisma.SortOrder
   issuedById?: Prisma.SortOrder
   issuedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  templateVersion?: Prisma.SortOrder
+  revokedReason?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
 }
 
 export type CertificateSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
+  learningPathId?: Prisma.SortOrder
   issuedById?: Prisma.SortOrder
+  templateVersion?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
 }
 
 export type CertificateCreateNestedManyWithoutIssuedByInput = {
@@ -460,10 +570,24 @@ export type CertificateCreateNestedManyWithoutIssuedByInput = {
   connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
 }
 
+export type CertificateCreateNestedManyWithoutHolderInput = {
+  create?: Prisma.XOR<Prisma.CertificateCreateWithoutHolderInput, Prisma.CertificateUncheckedCreateWithoutHolderInput> | Prisma.CertificateCreateWithoutHolderInput[] | Prisma.CertificateUncheckedCreateWithoutHolderInput[]
+  connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutHolderInput | Prisma.CertificateCreateOrConnectWithoutHolderInput[]
+  createMany?: Prisma.CertificateCreateManyHolderInputEnvelope
+  connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+}
+
 export type CertificateUncheckedCreateNestedManyWithoutIssuedByInput = {
   create?: Prisma.XOR<Prisma.CertificateCreateWithoutIssuedByInput, Prisma.CertificateUncheckedCreateWithoutIssuedByInput> | Prisma.CertificateCreateWithoutIssuedByInput[] | Prisma.CertificateUncheckedCreateWithoutIssuedByInput[]
   connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutIssuedByInput | Prisma.CertificateCreateOrConnectWithoutIssuedByInput[]
   createMany?: Prisma.CertificateCreateManyIssuedByInputEnvelope
+  connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+}
+
+export type CertificateUncheckedCreateNestedManyWithoutHolderInput = {
+  create?: Prisma.XOR<Prisma.CertificateCreateWithoutHolderInput, Prisma.CertificateUncheckedCreateWithoutHolderInput> | Prisma.CertificateCreateWithoutHolderInput[] | Prisma.CertificateUncheckedCreateWithoutHolderInput[]
+  connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutHolderInput | Prisma.CertificateCreateOrConnectWithoutHolderInput[]
+  createMany?: Prisma.CertificateCreateManyHolderInputEnvelope
   connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
 }
 
@@ -481,6 +605,20 @@ export type CertificateUpdateManyWithoutIssuedByNestedInput = {
   deleteMany?: Prisma.CertificateScalarWhereInput | Prisma.CertificateScalarWhereInput[]
 }
 
+export type CertificateUpdateManyWithoutHolderNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificateCreateWithoutHolderInput, Prisma.CertificateUncheckedCreateWithoutHolderInput> | Prisma.CertificateCreateWithoutHolderInput[] | Prisma.CertificateUncheckedCreateWithoutHolderInput[]
+  connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutHolderInput | Prisma.CertificateCreateOrConnectWithoutHolderInput[]
+  upsert?: Prisma.CertificateUpsertWithWhereUniqueWithoutHolderInput | Prisma.CertificateUpsertWithWhereUniqueWithoutHolderInput[]
+  createMany?: Prisma.CertificateCreateManyHolderInputEnvelope
+  set?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  disconnect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  delete?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  update?: Prisma.CertificateUpdateWithWhereUniqueWithoutHolderInput | Prisma.CertificateUpdateWithWhereUniqueWithoutHolderInput[]
+  updateMany?: Prisma.CertificateUpdateManyWithWhereWithoutHolderInput | Prisma.CertificateUpdateManyWithWhereWithoutHolderInput[]
+  deleteMany?: Prisma.CertificateScalarWhereInput | Prisma.CertificateScalarWhereInput[]
+}
+
 export type CertificateUncheckedUpdateManyWithoutIssuedByNestedInput = {
   create?: Prisma.XOR<Prisma.CertificateCreateWithoutIssuedByInput, Prisma.CertificateUncheckedCreateWithoutIssuedByInput> | Prisma.CertificateCreateWithoutIssuedByInput[] | Prisma.CertificateUncheckedCreateWithoutIssuedByInput[]
   connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutIssuedByInput | Prisma.CertificateCreateOrConnectWithoutIssuedByInput[]
@@ -492,6 +630,20 @@ export type CertificateUncheckedUpdateManyWithoutIssuedByNestedInput = {
   connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
   update?: Prisma.CertificateUpdateWithWhereUniqueWithoutIssuedByInput | Prisma.CertificateUpdateWithWhereUniqueWithoutIssuedByInput[]
   updateMany?: Prisma.CertificateUpdateManyWithWhereWithoutIssuedByInput | Prisma.CertificateUpdateManyWithWhereWithoutIssuedByInput[]
+  deleteMany?: Prisma.CertificateScalarWhereInput | Prisma.CertificateScalarWhereInput[]
+}
+
+export type CertificateUncheckedUpdateManyWithoutHolderNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificateCreateWithoutHolderInput, Prisma.CertificateUncheckedCreateWithoutHolderInput> | Prisma.CertificateCreateWithoutHolderInput[] | Prisma.CertificateUncheckedCreateWithoutHolderInput[]
+  connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutHolderInput | Prisma.CertificateCreateOrConnectWithoutHolderInput[]
+  upsert?: Prisma.CertificateUpsertWithWhereUniqueWithoutHolderInput | Prisma.CertificateUpsertWithWhereUniqueWithoutHolderInput[]
+  createMany?: Prisma.CertificateCreateManyHolderInputEnvelope
+  set?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  disconnect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  delete?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  update?: Prisma.CertificateUpdateWithWhereUniqueWithoutHolderInput | Prisma.CertificateUpdateWithWhereUniqueWithoutHolderInput[]
+  updateMany?: Prisma.CertificateUpdateManyWithWhereWithoutHolderInput | Prisma.CertificateUpdateManyWithWhereWithoutHolderInput[]
   deleteMany?: Prisma.CertificateScalarWhereInput | Prisma.CertificateScalarWhereInput[]
 }
 
@@ -531,6 +683,48 @@ export type Enumcertificates_statusFieldUpdateOperationsInput = {
   set?: $Enums.certificates_status
 }
 
+export type CertificateCreateNestedManyWithoutLearningPathInput = {
+  create?: Prisma.XOR<Prisma.CertificateCreateWithoutLearningPathInput, Prisma.CertificateUncheckedCreateWithoutLearningPathInput> | Prisma.CertificateCreateWithoutLearningPathInput[] | Prisma.CertificateUncheckedCreateWithoutLearningPathInput[]
+  connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutLearningPathInput | Prisma.CertificateCreateOrConnectWithoutLearningPathInput[]
+  createMany?: Prisma.CertificateCreateManyLearningPathInputEnvelope
+  connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+}
+
+export type CertificateUncheckedCreateNestedManyWithoutLearningPathInput = {
+  create?: Prisma.XOR<Prisma.CertificateCreateWithoutLearningPathInput, Prisma.CertificateUncheckedCreateWithoutLearningPathInput> | Prisma.CertificateCreateWithoutLearningPathInput[] | Prisma.CertificateUncheckedCreateWithoutLearningPathInput[]
+  connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutLearningPathInput | Prisma.CertificateCreateOrConnectWithoutLearningPathInput[]
+  createMany?: Prisma.CertificateCreateManyLearningPathInputEnvelope
+  connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+}
+
+export type CertificateUpdateManyWithoutLearningPathNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificateCreateWithoutLearningPathInput, Prisma.CertificateUncheckedCreateWithoutLearningPathInput> | Prisma.CertificateCreateWithoutLearningPathInput[] | Prisma.CertificateUncheckedCreateWithoutLearningPathInput[]
+  connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutLearningPathInput | Prisma.CertificateCreateOrConnectWithoutLearningPathInput[]
+  upsert?: Prisma.CertificateUpsertWithWhereUniqueWithoutLearningPathInput | Prisma.CertificateUpsertWithWhereUniqueWithoutLearningPathInput[]
+  createMany?: Prisma.CertificateCreateManyLearningPathInputEnvelope
+  set?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  disconnect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  delete?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  update?: Prisma.CertificateUpdateWithWhereUniqueWithoutLearningPathInput | Prisma.CertificateUpdateWithWhereUniqueWithoutLearningPathInput[]
+  updateMany?: Prisma.CertificateUpdateManyWithWhereWithoutLearningPathInput | Prisma.CertificateUpdateManyWithWhereWithoutLearningPathInput[]
+  deleteMany?: Prisma.CertificateScalarWhereInput | Prisma.CertificateScalarWhereInput[]
+}
+
+export type CertificateUncheckedUpdateManyWithoutLearningPathNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificateCreateWithoutLearningPathInput, Prisma.CertificateUncheckedCreateWithoutLearningPathInput> | Prisma.CertificateCreateWithoutLearningPathInput[] | Prisma.CertificateUncheckedCreateWithoutLearningPathInput[]
+  connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutLearningPathInput | Prisma.CertificateCreateOrConnectWithoutLearningPathInput[]
+  upsert?: Prisma.CertificateUpsertWithWhereUniqueWithoutLearningPathInput | Prisma.CertificateUpsertWithWhereUniqueWithoutLearningPathInput[]
+  createMany?: Prisma.CertificateCreateManyLearningPathInputEnvelope
+  set?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  disconnect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  delete?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  update?: Prisma.CertificateUpdateWithWhereUniqueWithoutLearningPathInput | Prisma.CertificateUpdateWithWhereUniqueWithoutLearningPathInput[]
+  updateMany?: Prisma.CertificateUpdateManyWithWhereWithoutLearningPathInput | Prisma.CertificateUpdateManyWithWhereWithoutLearningPathInput[]
+  deleteMany?: Prisma.CertificateScalarWhereInput | Prisma.CertificateScalarWhereInput[]
+}
+
 export type CertificateCreateWithoutIssuedByInput = {
   id?: bigint | number
   verifyCode: string
@@ -538,17 +732,25 @@ export type CertificateCreateWithoutIssuedByInput = {
   recipientName: string
   issuedAt?: Date | string | null
   status?: $Enums.certificates_status
-  enrollment: Prisma.EnrollmentCreateNestedOneWithoutCertificatesInput
+  templateVersion?: number | null
+  revokedReason?: string | null
+  holder?: Prisma.UserCreateNestedOneWithoutHeldCertificatesInput
+  enrollment?: Prisma.EnrollmentCreateNestedOneWithoutCertificatesInput
+  learningPath?: Prisma.learning_pathsCreateNestedOneWithoutCertificatesInput
 }
 
 export type CertificateUncheckedCreateWithoutIssuedByInput = {
   id?: bigint | number
-  enrollmentId: bigint | number
+  enrollmentId?: bigint | number | null
+  learningPathId?: bigint | number | null
   verifyCode: string
   certificateUrl?: string | null
   recipientName: string
   issuedAt?: Date | string | null
   status?: $Enums.certificates_status
+  templateVersion?: number | null
+  revokedReason?: string | null
+  userId?: bigint | number | null
 }
 
 export type CertificateCreateOrConnectWithoutIssuedByInput = {
@@ -558,6 +760,44 @@ export type CertificateCreateOrConnectWithoutIssuedByInput = {
 
 export type CertificateCreateManyIssuedByInputEnvelope = {
   data: Prisma.CertificateCreateManyIssuedByInput | Prisma.CertificateCreateManyIssuedByInput[]
+  skipDuplicates?: boolean
+}
+
+export type CertificateCreateWithoutHolderInput = {
+  id?: bigint | number
+  verifyCode: string
+  certificateUrl?: string | null
+  recipientName: string
+  issuedAt?: Date | string | null
+  status?: $Enums.certificates_status
+  templateVersion?: number | null
+  revokedReason?: string | null
+  enrollment?: Prisma.EnrollmentCreateNestedOneWithoutCertificatesInput
+  learningPath?: Prisma.learning_pathsCreateNestedOneWithoutCertificatesInput
+  issuedBy?: Prisma.UserCreateNestedOneWithoutIssuedCertificatesInput
+}
+
+export type CertificateUncheckedCreateWithoutHolderInput = {
+  id?: bigint | number
+  enrollmentId?: bigint | number | null
+  learningPathId?: bigint | number | null
+  verifyCode: string
+  certificateUrl?: string | null
+  recipientName: string
+  issuedById?: bigint | number | null
+  issuedAt?: Date | string | null
+  status?: $Enums.certificates_status
+  templateVersion?: number | null
+  revokedReason?: string | null
+}
+
+export type CertificateCreateOrConnectWithoutHolderInput = {
+  where: Prisma.CertificateWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificateCreateWithoutHolderInput, Prisma.CertificateUncheckedCreateWithoutHolderInput>
+}
+
+export type CertificateCreateManyHolderInputEnvelope = {
+  data: Prisma.CertificateCreateManyHolderInput | Prisma.CertificateCreateManyHolderInput[]
   skipDuplicates?: boolean
 }
 
@@ -582,13 +822,33 @@ export type CertificateScalarWhereInput = {
   OR?: Prisma.CertificateScalarWhereInput[]
   NOT?: Prisma.CertificateScalarWhereInput | Prisma.CertificateScalarWhereInput[]
   id?: Prisma.BigIntFilter<"Certificate"> | bigint | number
-  enrollmentId?: Prisma.BigIntFilter<"Certificate"> | bigint | number
+  enrollmentId?: Prisma.BigIntNullableFilter<"Certificate"> | bigint | number | null
+  learningPathId?: Prisma.BigIntNullableFilter<"Certificate"> | bigint | number | null
   verifyCode?: Prisma.StringFilter<"Certificate"> | string
   certificateUrl?: Prisma.StringNullableFilter<"Certificate"> | string | null
   recipientName?: Prisma.StringFilter<"Certificate"> | string
   issuedById?: Prisma.BigIntNullableFilter<"Certificate"> | bigint | number | null
   issuedAt?: Prisma.DateTimeNullableFilter<"Certificate"> | Date | string | null
   status?: Prisma.Enumcertificates_statusFilter<"Certificate"> | $Enums.certificates_status
+  templateVersion?: Prisma.IntNullableFilter<"Certificate"> | number | null
+  revokedReason?: Prisma.StringNullableFilter<"Certificate"> | string | null
+  userId?: Prisma.BigIntNullableFilter<"Certificate"> | bigint | number | null
+}
+
+export type CertificateUpsertWithWhereUniqueWithoutHolderInput = {
+  where: Prisma.CertificateWhereUniqueInput
+  update: Prisma.XOR<Prisma.CertificateUpdateWithoutHolderInput, Prisma.CertificateUncheckedUpdateWithoutHolderInput>
+  create: Prisma.XOR<Prisma.CertificateCreateWithoutHolderInput, Prisma.CertificateUncheckedCreateWithoutHolderInput>
+}
+
+export type CertificateUpdateWithWhereUniqueWithoutHolderInput = {
+  where: Prisma.CertificateWhereUniqueInput
+  data: Prisma.XOR<Prisma.CertificateUpdateWithoutHolderInput, Prisma.CertificateUncheckedUpdateWithoutHolderInput>
+}
+
+export type CertificateUpdateManyWithWhereWithoutHolderInput = {
+  where: Prisma.CertificateScalarWhereInput
+  data: Prisma.XOR<Prisma.CertificateUpdateManyMutationInput, Prisma.CertificateUncheckedUpdateManyWithoutHolderInput>
 }
 
 export type CertificateCreateWithoutEnrollmentInput = {
@@ -598,17 +858,25 @@ export type CertificateCreateWithoutEnrollmentInput = {
   recipientName: string
   issuedAt?: Date | string | null
   status?: $Enums.certificates_status
+  templateVersion?: number | null
+  revokedReason?: string | null
+  holder?: Prisma.UserCreateNestedOneWithoutHeldCertificatesInput
+  learningPath?: Prisma.learning_pathsCreateNestedOneWithoutCertificatesInput
   issuedBy?: Prisma.UserCreateNestedOneWithoutIssuedCertificatesInput
 }
 
 export type CertificateUncheckedCreateWithoutEnrollmentInput = {
   id?: bigint | number
+  learningPathId?: bigint | number | null
   verifyCode: string
   certificateUrl?: string | null
   recipientName: string
   issuedById?: bigint | number | null
   issuedAt?: Date | string | null
   status?: $Enums.certificates_status
+  templateVersion?: number | null
+  revokedReason?: string | null
+  userId?: bigint | number | null
 }
 
 export type CertificateCreateOrConnectWithoutEnrollmentInput = {
@@ -634,27 +902,107 @@ export type CertificateUpdateWithoutEnrollmentInput = {
   recipientName?: Prisma.StringFieldUpdateOperationsInput | string
   issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.Enumcertificates_statusFieldUpdateOperationsInput | $Enums.certificates_status
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holder?: Prisma.UserUpdateOneWithoutHeldCertificatesNestedInput
+  learningPath?: Prisma.learning_pathsUpdateOneWithoutCertificatesNestedInput
   issuedBy?: Prisma.UserUpdateOneWithoutIssuedCertificatesNestedInput
 }
 
 export type CertificateUncheckedUpdateWithoutEnrollmentInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  learningPathId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   verifyCode?: Prisma.StringFieldUpdateOperationsInput | string
   certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientName?: Prisma.StringFieldUpdateOperationsInput | string
   issuedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.Enumcertificates_statusFieldUpdateOperationsInput | $Enums.certificates_status
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
 }
 
-export type CertificateCreateManyIssuedByInput = {
+export type CertificateCreateWithoutLearningPathInput = {
   id?: bigint | number
-  enrollmentId: bigint | number
   verifyCode: string
   certificateUrl?: string | null
   recipientName: string
   issuedAt?: Date | string | null
   status?: $Enums.certificates_status
+  templateVersion?: number | null
+  revokedReason?: string | null
+  holder?: Prisma.UserCreateNestedOneWithoutHeldCertificatesInput
+  enrollment?: Prisma.EnrollmentCreateNestedOneWithoutCertificatesInput
+  issuedBy?: Prisma.UserCreateNestedOneWithoutIssuedCertificatesInput
+}
+
+export type CertificateUncheckedCreateWithoutLearningPathInput = {
+  id?: bigint | number
+  enrollmentId?: bigint | number | null
+  verifyCode: string
+  certificateUrl?: string | null
+  recipientName: string
+  issuedById?: bigint | number | null
+  issuedAt?: Date | string | null
+  status?: $Enums.certificates_status
+  templateVersion?: number | null
+  revokedReason?: string | null
+  userId?: bigint | number | null
+}
+
+export type CertificateCreateOrConnectWithoutLearningPathInput = {
+  where: Prisma.CertificateWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificateCreateWithoutLearningPathInput, Prisma.CertificateUncheckedCreateWithoutLearningPathInput>
+}
+
+export type CertificateCreateManyLearningPathInputEnvelope = {
+  data: Prisma.CertificateCreateManyLearningPathInput | Prisma.CertificateCreateManyLearningPathInput[]
+  skipDuplicates?: boolean
+}
+
+export type CertificateUpsertWithWhereUniqueWithoutLearningPathInput = {
+  where: Prisma.CertificateWhereUniqueInput
+  update: Prisma.XOR<Prisma.CertificateUpdateWithoutLearningPathInput, Prisma.CertificateUncheckedUpdateWithoutLearningPathInput>
+  create: Prisma.XOR<Prisma.CertificateCreateWithoutLearningPathInput, Prisma.CertificateUncheckedCreateWithoutLearningPathInput>
+}
+
+export type CertificateUpdateWithWhereUniqueWithoutLearningPathInput = {
+  where: Prisma.CertificateWhereUniqueInput
+  data: Prisma.XOR<Prisma.CertificateUpdateWithoutLearningPathInput, Prisma.CertificateUncheckedUpdateWithoutLearningPathInput>
+}
+
+export type CertificateUpdateManyWithWhereWithoutLearningPathInput = {
+  where: Prisma.CertificateScalarWhereInput
+  data: Prisma.XOR<Prisma.CertificateUpdateManyMutationInput, Prisma.CertificateUncheckedUpdateManyWithoutLearningPathInput>
+}
+
+export type CertificateCreateManyIssuedByInput = {
+  id?: bigint | number
+  enrollmentId?: bigint | number | null
+  learningPathId?: bigint | number | null
+  verifyCode: string
+  certificateUrl?: string | null
+  recipientName: string
+  issuedAt?: Date | string | null
+  status?: $Enums.certificates_status
+  templateVersion?: number | null
+  revokedReason?: string | null
+  userId?: bigint | number | null
+}
+
+export type CertificateCreateManyHolderInput = {
+  id?: bigint | number
+  enrollmentId?: bigint | number | null
+  learningPathId?: bigint | number | null
+  verifyCode: string
+  certificateUrl?: string | null
+  recipientName: string
+  issuedById?: bigint | number | null
+  issuedAt?: Date | string | null
+  status?: $Enums.certificates_status
+  templateVersion?: number | null
+  revokedReason?: string | null
 }
 
 export type CertificateUpdateWithoutIssuedByInput = {
@@ -664,27 +1012,137 @@ export type CertificateUpdateWithoutIssuedByInput = {
   recipientName?: Prisma.StringFieldUpdateOperationsInput | string
   issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.Enumcertificates_statusFieldUpdateOperationsInput | $Enums.certificates_status
-  enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutCertificatesNestedInput
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holder?: Prisma.UserUpdateOneWithoutHeldCertificatesNestedInput
+  enrollment?: Prisma.EnrollmentUpdateOneWithoutCertificatesNestedInput
+  learningPath?: Prisma.learning_pathsUpdateOneWithoutCertificatesNestedInput
 }
 
 export type CertificateUncheckedUpdateWithoutIssuedByInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  enrollmentId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  enrollmentId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  learningPathId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   verifyCode?: Prisma.StringFieldUpdateOperationsInput | string
   certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientName?: Prisma.StringFieldUpdateOperationsInput | string
   issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.Enumcertificates_statusFieldUpdateOperationsInput | $Enums.certificates_status
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
 }
 
 export type CertificateUncheckedUpdateManyWithoutIssuedByInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  enrollmentId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  enrollmentId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  learningPathId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   verifyCode?: Prisma.StringFieldUpdateOperationsInput | string
   certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientName?: Prisma.StringFieldUpdateOperationsInput | string
   issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.Enumcertificates_statusFieldUpdateOperationsInput | $Enums.certificates_status
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+}
+
+export type CertificateUpdateWithoutHolderInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  verifyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientName?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.Enumcertificates_statusFieldUpdateOperationsInput | $Enums.certificates_status
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrollment?: Prisma.EnrollmentUpdateOneWithoutCertificatesNestedInput
+  learningPath?: Prisma.learning_pathsUpdateOneWithoutCertificatesNestedInput
+  issuedBy?: Prisma.UserUpdateOneWithoutIssuedCertificatesNestedInput
+}
+
+export type CertificateUncheckedUpdateWithoutHolderInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  enrollmentId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  learningPathId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  verifyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientName?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.Enumcertificates_statusFieldUpdateOperationsInput | $Enums.certificates_status
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type CertificateUncheckedUpdateManyWithoutHolderInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  enrollmentId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  learningPathId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  verifyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientName?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.Enumcertificates_statusFieldUpdateOperationsInput | $Enums.certificates_status
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type CertificateCreateManyLearningPathInput = {
+  id?: bigint | number
+  enrollmentId?: bigint | number | null
+  verifyCode: string
+  certificateUrl?: string | null
+  recipientName: string
+  issuedById?: bigint | number | null
+  issuedAt?: Date | string | null
+  status?: $Enums.certificates_status
+  templateVersion?: number | null
+  revokedReason?: string | null
+  userId?: bigint | number | null
+}
+
+export type CertificateUpdateWithoutLearningPathInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  verifyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientName?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.Enumcertificates_statusFieldUpdateOperationsInput | $Enums.certificates_status
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holder?: Prisma.UserUpdateOneWithoutHeldCertificatesNestedInput
+  enrollment?: Prisma.EnrollmentUpdateOneWithoutCertificatesNestedInput
+  issuedBy?: Prisma.UserUpdateOneWithoutIssuedCertificatesNestedInput
+}
+
+export type CertificateUncheckedUpdateWithoutLearningPathInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  enrollmentId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  verifyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientName?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.Enumcertificates_statusFieldUpdateOperationsInput | $Enums.certificates_status
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+}
+
+export type CertificateUncheckedUpdateManyWithoutLearningPathInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  enrollmentId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  verifyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientName?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.Enumcertificates_statusFieldUpdateOperationsInput | $Enums.certificates_status
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
 }
 
 
@@ -692,13 +1150,19 @@ export type CertificateUncheckedUpdateManyWithoutIssuedByInput = {
 export type CertificateSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   enrollmentId?: boolean
+  learningPathId?: boolean
   verifyCode?: boolean
   certificateUrl?: boolean
   recipientName?: boolean
   issuedById?: boolean
   issuedAt?: boolean
   status?: boolean
-  enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
+  templateVersion?: boolean
+  revokedReason?: boolean
+  userId?: boolean
+  holder?: boolean | Prisma.Certificate$holderArgs<ExtArgs>
+  enrollment?: boolean | Prisma.Certificate$enrollmentArgs<ExtArgs>
+  learningPath?: boolean | Prisma.Certificate$learningPathArgs<ExtArgs>
   issuedBy?: boolean | Prisma.Certificate$issuedByArgs<ExtArgs>
 }, ExtArgs["result"]["certificate"]>
 
@@ -707,35 +1171,51 @@ export type CertificateSelect<ExtArgs extends runtime.Types.Extensions.InternalA
 export type CertificateSelectScalar = {
   id?: boolean
   enrollmentId?: boolean
+  learningPathId?: boolean
   verifyCode?: boolean
   certificateUrl?: boolean
   recipientName?: boolean
   issuedById?: boolean
   issuedAt?: boolean
   status?: boolean
+  templateVersion?: boolean
+  revokedReason?: boolean
+  userId?: boolean
 }
 
-export type CertificateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enrollmentId" | "verifyCode" | "certificateUrl" | "recipientName" | "issuedById" | "issuedAt" | "status", ExtArgs["result"]["certificate"]>
+export type CertificateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enrollmentId" | "learningPathId" | "verifyCode" | "certificateUrl" | "recipientName" | "issuedById" | "issuedAt" | "status" | "templateVersion" | "revokedReason" | "userId", ExtArgs["result"]["certificate"]>
 export type CertificateInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
+  holder?: boolean | Prisma.Certificate$holderArgs<ExtArgs>
+  enrollment?: boolean | Prisma.Certificate$enrollmentArgs<ExtArgs>
+  learningPath?: boolean | Prisma.Certificate$learningPathArgs<ExtArgs>
   issuedBy?: boolean | Prisma.Certificate$issuedByArgs<ExtArgs>
 }
 
 export type $CertificatePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Certificate"
   objects: {
-    enrollment: Prisma.$EnrollmentPayload<ExtArgs>
+    holder: Prisma.$UserPayload<ExtArgs> | null
+    enrollment: Prisma.$EnrollmentPayload<ExtArgs> | null
+    learningPath: Prisma.$learning_pathsPayload<ExtArgs> | null
     issuedBy: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
-    enrollmentId: bigint
+    enrollmentId: bigint | null
+    learningPathId: bigint | null
     verifyCode: string
     certificateUrl: string | null
     recipientName: string
     issuedById: bigint | null
     issuedAt: Date | null
     status: $Enums.certificates_status
+    templateVersion: number | null
+    revokedReason: string | null
+    /**
+     * Holder. Course certificates also reach the holder through the enrollment;
+     * path certificates have no enrollment, so this is their only owner link.
+     */
+    userId: bigint | null
   }, ExtArgs["result"]["certificate"]>
   composites: {}
 }
@@ -1076,7 +1556,9 @@ readonly fields: CertificateFieldRefs;
  */
 export interface Prisma__CertificateClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  enrollment<T extends Prisma.EnrollmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EnrollmentDefaultArgs<ExtArgs>>): Prisma.Prisma__EnrollmentClient<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  holder<T extends Prisma.Certificate$holderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Certificate$holderArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  enrollment<T extends Prisma.Certificate$enrollmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Certificate$enrollmentArgs<ExtArgs>>): Prisma.Prisma__EnrollmentClient<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  learningPath<T extends Prisma.Certificate$learningPathArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Certificate$learningPathArgs<ExtArgs>>): Prisma.Prisma__learning_pathsClient<runtime.Types.Result.GetResult<Prisma.$learning_pathsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   issuedBy<T extends Prisma.Certificate$issuedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Certificate$issuedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1109,12 +1591,16 @@ export interface Prisma__CertificateClient<T, Null = never, ExtArgs extends runt
 export interface CertificateFieldRefs {
   readonly id: Prisma.FieldRef<"Certificate", 'BigInt'>
   readonly enrollmentId: Prisma.FieldRef<"Certificate", 'BigInt'>
+  readonly learningPathId: Prisma.FieldRef<"Certificate", 'BigInt'>
   readonly verifyCode: Prisma.FieldRef<"Certificate", 'String'>
   readonly certificateUrl: Prisma.FieldRef<"Certificate", 'String'>
   readonly recipientName: Prisma.FieldRef<"Certificate", 'String'>
   readonly issuedById: Prisma.FieldRef<"Certificate", 'BigInt'>
   readonly issuedAt: Prisma.FieldRef<"Certificate", 'DateTime'>
   readonly status: Prisma.FieldRef<"Certificate", 'certificates_status'>
+  readonly templateVersion: Prisma.FieldRef<"Certificate", 'Int'>
+  readonly revokedReason: Prisma.FieldRef<"Certificate", 'String'>
+  readonly userId: Prisma.FieldRef<"Certificate", 'BigInt'>
 }
     
 
@@ -1311,6 +1797,11 @@ export type CertificateFindManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Skip the first `n` Certificates.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Certificates.
+   */
   distinct?: Prisma.CertificateScalarFieldEnum | Prisma.CertificateScalarFieldEnum[]
 }
 
@@ -1455,6 +1946,63 @@ export type CertificateDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many Certificates to delete.
    */
   limit?: number
+}
+
+/**
+ * Certificate.holder
+ */
+export type Certificate$holderArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * Certificate.enrollment
+ */
+export type Certificate$enrollmentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Enrollment
+   */
+  select?: Prisma.EnrollmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Enrollment
+   */
+  omit?: Prisma.EnrollmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EnrollmentInclude<ExtArgs> | null
+  where?: Prisma.EnrollmentWhereInput
+}
+
+/**
+ * Certificate.learningPath
+ */
+export type Certificate$learningPathArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the learning_paths
+   */
+  select?: Prisma.learning_pathsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the learning_paths
+   */
+  omit?: Prisma.learning_pathsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.learning_pathsInclude<ExtArgs> | null
+  where?: Prisma.learning_pathsWhereInput
 }
 
 /**

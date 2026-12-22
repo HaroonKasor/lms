@@ -4350,17 +4350,43 @@ export default function LearnPage() {
 
             if (!targetId) return;
 
-            const patchRes = await fetch('/api/enrollments', {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    id: targetId,
-                    status: normalizedStatus,
-                    progress: normalizedProgress,
-                }),
-            });
-            if (!patchRes.ok) {
-                throw new Error(`Enrollment sync failed: ${patchRes.status}`);
+            // Learners no longer PATCH status/progress (QA round 2 F1). "Start
+            // learning" stays a PATCH; progress and completion are a beacon the
+            // server credits by wall-clock time for the active section.
+            if (!gate.startSent) {
+                const startRes = await fetch('/api/enrollments', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: targetId, status: 'LEARNING' }),
+                });
+                if (startRes.ok || startRes.status === 409) gate.startSent = true;
+            }
+            const beaconSectionId = Number(activeSectionId);
+            if (Number.isInteger(beaconSectionId) && beaconSectionId > 0 && String(content?.type || '').toLowerCase() !== 'tincan') {
+                const trackedSeconds = Math.max(0, Number(trackedStudySecondsRef.current || 0));
+                const watchedDelta = Math.min(3600, Math.max(0, trackedSeconds - Number(gate.beaconTrackedSeconds || 0)));
+                const video = videoRef.current;
+                const hasVideoClock = Number.isFinite(Number(video?.duration)) && Number(video?.duration) > 0;
+                const beacon = { watchedDelta: Math.round(watchedDelta * 100) / 100, ended: normalizedStatus === 'COMPLETED' };
+                if (hasVideoClock) {
+                    beacon.positionSec = Math.max(0, Number(video.currentTime) || 0);
+                    beacon.durationSec = Number(video.duration);
+                }
+                const beaconRes = await fetch(`/api/learning/sections/${beaconSectionId}/progress`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(beacon),
+                });
+                if (!beaconRes.ok) {
+                    throw new Error(`Section progress failed: ${beaconRes.status}`);
+                }
+                gate.beaconTrackedSeconds = trackedSeconds;
+                const beaconBody = await beaconRes.json().catch(() => null);
+                if (normalizedStatus === 'COMPLETED' && !beaconBody?.section?.completed) {
+                    // The server has not credited enough real time yet.
+                    gate.blockedUntil = Date.now() + 10000;
+                    return;
+                }
             }
 
             gate.lastStatus = normalizedStatus;
@@ -4381,6 +4407,7 @@ export default function LearnPage() {
     }, [
         course?.id,
         enrollmentId,
+        activeSectionId,
         hasAssessmentFailureSignals,
         content?.type,
         content?.activities,
@@ -4388,6 +4415,19 @@ export default function LearnPage() {
         canFinalizeTinCanCompletion,
         detectActivityIndexFromIframe,
     ]);
+
+    // Section beacon heartbeat for non-TinCan sections (video / web / file):
+    // their players emit no periodic events (a cross-origin embed emits none),
+    // so without this the server would never credit the time watched.
+    useEffect(() => {
+        if (!isLaunchMode || !content || String(content.type || '').toLowerCase() === 'tincan' || !activeSectionId) return;
+        const timer = setInterval(() => {
+            if (document.visibilityState !== 'visible') return;
+            // The beacon carries time (and the video clock when readable), not this number.
+            syncEnrollmentStatus('LEARNING', 0);
+        }, 15000);
+        return () => clearInterval(timer);
+    }, [isLaunchMode, content, activeSectionId, syncEnrollmentStatus]);
 
     const bindIframeInteractionTracking = useCallback(() => {
         clearIframeInteractionTracking();
@@ -7524,7 +7564,7 @@ export default function LearnPage() {
                                     willChange: 'transform,width,opacity',
                                 }}
                                 allow="fullscreen; autoplay; camera; microphone; geolocation"
-                                sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-presentation allow-top-navigation-by-user-activation"
+                                sandbox="allow-scripts allow-forms allow-popups allow-downloads"
                                 title={content.title}
                                 onLoad={() => {
                                     setIsTinCanFrameReady(false);
@@ -7624,7 +7664,7 @@ export default function LearnPage() {
                                             willChange: 'transform,width,opacity',
                                         }}
                                         allow="fullscreen; autoplay; camera; microphone; geolocation"
-                                        sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-presentation allow-top-navigation-by-user-activation"
+                                        sandbox="allow-scripts allow-forms allow-popups allow-downloads"
                                         title={content.title}
                                         onLoad={() => {
                                             setIsTinCanFrameReady(false);

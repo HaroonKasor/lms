@@ -2,30 +2,15 @@ import prisma from '@/lib/prisma';
 import { Prisma } from '@/generated/prisma-v2/client';
 import {
     COOKIE_CONSENT_SCHEMA_VERSION,
+    COOKIE_CONSENT_SOURCES,
     normalizeConsentCategories,
     normalizeConsentChoice,
     resolveCookiePolicyVersion,
 } from '@/lib/cookie-consent';
 
 export async function ensureCookieConsentTable() {
-    await prisma.$executeRaw`
-        CREATE TABLE IF NOT EXISTS cookie_consent_logs (
-            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-            consent_id VARCHAR(64) NULL,
-            user_id BIGINT UNSIGNED NULL,
-            choice ENUM('all', 'essential', 'custom') NOT NULL DEFAULT 'essential',
-            categories_json LONGTEXT NOT NULL,
-            consent_version INT UNSIGNED NOT NULL DEFAULT 1,
-            policy_version VARCHAR(64) NOT NULL,
-            source VARCHAR(32) NULL,
-            requested_ip VARCHAR(64) NULL,
-            user_agent VARCHAR(255) NULL,
-            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            INDEX idx_cookie_consent_logs_user_id (user_id),
-            INDEX idx_cookie_consent_logs_consent_id (consent_id),
-            INDEX idx_cookie_consent_logs_created_at (created_at)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-    `;
+    // No runtime DDL: cookie_consent_logs is created by the Prisma migrations (the CookieConsentLog model).
+    return undefined;
 }
 
 export function normalizeConsentPayload(input) {
@@ -33,6 +18,13 @@ export function normalizeConsentPayload(input) {
     const categories = normalizeConsentCategories(value.categories);
     const choice = normalizeConsentChoice(value.choice);
 
+    const policyVersion = String(value.policyVersion || resolveCookiePolicyVersion()).trim();
+    const source = String(value.source || 'banner_reject').trim();
+    if (policyVersion !== resolveCookiePolicyVersion() || !COOKIE_CONSENT_SOURCES.has(source)) {
+        const error = new Error('CONSENT_PAYLOAD_INVALID');
+        error.code = 'CONSENT_PAYLOAD_INVALID';
+        throw error;
+    }
     return {
         consentId: String(value.consentId || '').trim().slice(0, 64) || null,
         choice,
@@ -40,8 +32,8 @@ export function normalizeConsentPayload(input) {
         consentVersion: Number.isInteger(Number(value.version)) && Number(value.version) > 0
             ? Number(value.version)
             : COOKIE_CONSENT_SCHEMA_VERSION,
-        policyVersion: String(value.policyVersion || resolveCookiePolicyVersion()).trim().slice(0, 64) || resolveCookiePolicyVersion(),
-        source: String(value.source || 'banner').trim().slice(0, 32) || 'banner',
+        policyVersion,
+        source,
         timestamp: String(value.timestamp || '').trim() || new Date().toISOString(),
     };
 }

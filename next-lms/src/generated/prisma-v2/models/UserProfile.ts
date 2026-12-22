@@ -41,6 +41,11 @@ export type UserProfileMinAggregateOutputType = {
   phone: string | null
   birthdate: Date | null
   avatarUrl: string | null
+  bio: string | null
+  organization: string | null
+  position: string | null
+  headline: string | null
+  displayName: string | null
 }
 
 export type UserProfileMaxAggregateOutputType = {
@@ -50,6 +55,11 @@ export type UserProfileMaxAggregateOutputType = {
   phone: string | null
   birthdate: Date | null
   avatarUrl: string | null
+  bio: string | null
+  organization: string | null
+  position: string | null
+  headline: string | null
+  displayName: string | null
 }
 
 export type UserProfileCountAggregateOutputType = {
@@ -59,6 +69,12 @@ export type UserProfileCountAggregateOutputType = {
   phone: number
   birthdate: number
   avatarUrl: number
+  bio: number
+  organization: number
+  position: number
+  expertise: number
+  headline: number
+  displayName: number
   _all: number
 }
 
@@ -78,6 +94,11 @@ export type UserProfileMinAggregateInputType = {
   phone?: true
   birthdate?: true
   avatarUrl?: true
+  bio?: true
+  organization?: true
+  position?: true
+  headline?: true
+  displayName?: true
 }
 
 export type UserProfileMaxAggregateInputType = {
@@ -87,6 +108,11 @@ export type UserProfileMaxAggregateInputType = {
   phone?: true
   birthdate?: true
   avatarUrl?: true
+  bio?: true
+  organization?: true
+  position?: true
+  headline?: true
+  displayName?: true
 }
 
 export type UserProfileCountAggregateInputType = {
@@ -96,6 +122,12 @@ export type UserProfileCountAggregateInputType = {
   phone?: true
   birthdate?: true
   avatarUrl?: true
+  bio?: true
+  organization?: true
+  position?: true
+  expertise?: true
+  headline?: true
+  displayName?: true
   _all?: true
 }
 
@@ -192,6 +224,12 @@ export type UserProfileGroupByOutputType = {
   phone: string | null
   birthdate: Date | null
   avatarUrl: string | null
+  bio: string | null
+  organization: string | null
+  position: string | null
+  expertise: runtime.JsonValue | null
+  headline: string | null
+  displayName: string | null
   _count: UserProfileCountAggregateOutputType | null
   _avg: UserProfileAvgAggregateOutputType | null
   _sum: UserProfileSumAggregateOutputType | null
@@ -199,7 +237,7 @@ export type UserProfileGroupByOutputType = {
   _max: UserProfileMaxAggregateOutputType | null
 }
 
-type GetUserProfileGroupByPayload<T extends UserProfileGroupByArgs> = Prisma.PrismaPromise<
+export type GetUserProfileGroupByPayload<T extends UserProfileGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<UserProfileGroupByOutputType, T['by']> &
       {
@@ -224,6 +262,12 @@ export type UserProfileWhereInput = {
   phone?: Prisma.StringNullableFilter<"UserProfile"> | string | null
   birthdate?: Prisma.DateTimeNullableFilter<"UserProfile"> | Date | string | null
   avatarUrl?: Prisma.StringNullableFilter<"UserProfile"> | string | null
+  bio?: Prisma.StringNullableFilter<"UserProfile"> | string | null
+  organization?: Prisma.StringNullableFilter<"UserProfile"> | string | null
+  position?: Prisma.StringNullableFilter<"UserProfile"> | string | null
+  expertise?: Prisma.JsonNullableFilter<"UserProfile">
+  headline?: Prisma.StringNullableFilter<"UserProfile"> | string | null
+  displayName?: Prisma.StringNullableFilter<"UserProfile"> | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
@@ -234,6 +278,12 @@ export type UserProfileOrderByWithRelationInput = {
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   birthdate?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  bio?: Prisma.SortOrderInput | Prisma.SortOrder
+  organization?: Prisma.SortOrderInput | Prisma.SortOrder
+  position?: Prisma.SortOrderInput | Prisma.SortOrder
+  expertise?: Prisma.SortOrderInput | Prisma.SortOrder
+  headline?: Prisma.SortOrderInput | Prisma.SortOrder
+  displayName?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   _relevance?: Prisma.UserProfileOrderByRelevanceInput
 }
@@ -248,6 +298,12 @@ export type UserProfileWhereUniqueInput = Prisma.AtLeast<{
   phone?: Prisma.StringNullableFilter<"UserProfile"> | string | null
   birthdate?: Prisma.DateTimeNullableFilter<"UserProfile"> | Date | string | null
   avatarUrl?: Prisma.StringNullableFilter<"UserProfile"> | string | null
+  bio?: Prisma.StringNullableFilter<"UserProfile"> | string | null
+  organization?: Prisma.StringNullableFilter<"UserProfile"> | string | null
+  position?: Prisma.StringNullableFilter<"UserProfile"> | string | null
+  expertise?: Prisma.JsonNullableFilter<"UserProfile">
+  headline?: Prisma.StringNullableFilter<"UserProfile"> | string | null
+  displayName?: Prisma.StringNullableFilter<"UserProfile"> | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "userId">
 
@@ -258,6 +314,12 @@ export type UserProfileOrderByWithAggregationInput = {
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   birthdate?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  bio?: Prisma.SortOrderInput | Prisma.SortOrder
+  organization?: Prisma.SortOrderInput | Prisma.SortOrder
+  position?: Prisma.SortOrderInput | Prisma.SortOrder
+  expertise?: Prisma.SortOrderInput | Prisma.SortOrder
+  headline?: Prisma.SortOrderInput | Prisma.SortOrder
+  displayName?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserProfileCountOrderByAggregateInput
   _avg?: Prisma.UserProfileAvgOrderByAggregateInput
   _max?: Prisma.UserProfileMaxOrderByAggregateInput
@@ -275,6 +337,12 @@ export type UserProfileScalarWhereWithAggregatesInput = {
   phone?: Prisma.StringNullableWithAggregatesFilter<"UserProfile"> | string | null
   birthdate?: Prisma.DateTimeNullableWithAggregatesFilter<"UserProfile"> | Date | string | null
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"UserProfile"> | string | null
+  bio?: Prisma.StringNullableWithAggregatesFilter<"UserProfile"> | string | null
+  organization?: Prisma.StringNullableWithAggregatesFilter<"UserProfile"> | string | null
+  position?: Prisma.StringNullableWithAggregatesFilter<"UserProfile"> | string | null
+  expertise?: Prisma.JsonNullableWithAggregatesFilter<"UserProfile">
+  headline?: Prisma.StringNullableWithAggregatesFilter<"UserProfile"> | string | null
+  displayName?: Prisma.StringNullableWithAggregatesFilter<"UserProfile"> | string | null
 }
 
 export type UserProfileCreateInput = {
@@ -283,6 +351,12 @@ export type UserProfileCreateInput = {
   phone?: string | null
   birthdate?: Date | string | null
   avatarUrl?: string | null
+  bio?: string | null
+  organization?: string | null
+  position?: string | null
+  expertise?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  headline?: string | null
+  displayName?: string | null
   user: Prisma.UserCreateNestedOneWithoutProfileInput
 }
 
@@ -293,6 +367,12 @@ export type UserProfileUncheckedCreateInput = {
   phone?: string | null
   birthdate?: Date | string | null
   avatarUrl?: string | null
+  bio?: string | null
+  organization?: string | null
+  position?: string | null
+  expertise?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  headline?: string | null
+  displayName?: string | null
 }
 
 export type UserProfileUpdateInput = {
@@ -301,6 +381,12 @@ export type UserProfileUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expertise?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutProfileNestedInput
 }
 
@@ -311,6 +397,12 @@ export type UserProfileUncheckedUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expertise?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserProfileCreateManyInput = {
@@ -320,6 +412,12 @@ export type UserProfileCreateManyInput = {
   phone?: string | null
   birthdate?: Date | string | null
   avatarUrl?: string | null
+  bio?: string | null
+  organization?: string | null
+  position?: string | null
+  expertise?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  headline?: string | null
+  displayName?: string | null
 }
 
 export type UserProfileUpdateManyMutationInput = {
@@ -328,6 +426,12 @@ export type UserProfileUpdateManyMutationInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expertise?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserProfileUncheckedUpdateManyInput = {
@@ -337,6 +441,12 @@ export type UserProfileUncheckedUpdateManyInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expertise?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserProfileNullableScalarRelationFilter = {
@@ -357,6 +467,12 @@ export type UserProfileCountOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   birthdate?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  bio?: Prisma.SortOrder
+  organization?: Prisma.SortOrder
+  position?: Prisma.SortOrder
+  expertise?: Prisma.SortOrder
+  headline?: Prisma.SortOrder
+  displayName?: Prisma.SortOrder
 }
 
 export type UserProfileAvgOrderByAggregateInput = {
@@ -370,6 +486,11 @@ export type UserProfileMaxOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   birthdate?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  bio?: Prisma.SortOrder
+  organization?: Prisma.SortOrder
+  position?: Prisma.SortOrder
+  headline?: Prisma.SortOrder
+  displayName?: Prisma.SortOrder
 }
 
 export type UserProfileMinOrderByAggregateInput = {
@@ -379,6 +500,11 @@ export type UserProfileMinOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   birthdate?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  bio?: Prisma.SortOrder
+  organization?: Prisma.SortOrder
+  position?: Prisma.SortOrder
+  headline?: Prisma.SortOrder
+  displayName?: Prisma.SortOrder
 }
 
 export type UserProfileSumOrderByAggregateInput = {
@@ -417,16 +543,18 @@ export type UserProfileUncheckedUpdateOneWithoutUserNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserProfileUpdateToOneWithWhereWithoutUserInput, Prisma.UserProfileUpdateWithoutUserInput>, Prisma.UserProfileUncheckedUpdateWithoutUserInput>
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type UserProfileCreateWithoutUserInput = {
   firstName?: string | null
   lastName?: string | null
   phone?: string | null
   birthdate?: Date | string | null
   avatarUrl?: string | null
+  bio?: string | null
+  organization?: string | null
+  position?: string | null
+  expertise?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  headline?: string | null
+  displayName?: string | null
 }
 
 export type UserProfileUncheckedCreateWithoutUserInput = {
@@ -435,6 +563,12 @@ export type UserProfileUncheckedCreateWithoutUserInput = {
   phone?: string | null
   birthdate?: Date | string | null
   avatarUrl?: string | null
+  bio?: string | null
+  organization?: string | null
+  position?: string | null
+  expertise?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  headline?: string | null
+  displayName?: string | null
 }
 
 export type UserProfileCreateOrConnectWithoutUserInput = {
@@ -459,6 +593,12 @@ export type UserProfileUpdateWithoutUserInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expertise?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserProfileUncheckedUpdateWithoutUserInput = {
@@ -467,6 +607,12 @@ export type UserProfileUncheckedUpdateWithoutUserInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expertise?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -478,6 +624,12 @@ export type UserProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   phone?: boolean
   birthdate?: boolean
   avatarUrl?: boolean
+  bio?: boolean
+  organization?: boolean
+  position?: boolean
+  expertise?: boolean
+  headline?: boolean
+  displayName?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userProfile"]>
 
@@ -490,9 +642,15 @@ export type UserProfileSelectScalar = {
   phone?: boolean
   birthdate?: boolean
   avatarUrl?: boolean
+  bio?: boolean
+  organization?: boolean
+  position?: boolean
+  expertise?: boolean
+  headline?: boolean
+  displayName?: boolean
 }
 
-export type UserProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "firstName" | "lastName" | "phone" | "birthdate" | "avatarUrl", ExtArgs["result"]["userProfile"]>
+export type UserProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "firstName" | "lastName" | "phone" | "birthdate" | "avatarUrl" | "bio" | "organization" | "position" | "expertise" | "headline" | "displayName", ExtArgs["result"]["userProfile"]>
 export type UserProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -509,6 +667,12 @@ export type $UserProfilePayload<ExtArgs extends runtime.Types.Extensions.Interna
     phone: string | null
     birthdate: Date | null
     avatarUrl: string | null
+    bio: string | null
+    organization: string | null
+    position: string | null
+    expertise: runtime.JsonValue | null
+    headline: string | null
+    displayName: string | null
   }, ExtArgs["result"]["userProfile"]>
   composites: {}
 }
@@ -885,6 +1049,12 @@ export interface UserProfileFieldRefs {
   readonly phone: Prisma.FieldRef<"UserProfile", 'String'>
   readonly birthdate: Prisma.FieldRef<"UserProfile", 'DateTime'>
   readonly avatarUrl: Prisma.FieldRef<"UserProfile", 'String'>
+  readonly bio: Prisma.FieldRef<"UserProfile", 'String'>
+  readonly organization: Prisma.FieldRef<"UserProfile", 'String'>
+  readonly position: Prisma.FieldRef<"UserProfile", 'String'>
+  readonly expertise: Prisma.FieldRef<"UserProfile", 'Json'>
+  readonly headline: Prisma.FieldRef<"UserProfile", 'String'>
+  readonly displayName: Prisma.FieldRef<"UserProfile", 'String'>
 }
     
 
@@ -1081,6 +1251,11 @@ export type UserProfileFindManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Skip the first `n` UserProfiles.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of UserProfiles.
+   */
   distinct?: Prisma.UserProfileScalarFieldEnum | Prisma.UserProfileScalarFieldEnum[]
 }
 

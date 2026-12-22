@@ -199,7 +199,7 @@ export type OrganizationsGroupByOutputType = {
   _max: OrganizationsMaxAggregateOutputType | null
 }
 
-type GetOrganizationsGroupByPayload<T extends organizationsGroupByArgs> = Prisma.PrismaPromise<
+export type GetOrganizationsGroupByPayload<T extends organizationsGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<OrganizationsGroupByOutputType, T['by']> &
       {
@@ -234,6 +234,8 @@ export type organizationsWhereInput = {
   organization_users?: Prisma.Organization_usersListRelationFilter
   roles?: Prisma.RoleListRelationFilter
   tags?: Prisma.TagListRelationFilter
+  questionnaires?: Prisma.QuestionnaireListRelationFilter
+  rbac_version?: Prisma.XOR<Prisma.RbacVersionNullableScalarRelationFilter, Prisma.RbacVersionWhereInput> | null
 }
 
 export type organizationsOrderByWithRelationInput = {
@@ -253,6 +255,8 @@ export type organizationsOrderByWithRelationInput = {
   organization_users?: Prisma.organization_usersOrderByRelationAggregateInput
   roles?: Prisma.RoleOrderByRelationAggregateInput
   tags?: Prisma.TagOrderByRelationAggregateInput
+  questionnaires?: Prisma.QuestionnaireOrderByRelationAggregateInput
+  rbac_version?: Prisma.RbacVersionOrderByWithRelationInput
   _relevance?: Prisma.organizationsOrderByRelevanceInput
 }
 
@@ -276,6 +280,8 @@ export type organizationsWhereUniqueInput = Prisma.AtLeast<{
   organization_users?: Prisma.Organization_usersListRelationFilter
   roles?: Prisma.RoleListRelationFilter
   tags?: Prisma.TagListRelationFilter
+  questionnaires?: Prisma.QuestionnaireListRelationFilter
+  rbac_version?: Prisma.XOR<Prisma.RbacVersionNullableScalarRelationFilter, Prisma.RbacVersionWhereInput> | null
 }, "id" | "code" | "slug">
 
 export type organizationsOrderByWithAggregationInput = {
@@ -321,6 +327,8 @@ export type organizationsCreateInput = {
   organization_users?: Prisma.organization_usersCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsUncheckedCreateInput = {
@@ -340,6 +348,8 @@ export type organizationsUncheckedCreateInput = {
   organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionUncheckedCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsUpdateInput = {
@@ -359,6 +369,8 @@ export type organizationsUpdateInput = {
   organization_users?: Prisma.organization_usersUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsUncheckedUpdateInput = {
@@ -378,6 +390,8 @@ export type organizationsUncheckedUpdateInput = {
   organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUncheckedUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsCreateManyInput = {
@@ -523,6 +537,20 @@ export type organizationsUpdateOneRequiredWithoutLearning_assetsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.organizationsUpdateToOneWithWhereWithoutLearning_assetsInput, Prisma.organizationsUpdateWithoutLearning_assetsInput>, Prisma.organizationsUncheckedUpdateWithoutLearning_assetsInput>
 }
 
+export type organizationsCreateNestedOneWithoutQuestionnairesInput = {
+  create?: Prisma.XOR<Prisma.organizationsCreateWithoutQuestionnairesInput, Prisma.organizationsUncheckedCreateWithoutQuestionnairesInput>
+  connectOrCreate?: Prisma.organizationsCreateOrConnectWithoutQuestionnairesInput
+  connect?: Prisma.organizationsWhereUniqueInput
+}
+
+export type organizationsUpdateOneRequiredWithoutQuestionnairesNestedInput = {
+  create?: Prisma.XOR<Prisma.organizationsCreateWithoutQuestionnairesInput, Prisma.organizationsUncheckedCreateWithoutQuestionnairesInput>
+  connectOrCreate?: Prisma.organizationsCreateOrConnectWithoutQuestionnairesInput
+  upsert?: Prisma.organizationsUpsertWithoutQuestionnairesInput
+  connect?: Prisma.organizationsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.organizationsUpdateToOneWithWhereWithoutQuestionnairesInput, Prisma.organizationsUpdateWithoutQuestionnairesInput>, Prisma.organizationsUncheckedUpdateWithoutQuestionnairesInput>
+}
+
 export type organizationsCreateNestedOneWithoutCohortsInput = {
   create?: Prisma.XOR<Prisma.organizationsCreateWithoutCohortsInput, Prisma.organizationsUncheckedCreateWithoutCohortsInput>
   connectOrCreate?: Prisma.organizationsCreateOrConnectWithoutCohortsInput
@@ -597,6 +625,20 @@ export type Enumorganizations_statusFieldUpdateOperationsInput = {
   set?: $Enums.organizations_status
 }
 
+export type organizationsCreateNestedOneWithoutRbac_versionInput = {
+  create?: Prisma.XOR<Prisma.organizationsCreateWithoutRbac_versionInput, Prisma.organizationsUncheckedCreateWithoutRbac_versionInput>
+  connectOrCreate?: Prisma.organizationsCreateOrConnectWithoutRbac_versionInput
+  connect?: Prisma.organizationsWhereUniqueInput
+}
+
+export type organizationsUpdateOneRequiredWithoutRbac_versionNestedInput = {
+  create?: Prisma.XOR<Prisma.organizationsCreateWithoutRbac_versionInput, Prisma.organizationsUncheckedCreateWithoutRbac_versionInput>
+  connectOrCreate?: Prisma.organizationsCreateOrConnectWithoutRbac_versionInput
+  upsert?: Prisma.organizationsUpsertWithoutRbac_versionInput
+  connect?: Prisma.organizationsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.organizationsUpdateToOneWithWhereWithoutRbac_versionInput, Prisma.organizationsUpdateWithoutRbac_versionInput>, Prisma.organizationsUncheckedUpdateWithoutRbac_versionInput>
+}
+
 export type organizationsCreateWithoutRolesInput = {
   id?: bigint | number
   code: string
@@ -613,6 +655,8 @@ export type organizationsCreateWithoutRolesInput = {
   notifications?: Prisma.notificationsCreateNestedManyWithoutOrganizationsInput
   organization_users?: Prisma.organization_usersCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsUncheckedCreateWithoutRolesInput = {
@@ -631,6 +675,8 @@ export type organizationsUncheckedCreateWithoutRolesInput = {
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutOrganizationsInput
   organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionUncheckedCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsCreateOrConnectWithoutRolesInput = {
@@ -665,6 +711,8 @@ export type organizationsUpdateWithoutRolesInput = {
   notifications?: Prisma.notificationsUpdateManyWithoutOrganizationsNestedInput
   organization_users?: Prisma.organization_usersUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsUncheckedUpdateWithoutRolesInput = {
@@ -683,6 +731,8 @@ export type organizationsUncheckedUpdateWithoutRolesInput = {
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutOrganizationsNestedInput
   organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUncheckedUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsCreateWithoutCategoriesInput = {
@@ -701,6 +751,8 @@ export type organizationsCreateWithoutCategoriesInput = {
   organization_users?: Prisma.organization_usersCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsUncheckedCreateWithoutCategoriesInput = {
@@ -719,6 +771,8 @@ export type organizationsUncheckedCreateWithoutCategoriesInput = {
   organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionUncheckedCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsCreateOrConnectWithoutCategoriesInput = {
@@ -753,6 +807,8 @@ export type organizationsUpdateWithoutCategoriesInput = {
   organization_users?: Prisma.organization_usersUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsUncheckedUpdateWithoutCategoriesInput = {
@@ -771,6 +827,8 @@ export type organizationsUncheckedUpdateWithoutCategoriesInput = {
   organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUncheckedUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsCreateWithoutTagsInput = {
@@ -789,6 +847,8 @@ export type organizationsCreateWithoutTagsInput = {
   notifications?: Prisma.notificationsCreateNestedManyWithoutOrganizationsInput
   organization_users?: Prisma.organization_usersCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsUncheckedCreateWithoutTagsInput = {
@@ -807,6 +867,8 @@ export type organizationsUncheckedCreateWithoutTagsInput = {
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutOrganizationsInput
   organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionUncheckedCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsCreateOrConnectWithoutTagsInput = {
@@ -841,6 +903,8 @@ export type organizationsUpdateWithoutTagsInput = {
   notifications?: Prisma.notificationsUpdateManyWithoutOrganizationsNestedInput
   organization_users?: Prisma.organization_usersUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsUncheckedUpdateWithoutTagsInput = {
@@ -859,6 +923,8 @@ export type organizationsUncheckedUpdateWithoutTagsInput = {
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutOrganizationsNestedInput
   organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUncheckedUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsCreateWithoutCoursesInput = {
@@ -877,6 +943,8 @@ export type organizationsCreateWithoutCoursesInput = {
   organization_users?: Prisma.organization_usersCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsUncheckedCreateWithoutCoursesInput = {
@@ -895,6 +963,8 @@ export type organizationsUncheckedCreateWithoutCoursesInput = {
   organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionUncheckedCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsCreateOrConnectWithoutCoursesInput = {
@@ -929,6 +999,8 @@ export type organizationsUpdateWithoutCoursesInput = {
   organization_users?: Prisma.organization_usersUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsUncheckedUpdateWithoutCoursesInput = {
@@ -947,6 +1019,8 @@ export type organizationsUncheckedUpdateWithoutCoursesInput = {
   organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUncheckedUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsCreateWithoutLearning_assetsInput = {
@@ -965,6 +1039,8 @@ export type organizationsCreateWithoutLearning_assetsInput = {
   organization_users?: Prisma.organization_usersCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsUncheckedCreateWithoutLearning_assetsInput = {
@@ -983,6 +1059,8 @@ export type organizationsUncheckedCreateWithoutLearning_assetsInput = {
   organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionUncheckedCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsCreateOrConnectWithoutLearning_assetsInput = {
@@ -1017,6 +1095,8 @@ export type organizationsUpdateWithoutLearning_assetsInput = {
   organization_users?: Prisma.organization_usersUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsUncheckedUpdateWithoutLearning_assetsInput = {
@@ -1035,6 +1115,104 @@ export type organizationsUncheckedUpdateWithoutLearning_assetsInput = {
   organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUncheckedUpdateOneWithoutOrganizationNestedInput
+}
+
+export type organizationsCreateWithoutQuestionnairesInput = {
+  id?: bigint | number
+  code: string
+  slug: string
+  name: string
+  status?: $Enums.organizations_status
+  created_at?: Date | string
+  categories?: Prisma.CategoryCreateNestedManyWithoutOrganizationsInput
+  cohorts?: Prisma.cohortsCreateNestedManyWithoutOrganizationsInput
+  courses?: Prisma.CourseCreateNestedManyWithoutOrganizationsInput
+  departments?: Prisma.departmentsCreateNestedManyWithoutOrganizationsInput
+  learning_assets?: Prisma.LearningAssetCreateNestedManyWithoutOrganizationsInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutOrganizationsInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutOrganizationsInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutOrganizationsInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationsInput
+  tags?: Prisma.TagCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionCreateNestedOneWithoutOrganizationInput
+}
+
+export type organizationsUncheckedCreateWithoutQuestionnairesInput = {
+  id?: bigint | number
+  code: string
+  slug: string
+  name: string
+  status?: $Enums.organizations_status
+  created_at?: Date | string
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutOrganizationsInput
+  cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutOrganizationsInput
+  courses?: Prisma.CourseUncheckedCreateNestedManyWithoutOrganizationsInput
+  departments?: Prisma.departmentsUncheckedCreateNestedManyWithoutOrganizationsInput
+  learning_assets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutOrganizationsInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutOrganizationsInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutOrganizationsInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutOrganizationsInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationsInput
+  tags?: Prisma.TagUncheckedCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionUncheckedCreateNestedOneWithoutOrganizationInput
+}
+
+export type organizationsCreateOrConnectWithoutQuestionnairesInput = {
+  where: Prisma.organizationsWhereUniqueInput
+  create: Prisma.XOR<Prisma.organizationsCreateWithoutQuestionnairesInput, Prisma.organizationsUncheckedCreateWithoutQuestionnairesInput>
+}
+
+export type organizationsUpsertWithoutQuestionnairesInput = {
+  update: Prisma.XOR<Prisma.organizationsUpdateWithoutQuestionnairesInput, Prisma.organizationsUncheckedUpdateWithoutQuestionnairesInput>
+  create: Prisma.XOR<Prisma.organizationsCreateWithoutQuestionnairesInput, Prisma.organizationsUncheckedCreateWithoutQuestionnairesInput>
+  where?: Prisma.organizationsWhereInput
+}
+
+export type organizationsUpdateToOneWithWhereWithoutQuestionnairesInput = {
+  where?: Prisma.organizationsWhereInput
+  data: Prisma.XOR<Prisma.organizationsUpdateWithoutQuestionnairesInput, Prisma.organizationsUncheckedUpdateWithoutQuestionnairesInput>
+}
+
+export type organizationsUpdateWithoutQuestionnairesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.Enumorganizations_statusFieldUpdateOperationsInput | $Enums.organizations_status
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categories?: Prisma.CategoryUpdateManyWithoutOrganizationsNestedInput
+  cohorts?: Prisma.cohortsUpdateManyWithoutOrganizationsNestedInput
+  courses?: Prisma.CourseUpdateManyWithoutOrganizationsNestedInput
+  departments?: Prisma.departmentsUpdateManyWithoutOrganizationsNestedInput
+  learning_assets?: Prisma.LearningAssetUpdateManyWithoutOrganizationsNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutOrganizationsNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutOrganizationsNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutOrganizationsNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationsNestedInput
+  tags?: Prisma.TagUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUpdateOneWithoutOrganizationNestedInput
+}
+
+export type organizationsUncheckedUpdateWithoutQuestionnairesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.Enumorganizations_statusFieldUpdateOperationsInput | $Enums.organizations_status
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutOrganizationsNestedInput
+  cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutOrganizationsNestedInput
+  courses?: Prisma.CourseUncheckedUpdateManyWithoutOrganizationsNestedInput
+  departments?: Prisma.departmentsUncheckedUpdateManyWithoutOrganizationsNestedInput
+  learning_assets?: Prisma.LearningAssetUncheckedUpdateManyWithoutOrganizationsNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutOrganizationsNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutOrganizationsNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutOrganizationsNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationsNestedInput
+  tags?: Prisma.TagUncheckedUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUncheckedUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsCreateWithoutCohortsInput = {
@@ -1053,6 +1231,8 @@ export type organizationsCreateWithoutCohortsInput = {
   organization_users?: Prisma.organization_usersCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsUncheckedCreateWithoutCohortsInput = {
@@ -1071,6 +1251,8 @@ export type organizationsUncheckedCreateWithoutCohortsInput = {
   organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionUncheckedCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsCreateOrConnectWithoutCohortsInput = {
@@ -1105,6 +1287,8 @@ export type organizationsUpdateWithoutCohortsInput = {
   organization_users?: Prisma.organization_usersUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsUncheckedUpdateWithoutCohortsInput = {
@@ -1123,6 +1307,8 @@ export type organizationsUncheckedUpdateWithoutCohortsInput = {
   organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUncheckedUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsCreateWithoutDepartmentsInput = {
@@ -1141,6 +1327,8 @@ export type organizationsCreateWithoutDepartmentsInput = {
   organization_users?: Prisma.organization_usersCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsUncheckedCreateWithoutDepartmentsInput = {
@@ -1159,6 +1347,8 @@ export type organizationsUncheckedCreateWithoutDepartmentsInput = {
   organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionUncheckedCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsCreateOrConnectWithoutDepartmentsInput = {
@@ -1193,6 +1383,8 @@ export type organizationsUpdateWithoutDepartmentsInput = {
   organization_users?: Prisma.organization_usersUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsUncheckedUpdateWithoutDepartmentsInput = {
@@ -1211,6 +1403,8 @@ export type organizationsUncheckedUpdateWithoutDepartmentsInput = {
   organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUncheckedUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsCreateWithoutLearning_pathsInput = {
@@ -1229,6 +1423,8 @@ export type organizationsCreateWithoutLearning_pathsInput = {
   organization_users?: Prisma.organization_usersCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsUncheckedCreateWithoutLearning_pathsInput = {
@@ -1247,6 +1443,8 @@ export type organizationsUncheckedCreateWithoutLearning_pathsInput = {
   organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionUncheckedCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsCreateOrConnectWithoutLearning_pathsInput = {
@@ -1281,6 +1479,8 @@ export type organizationsUpdateWithoutLearning_pathsInput = {
   organization_users?: Prisma.organization_usersUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsUncheckedUpdateWithoutLearning_pathsInput = {
@@ -1299,6 +1499,8 @@ export type organizationsUncheckedUpdateWithoutLearning_pathsInput = {
   organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUncheckedUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsCreateWithoutNotificationsInput = {
@@ -1317,6 +1519,8 @@ export type organizationsCreateWithoutNotificationsInput = {
   organization_users?: Prisma.organization_usersCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsUncheckedCreateWithoutNotificationsInput = {
@@ -1335,6 +1539,8 @@ export type organizationsUncheckedCreateWithoutNotificationsInput = {
   organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionUncheckedCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsCreateOrConnectWithoutNotificationsInput = {
@@ -1369,6 +1575,8 @@ export type organizationsUpdateWithoutNotificationsInput = {
   organization_users?: Prisma.organization_usersUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsUncheckedUpdateWithoutNotificationsInput = {
@@ -1387,6 +1595,8 @@ export type organizationsUncheckedUpdateWithoutNotificationsInput = {
   organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUncheckedUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsCreateWithoutOrganization_usersInput = {
@@ -1405,6 +1615,8 @@ export type organizationsCreateWithoutOrganization_usersInput = {
   notifications?: Prisma.notificationsCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsUncheckedCreateWithoutOrganization_usersInput = {
@@ -1423,6 +1635,8 @@ export type organizationsUncheckedCreateWithoutOrganization_usersInput = {
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutOrganizationsInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationsInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutOrganizationsInput
+  rbac_version?: Prisma.RbacVersionUncheckedCreateNestedOneWithoutOrganizationInput
 }
 
 export type organizationsCreateOrConnectWithoutOrganization_usersInput = {
@@ -1457,6 +1671,8 @@ export type organizationsUpdateWithoutOrganization_usersInput = {
   notifications?: Prisma.notificationsUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUpdateOneWithoutOrganizationNestedInput
 }
 
 export type organizationsUncheckedUpdateWithoutOrganization_usersInput = {
@@ -1475,6 +1691,104 @@ export type organizationsUncheckedUpdateWithoutOrganization_usersInput = {
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutOrganizationsNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationsNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutOrganizationsNestedInput
+  rbac_version?: Prisma.RbacVersionUncheckedUpdateOneWithoutOrganizationNestedInput
+}
+
+export type organizationsCreateWithoutRbac_versionInput = {
+  id?: bigint | number
+  code: string
+  slug: string
+  name: string
+  status?: $Enums.organizations_status
+  created_at?: Date | string
+  categories?: Prisma.CategoryCreateNestedManyWithoutOrganizationsInput
+  cohorts?: Prisma.cohortsCreateNestedManyWithoutOrganizationsInput
+  courses?: Prisma.CourseCreateNestedManyWithoutOrganizationsInput
+  departments?: Prisma.departmentsCreateNestedManyWithoutOrganizationsInput
+  learning_assets?: Prisma.LearningAssetCreateNestedManyWithoutOrganizationsInput
+  learning_paths?: Prisma.learning_pathsCreateNestedManyWithoutOrganizationsInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutOrganizationsInput
+  organization_users?: Prisma.organization_usersCreateNestedManyWithoutOrganizationsInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationsInput
+  tags?: Prisma.TagCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireCreateNestedManyWithoutOrganizationsInput
+}
+
+export type organizationsUncheckedCreateWithoutRbac_versionInput = {
+  id?: bigint | number
+  code: string
+  slug: string
+  name: string
+  status?: $Enums.organizations_status
+  created_at?: Date | string
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutOrganizationsInput
+  cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutOrganizationsInput
+  courses?: Prisma.CourseUncheckedCreateNestedManyWithoutOrganizationsInput
+  departments?: Prisma.departmentsUncheckedCreateNestedManyWithoutOrganizationsInput
+  learning_assets?: Prisma.LearningAssetUncheckedCreateNestedManyWithoutOrganizationsInput
+  learning_paths?: Prisma.learning_pathsUncheckedCreateNestedManyWithoutOrganizationsInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutOrganizationsInput
+  organization_users?: Prisma.organization_usersUncheckedCreateNestedManyWithoutOrganizationsInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationsInput
+  tags?: Prisma.TagUncheckedCreateNestedManyWithoutOrganizationsInput
+  questionnaires?: Prisma.QuestionnaireUncheckedCreateNestedManyWithoutOrganizationsInput
+}
+
+export type organizationsCreateOrConnectWithoutRbac_versionInput = {
+  where: Prisma.organizationsWhereUniqueInput
+  create: Prisma.XOR<Prisma.organizationsCreateWithoutRbac_versionInput, Prisma.organizationsUncheckedCreateWithoutRbac_versionInput>
+}
+
+export type organizationsUpsertWithoutRbac_versionInput = {
+  update: Prisma.XOR<Prisma.organizationsUpdateWithoutRbac_versionInput, Prisma.organizationsUncheckedUpdateWithoutRbac_versionInput>
+  create: Prisma.XOR<Prisma.organizationsCreateWithoutRbac_versionInput, Prisma.organizationsUncheckedCreateWithoutRbac_versionInput>
+  where?: Prisma.organizationsWhereInput
+}
+
+export type organizationsUpdateToOneWithWhereWithoutRbac_versionInput = {
+  where?: Prisma.organizationsWhereInput
+  data: Prisma.XOR<Prisma.organizationsUpdateWithoutRbac_versionInput, Prisma.organizationsUncheckedUpdateWithoutRbac_versionInput>
+}
+
+export type organizationsUpdateWithoutRbac_versionInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.Enumorganizations_statusFieldUpdateOperationsInput | $Enums.organizations_status
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categories?: Prisma.CategoryUpdateManyWithoutOrganizationsNestedInput
+  cohorts?: Prisma.cohortsUpdateManyWithoutOrganizationsNestedInput
+  courses?: Prisma.CourseUpdateManyWithoutOrganizationsNestedInput
+  departments?: Prisma.departmentsUpdateManyWithoutOrganizationsNestedInput
+  learning_assets?: Prisma.LearningAssetUpdateManyWithoutOrganizationsNestedInput
+  learning_paths?: Prisma.learning_pathsUpdateManyWithoutOrganizationsNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutOrganizationsNestedInput
+  organization_users?: Prisma.organization_usersUpdateManyWithoutOrganizationsNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationsNestedInput
+  tags?: Prisma.TagUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUpdateManyWithoutOrganizationsNestedInput
+}
+
+export type organizationsUncheckedUpdateWithoutRbac_versionInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.Enumorganizations_statusFieldUpdateOperationsInput | $Enums.organizations_status
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutOrganizationsNestedInput
+  cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutOrganizationsNestedInput
+  courses?: Prisma.CourseUncheckedUpdateManyWithoutOrganizationsNestedInput
+  departments?: Prisma.departmentsUncheckedUpdateManyWithoutOrganizationsNestedInput
+  learning_assets?: Prisma.LearningAssetUncheckedUpdateManyWithoutOrganizationsNestedInput
+  learning_paths?: Prisma.learning_pathsUncheckedUpdateManyWithoutOrganizationsNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutOrganizationsNestedInput
+  organization_users?: Prisma.organization_usersUncheckedUpdateManyWithoutOrganizationsNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationsNestedInput
+  tags?: Prisma.TagUncheckedUpdateManyWithoutOrganizationsNestedInput
+  questionnaires?: Prisma.QuestionnaireUncheckedUpdateManyWithoutOrganizationsNestedInput
 }
 
 
@@ -1493,6 +1807,7 @@ export type OrganizationsCountOutputType = {
   organization_users: number
   roles: number
   tags: number
+  questionnaires: number
 }
 
 export type OrganizationsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1506,6 +1821,7 @@ export type OrganizationsCountOutputTypeSelect<ExtArgs extends runtime.Types.Ext
   organization_users?: boolean | OrganizationsCountOutputTypeCountOrganization_usersArgs
   roles?: boolean | OrganizationsCountOutputTypeCountRolesArgs
   tags?: boolean | OrganizationsCountOutputTypeCountTagsArgs
+  questionnaires?: boolean | OrganizationsCountOutputTypeCountQuestionnairesArgs
 }
 
 /**
@@ -1588,6 +1904,13 @@ export type OrganizationsCountOutputTypeCountTagsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.TagWhereInput
 }
 
+/**
+ * OrganizationsCountOutputType without action
+ */
+export type OrganizationsCountOutputTypeCountQuestionnairesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuestionnaireWhereInput
+}
+
 
 export type organizationsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1606,6 +1929,8 @@ export type organizationsSelect<ExtArgs extends runtime.Types.Extensions.Interna
   organization_users?: boolean | Prisma.organizations$organization_usersArgs<ExtArgs>
   roles?: boolean | Prisma.organizations$rolesArgs<ExtArgs>
   tags?: boolean | Prisma.organizations$tagsArgs<ExtArgs>
+  questionnaires?: boolean | Prisma.organizations$questionnairesArgs<ExtArgs>
+  rbac_version?: boolean | Prisma.organizations$rbac_versionArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationsCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organizations"]>
 
@@ -1632,6 +1957,8 @@ export type organizationsInclude<ExtArgs extends runtime.Types.Extensions.Intern
   organization_users?: boolean | Prisma.organizations$organization_usersArgs<ExtArgs>
   roles?: boolean | Prisma.organizations$rolesArgs<ExtArgs>
   tags?: boolean | Prisma.organizations$tagsArgs<ExtArgs>
+  questionnaires?: boolean | Prisma.organizations$questionnairesArgs<ExtArgs>
+  rbac_version?: boolean | Prisma.organizations$rbac_versionArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationsCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1648,6 +1975,8 @@ export type $organizationsPayload<ExtArgs extends runtime.Types.Extensions.Inter
     organization_users: Prisma.$organization_usersPayload<ExtArgs>[]
     roles: Prisma.$RolePayload<ExtArgs>[]
     tags: Prisma.$TagPayload<ExtArgs>[]
+    questionnaires: Prisma.$QuestionnairePayload<ExtArgs>[]
+    rbac_version: Prisma.$RbacVersionPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -2006,6 +2335,8 @@ export interface Prisma__organizationsClient<T, Null = never, ExtArgs extends ru
   organization_users<T extends Prisma.organizations$organization_usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.organizations$organization_usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$organization_usersPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   roles<T extends Prisma.organizations$rolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.organizations$rolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tags<T extends Prisma.organizations$tagsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.organizations$tagsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TagPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  questionnaires<T extends Prisma.organizations$questionnairesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.organizations$questionnairesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuestionnairePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  rbac_version<T extends Prisma.organizations$rbac_versionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.organizations$rbac_versionArgs<ExtArgs>>): Prisma.Prisma__RbacVersionClient<runtime.Types.Result.GetResult<Prisma.$RbacVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2237,6 +2568,11 @@ export type organizationsFindManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Skip the first `n` organizations.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of organizations.
+   */
   distinct?: Prisma.OrganizationsScalarFieldEnum | Prisma.OrganizationsScalarFieldEnum[]
 }
 
@@ -2621,6 +2957,49 @@ export type organizations$tagsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.TagScalarFieldEnum | Prisma.TagScalarFieldEnum[]
+}
+
+/**
+ * organizations.questionnaires
+ */
+export type organizations$questionnairesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Questionnaire
+   */
+  select?: Prisma.QuestionnaireSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Questionnaire
+   */
+  omit?: Prisma.QuestionnaireOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuestionnaireInclude<ExtArgs> | null
+  where?: Prisma.QuestionnaireWhereInput
+  orderBy?: Prisma.QuestionnaireOrderByWithRelationInput | Prisma.QuestionnaireOrderByWithRelationInput[]
+  cursor?: Prisma.QuestionnaireWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuestionnaireScalarFieldEnum | Prisma.QuestionnaireScalarFieldEnum[]
+}
+
+/**
+ * organizations.rbac_version
+ */
+export type organizations$rbac_versionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RbacVersion
+   */
+  select?: Prisma.RbacVersionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RbacVersion
+   */
+  omit?: Prisma.RbacVersionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RbacVersionInclude<ExtArgs> | null
+  where?: Prisma.RbacVersionWhereInput
 }
 
 /**

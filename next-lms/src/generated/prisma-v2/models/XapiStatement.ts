@@ -217,7 +217,7 @@ export type XapiStatementGroupByOutputType = {
   _max: XapiStatementMaxAggregateOutputType | null
 }
 
-type GetXapiStatementGroupByPayload<T extends XapiStatementGroupByArgs> = Prisma.PrismaPromise<
+export type GetXapiStatementGroupByPayload<T extends XapiStatementGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<XapiStatementGroupByOutputType, T['by']> &
       {
@@ -1336,6 +1336,11 @@ export type XapiStatementFindManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Skip the first `n` XapiStatements.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of XapiStatements.
+   */
   distinct?: Prisma.XapiStatementScalarFieldEnum | Prisma.XapiStatementScalarFieldEnum[]
 }
 

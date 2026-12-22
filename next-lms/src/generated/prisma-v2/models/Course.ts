@@ -31,8 +31,12 @@ export type CourseAvgAggregateOutputType = {
   organization_id: number | null
   categoryId: number | null
   cover_asset_id: number | null
+  estimatedMinutes: number | null
   maxEnrollment: number | null
   createdById: number | null
+  questionnaireId: number | null
+  mediaCourseId: number | null
+  certificateTemplateId: number | null
 }
 
 export type CourseSumAggregateOutputType = {
@@ -40,8 +44,12 @@ export type CourseSumAggregateOutputType = {
   organization_id: bigint | null
   categoryId: bigint | null
   cover_asset_id: bigint | null
+  estimatedMinutes: number | null
   maxEnrollment: number | null
   createdById: bigint | null
+  questionnaireId: bigint | null
+  mediaCourseId: bigint | null
+  certificateTemplateId: bigint | null
 }
 
 export type CourseMinAggregateOutputType = {
@@ -52,6 +60,11 @@ export type CourseMinAggregateOutputType = {
   courseCode: string | null
   title: string | null
   titleEn: string | null
+  description: string | null
+  outcomeLine: string | null
+  language: string | null
+  requiresApproval: boolean | null
+  estimatedMinutes: number | null
   level: $Enums.courses_level | null
   publishStatus: $Enums.courses_publish_status | null
   visibility: $Enums.courses_visibility | null
@@ -60,6 +73,21 @@ export type CourseMinAggregateOutputType = {
   maxEnrollment: number | null
   createdById: bigint | null
   deletedAt: Date | null
+  questionnaireId: bigint | null
+  mediaCourseId: bigint | null
+  authoringType: $Enums.course_authoring_type | null
+  examCategoryKey: string | null
+  authoringStatus: $Enums.course_authoring_status | null
+  authoringVisibility: $Enums.course_authoring_visibility | null
+  authoringApproval: $Enums.course_authoring_approval | null
+  authoringCertificate: $Enums.course_authoring_certificate | null
+  autoApproveCertificate: boolean | null
+  allowCertificatePrint: boolean | null
+  certificateTemplateKey: string | null
+  certificateTemplateId: bigint | null
+  questionnaireSurveyKey: string | null
+  compatAutoApprove: boolean | null
+  coverImagePath: string | null
 }
 
 export type CourseMaxAggregateOutputType = {
@@ -70,6 +98,11 @@ export type CourseMaxAggregateOutputType = {
   courseCode: string | null
   title: string | null
   titleEn: string | null
+  description: string | null
+  outcomeLine: string | null
+  language: string | null
+  requiresApproval: boolean | null
+  estimatedMinutes: number | null
   level: $Enums.courses_level | null
   publishStatus: $Enums.courses_publish_status | null
   visibility: $Enums.courses_visibility | null
@@ -78,6 +111,21 @@ export type CourseMaxAggregateOutputType = {
   maxEnrollment: number | null
   createdById: bigint | null
   deletedAt: Date | null
+  questionnaireId: bigint | null
+  mediaCourseId: bigint | null
+  authoringType: $Enums.course_authoring_type | null
+  examCategoryKey: string | null
+  authoringStatus: $Enums.course_authoring_status | null
+  authoringVisibility: $Enums.course_authoring_visibility | null
+  authoringApproval: $Enums.course_authoring_approval | null
+  authoringCertificate: $Enums.course_authoring_certificate | null
+  autoApproveCertificate: boolean | null
+  allowCertificatePrint: boolean | null
+  certificateTemplateKey: string | null
+  certificateTemplateId: bigint | null
+  questionnaireSurveyKey: string | null
+  compatAutoApprove: boolean | null
+  coverImagePath: string | null
 }
 
 export type CourseCountAggregateOutputType = {
@@ -88,6 +136,12 @@ export type CourseCountAggregateOutputType = {
   courseCode: number
   title: number
   titleEn: number
+  description: number
+  outcomeLine: number
+  learningOutcomes: number
+  language: number
+  requiresApproval: number
+  estimatedMinutes: number
   level: number
   publishStatus: number
   visibility: number
@@ -96,6 +150,25 @@ export type CourseCountAggregateOutputType = {
   maxEnrollment: number
   createdById: number
   deletedAt: number
+  questionnaireId: number
+  mediaCourseId: number
+  authoringType: number
+  examCategoryKey: number
+  authoringStatus: number
+  authoringVisibility: number
+  authoringApproval: number
+  authoringCertificate: number
+  autoApproveCertificate: number
+  allowCertificatePrint: number
+  certificateTemplateKey: number
+  certificateTemplateId: number
+  preTestConfig: number
+  postTestConfig: number
+  questionnaireSurveyKey: number
+  registrationConfig: number
+  compatAutoApprove: number
+  compatSettings: number
+  coverImagePath: number
   _all: number
 }
 
@@ -105,8 +178,12 @@ export type CourseAvgAggregateInputType = {
   organization_id?: true
   categoryId?: true
   cover_asset_id?: true
+  estimatedMinutes?: true
   maxEnrollment?: true
   createdById?: true
+  questionnaireId?: true
+  mediaCourseId?: true
+  certificateTemplateId?: true
 }
 
 export type CourseSumAggregateInputType = {
@@ -114,8 +191,12 @@ export type CourseSumAggregateInputType = {
   organization_id?: true
   categoryId?: true
   cover_asset_id?: true
+  estimatedMinutes?: true
   maxEnrollment?: true
   createdById?: true
+  questionnaireId?: true
+  mediaCourseId?: true
+  certificateTemplateId?: true
 }
 
 export type CourseMinAggregateInputType = {
@@ -126,6 +207,11 @@ export type CourseMinAggregateInputType = {
   courseCode?: true
   title?: true
   titleEn?: true
+  description?: true
+  outcomeLine?: true
+  language?: true
+  requiresApproval?: true
+  estimatedMinutes?: true
   level?: true
   publishStatus?: true
   visibility?: true
@@ -134,6 +220,21 @@ export type CourseMinAggregateInputType = {
   maxEnrollment?: true
   createdById?: true
   deletedAt?: true
+  questionnaireId?: true
+  mediaCourseId?: true
+  authoringType?: true
+  examCategoryKey?: true
+  authoringStatus?: true
+  authoringVisibility?: true
+  authoringApproval?: true
+  authoringCertificate?: true
+  autoApproveCertificate?: true
+  allowCertificatePrint?: true
+  certificateTemplateKey?: true
+  certificateTemplateId?: true
+  questionnaireSurveyKey?: true
+  compatAutoApprove?: true
+  coverImagePath?: true
 }
 
 export type CourseMaxAggregateInputType = {
@@ -144,6 +245,11 @@ export type CourseMaxAggregateInputType = {
   courseCode?: true
   title?: true
   titleEn?: true
+  description?: true
+  outcomeLine?: true
+  language?: true
+  requiresApproval?: true
+  estimatedMinutes?: true
   level?: true
   publishStatus?: true
   visibility?: true
@@ -152,6 +258,21 @@ export type CourseMaxAggregateInputType = {
   maxEnrollment?: true
   createdById?: true
   deletedAt?: true
+  questionnaireId?: true
+  mediaCourseId?: true
+  authoringType?: true
+  examCategoryKey?: true
+  authoringStatus?: true
+  authoringVisibility?: true
+  authoringApproval?: true
+  authoringCertificate?: true
+  autoApproveCertificate?: true
+  allowCertificatePrint?: true
+  certificateTemplateKey?: true
+  certificateTemplateId?: true
+  questionnaireSurveyKey?: true
+  compatAutoApprove?: true
+  coverImagePath?: true
 }
 
 export type CourseCountAggregateInputType = {
@@ -162,6 +283,12 @@ export type CourseCountAggregateInputType = {
   courseCode?: true
   title?: true
   titleEn?: true
+  description?: true
+  outcomeLine?: true
+  learningOutcomes?: true
+  language?: true
+  requiresApproval?: true
+  estimatedMinutes?: true
   level?: true
   publishStatus?: true
   visibility?: true
@@ -170,6 +297,25 @@ export type CourseCountAggregateInputType = {
   maxEnrollment?: true
   createdById?: true
   deletedAt?: true
+  questionnaireId?: true
+  mediaCourseId?: true
+  authoringType?: true
+  examCategoryKey?: true
+  authoringStatus?: true
+  authoringVisibility?: true
+  authoringApproval?: true
+  authoringCertificate?: true
+  autoApproveCertificate?: true
+  allowCertificatePrint?: true
+  certificateTemplateKey?: true
+  certificateTemplateId?: true
+  preTestConfig?: true
+  postTestConfig?: true
+  questionnaireSurveyKey?: true
+  registrationConfig?: true
+  compatAutoApprove?: true
+  compatSettings?: true
+  coverImagePath?: true
   _all?: true
 }
 
@@ -267,6 +413,12 @@ export type CourseGroupByOutputType = {
   courseCode: string
   title: string
   titleEn: string | null
+  description: string | null
+  outcomeLine: string | null
+  learningOutcomes: runtime.JsonValue | null
+  language: string
+  requiresApproval: boolean
+  estimatedMinutes: number | null
   level: $Enums.courses_level
   publishStatus: $Enums.courses_publish_status
   visibility: $Enums.courses_visibility
@@ -275,6 +427,25 @@ export type CourseGroupByOutputType = {
   maxEnrollment: number | null
   createdById: bigint | null
   deletedAt: Date | null
+  questionnaireId: bigint | null
+  mediaCourseId: bigint | null
+  authoringType: $Enums.course_authoring_type | null
+  examCategoryKey: string | null
+  authoringStatus: $Enums.course_authoring_status | null
+  authoringVisibility: $Enums.course_authoring_visibility | null
+  authoringApproval: $Enums.course_authoring_approval | null
+  authoringCertificate: $Enums.course_authoring_certificate | null
+  autoApproveCertificate: boolean | null
+  allowCertificatePrint: boolean | null
+  certificateTemplateKey: string | null
+  certificateTemplateId: bigint | null
+  preTestConfig: runtime.JsonValue | null
+  postTestConfig: runtime.JsonValue | null
+  questionnaireSurveyKey: string | null
+  registrationConfig: runtime.JsonValue | null
+  compatAutoApprove: boolean | null
+  compatSettings: runtime.JsonValue | null
+  coverImagePath: string | null
   _count: CourseCountAggregateOutputType | null
   _avg: CourseAvgAggregateOutputType | null
   _sum: CourseSumAggregateOutputType | null
@@ -282,7 +453,7 @@ export type CourseGroupByOutputType = {
   _max: CourseMaxAggregateOutputType | null
 }
 
-type GetCourseGroupByPayload<T extends CourseGroupByArgs> = Prisma.PrismaPromise<
+export type GetCourseGroupByPayload<T extends CourseGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<CourseGroupByOutputType, T['by']> &
       {
@@ -308,6 +479,12 @@ export type CourseWhereInput = {
   courseCode?: Prisma.StringFilter<"Course"> | string
   title?: Prisma.StringFilter<"Course"> | string
   titleEn?: Prisma.StringNullableFilter<"Course"> | string | null
+  description?: Prisma.StringNullableFilter<"Course"> | string | null
+  outcomeLine?: Prisma.StringNullableFilter<"Course"> | string | null
+  learningOutcomes?: Prisma.JsonNullableFilter<"Course">
+  language?: Prisma.StringFilter<"Course"> | string
+  requiresApproval?: Prisma.BoolFilter<"Course"> | boolean
+  estimatedMinutes?: Prisma.IntNullableFilter<"Course"> | number | null
   level?: Prisma.Enumcourses_levelFilter<"Course"> | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFilter<"Course"> | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFilter<"Course"> | $Enums.courses_visibility
@@ -316,6 +493,25 @@ export type CourseWhereInput = {
   maxEnrollment?: Prisma.IntNullableFilter<"Course"> | number | null
   createdById?: Prisma.BigIntNullableFilter<"Course"> | bigint | number | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Course"> | Date | string | null
+  questionnaireId?: Prisma.BigIntNullableFilter<"Course"> | bigint | number | null
+  mediaCourseId?: Prisma.BigIntNullableFilter<"Course"> | bigint | number | null
+  authoringType?: Prisma.Enumcourse_authoring_typeNullableFilter<"Course"> | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.StringNullableFilter<"Course"> | string | null
+  authoringStatus?: Prisma.Enumcourse_authoring_statusNullableFilter<"Course"> | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.Enumcourse_authoring_visibilityNullableFilter<"Course"> | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.Enumcourse_authoring_approvalNullableFilter<"Course"> | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.Enumcourse_authoring_certificateNullableFilter<"Course"> | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.BoolNullableFilter<"Course"> | boolean | null
+  allowCertificatePrint?: Prisma.BoolNullableFilter<"Course"> | boolean | null
+  certificateTemplateKey?: Prisma.StringNullableFilter<"Course"> | string | null
+  certificateTemplateId?: Prisma.BigIntNullableFilter<"Course"> | bigint | number | null
+  preTestConfig?: Prisma.JsonNullableFilter<"Course">
+  postTestConfig?: Prisma.JsonNullableFilter<"Course">
+  questionnaireSurveyKey?: Prisma.StringNullableFilter<"Course"> | string | null
+  registrationConfig?: Prisma.JsonNullableFilter<"Course">
+  compatAutoApprove?: Prisma.BoolNullableFilter<"Course"> | boolean | null
+  compatSettings?: Prisma.JsonNullableFilter<"Course">
+  coverImagePath?: Prisma.StringNullableFilter<"Course"> | string | null
   cohorts?: Prisma.CohortsListRelationFilter
   course_departments?: Prisma.Course_departmentsListRelationFilter
   course_instructors?: Prisma.CourseInstructorListRelationFilter
@@ -330,6 +526,13 @@ export type CourseWhereInput = {
   learning_path_courses?: Prisma.Learning_path_coursesListRelationFilter
   quizzes?: Prisma.QuizListRelationFilter
   sections?: Prisma.SectionListRelationFilter
+  mediaCourse?: Prisma.XOR<Prisma.MediaCourseNullableScalarRelationFilter, Prisma.MediaCourseWhereInput> | null
+  learnerNotes?: Prisma.LearnerNoteListRelationFilter
+  questionnaire?: Prisma.XOR<Prisma.QuestionnaireNullableScalarRelationFilter, Prisma.QuestionnaireWhereInput> | null
+  questionnaireResponses?: Prisma.QuestionnaireResponseListRelationFilter
+  certificateTemplate?: Prisma.XOR<Prisma.CertificateTemplateNullableScalarRelationFilter, Prisma.CertificateTemplateWhereInput> | null
+  bookBindings?: Prisma.BookCourseListRelationFilter
+  lessonPackages?: Prisma.LessonPackageListRelationFilter
 }
 
 export type CourseOrderByWithRelationInput = {
@@ -340,6 +543,12 @@ export type CourseOrderByWithRelationInput = {
   courseCode?: Prisma.SortOrder
   title?: Prisma.SortOrder
   titleEn?: Prisma.SortOrderInput | Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
+  outcomeLine?: Prisma.SortOrderInput | Prisma.SortOrder
+  learningOutcomes?: Prisma.SortOrderInput | Prisma.SortOrder
+  language?: Prisma.SortOrder
+  requiresApproval?: Prisma.SortOrder
+  estimatedMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
   level?: Prisma.SortOrder
   publishStatus?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
@@ -348,6 +557,25 @@ export type CourseOrderByWithRelationInput = {
   maxEnrollment?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  questionnaireId?: Prisma.SortOrderInput | Prisma.SortOrder
+  mediaCourseId?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringType?: Prisma.SortOrderInput | Prisma.SortOrder
+  examCategoryKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringVisibility?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringApproval?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringCertificate?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoApproveCertificate?: Prisma.SortOrderInput | Prisma.SortOrder
+  allowCertificatePrint?: Prisma.SortOrderInput | Prisma.SortOrder
+  certificateTemplateKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  certificateTemplateId?: Prisma.SortOrderInput | Prisma.SortOrder
+  preTestConfig?: Prisma.SortOrderInput | Prisma.SortOrder
+  postTestConfig?: Prisma.SortOrderInput | Prisma.SortOrder
+  questionnaireSurveyKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  registrationConfig?: Prisma.SortOrderInput | Prisma.SortOrder
+  compatAutoApprove?: Prisma.SortOrderInput | Prisma.SortOrder
+  compatSettings?: Prisma.SortOrderInput | Prisma.SortOrder
+  coverImagePath?: Prisma.SortOrderInput | Prisma.SortOrder
   cohorts?: Prisma.cohortsOrderByRelationAggregateInput
   course_departments?: Prisma.course_departmentsOrderByRelationAggregateInput
   course_instructors?: Prisma.CourseInstructorOrderByRelationAggregateInput
@@ -362,11 +590,19 @@ export type CourseOrderByWithRelationInput = {
   learning_path_courses?: Prisma.learning_path_coursesOrderByRelationAggregateInput
   quizzes?: Prisma.QuizOrderByRelationAggregateInput
   sections?: Prisma.SectionOrderByRelationAggregateInput
+  mediaCourse?: Prisma.MediaCourseOrderByWithRelationInput
+  learnerNotes?: Prisma.LearnerNoteOrderByRelationAggregateInput
+  questionnaire?: Prisma.QuestionnaireOrderByWithRelationInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseOrderByRelationAggregateInput
+  certificateTemplate?: Prisma.CertificateTemplateOrderByWithRelationInput
+  bookBindings?: Prisma.BookCourseOrderByRelationAggregateInput
+  lessonPackages?: Prisma.LessonPackageOrderByRelationAggregateInput
   _relevance?: Prisma.CourseOrderByRelevanceInput
 }
 
 export type CourseWhereUniqueInput = Prisma.AtLeast<{
   id?: bigint | number
+  mediaCourseId?: bigint | number
   id_organization_id?: Prisma.CourseIdOrganization_idCompoundUniqueInput
   organization_id_courseCode?: Prisma.CourseOrganization_idCourseCodeCompoundUniqueInput
   AND?: Prisma.CourseWhereInput | Prisma.CourseWhereInput[]
@@ -378,6 +614,12 @@ export type CourseWhereUniqueInput = Prisma.AtLeast<{
   courseCode?: Prisma.StringFilter<"Course"> | string
   title?: Prisma.StringFilter<"Course"> | string
   titleEn?: Prisma.StringNullableFilter<"Course"> | string | null
+  description?: Prisma.StringNullableFilter<"Course"> | string | null
+  outcomeLine?: Prisma.StringNullableFilter<"Course"> | string | null
+  learningOutcomes?: Prisma.JsonNullableFilter<"Course">
+  language?: Prisma.StringFilter<"Course"> | string
+  requiresApproval?: Prisma.BoolFilter<"Course"> | boolean
+  estimatedMinutes?: Prisma.IntNullableFilter<"Course"> | number | null
   level?: Prisma.Enumcourses_levelFilter<"Course"> | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFilter<"Course"> | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFilter<"Course"> | $Enums.courses_visibility
@@ -386,6 +628,24 @@ export type CourseWhereUniqueInput = Prisma.AtLeast<{
   maxEnrollment?: Prisma.IntNullableFilter<"Course"> | number | null
   createdById?: Prisma.BigIntNullableFilter<"Course"> | bigint | number | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Course"> | Date | string | null
+  questionnaireId?: Prisma.BigIntNullableFilter<"Course"> | bigint | number | null
+  authoringType?: Prisma.Enumcourse_authoring_typeNullableFilter<"Course"> | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.StringNullableFilter<"Course"> | string | null
+  authoringStatus?: Prisma.Enumcourse_authoring_statusNullableFilter<"Course"> | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.Enumcourse_authoring_visibilityNullableFilter<"Course"> | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.Enumcourse_authoring_approvalNullableFilter<"Course"> | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.Enumcourse_authoring_certificateNullableFilter<"Course"> | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.BoolNullableFilter<"Course"> | boolean | null
+  allowCertificatePrint?: Prisma.BoolNullableFilter<"Course"> | boolean | null
+  certificateTemplateKey?: Prisma.StringNullableFilter<"Course"> | string | null
+  certificateTemplateId?: Prisma.BigIntNullableFilter<"Course"> | bigint | number | null
+  preTestConfig?: Prisma.JsonNullableFilter<"Course">
+  postTestConfig?: Prisma.JsonNullableFilter<"Course">
+  questionnaireSurveyKey?: Prisma.StringNullableFilter<"Course"> | string | null
+  registrationConfig?: Prisma.JsonNullableFilter<"Course">
+  compatAutoApprove?: Prisma.BoolNullableFilter<"Course"> | boolean | null
+  compatSettings?: Prisma.JsonNullableFilter<"Course">
+  coverImagePath?: Prisma.StringNullableFilter<"Course"> | string | null
   cohorts?: Prisma.CohortsListRelationFilter
   course_departments?: Prisma.Course_departmentsListRelationFilter
   course_instructors?: Prisma.CourseInstructorListRelationFilter
@@ -400,7 +660,14 @@ export type CourseWhereUniqueInput = Prisma.AtLeast<{
   learning_path_courses?: Prisma.Learning_path_coursesListRelationFilter
   quizzes?: Prisma.QuizListRelationFilter
   sections?: Prisma.SectionListRelationFilter
-}, "id" | "id_organization_id" | "organization_id_courseCode">
+  mediaCourse?: Prisma.XOR<Prisma.MediaCourseNullableScalarRelationFilter, Prisma.MediaCourseWhereInput> | null
+  learnerNotes?: Prisma.LearnerNoteListRelationFilter
+  questionnaire?: Prisma.XOR<Prisma.QuestionnaireNullableScalarRelationFilter, Prisma.QuestionnaireWhereInput> | null
+  questionnaireResponses?: Prisma.QuestionnaireResponseListRelationFilter
+  certificateTemplate?: Prisma.XOR<Prisma.CertificateTemplateNullableScalarRelationFilter, Prisma.CertificateTemplateWhereInput> | null
+  bookBindings?: Prisma.BookCourseListRelationFilter
+  lessonPackages?: Prisma.LessonPackageListRelationFilter
+}, "id" | "mediaCourseId" | "id_organization_id" | "organization_id_courseCode">
 
 export type CourseOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -410,6 +677,12 @@ export type CourseOrderByWithAggregationInput = {
   courseCode?: Prisma.SortOrder
   title?: Prisma.SortOrder
   titleEn?: Prisma.SortOrderInput | Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
+  outcomeLine?: Prisma.SortOrderInput | Prisma.SortOrder
+  learningOutcomes?: Prisma.SortOrderInput | Prisma.SortOrder
+  language?: Prisma.SortOrder
+  requiresApproval?: Prisma.SortOrder
+  estimatedMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
   level?: Prisma.SortOrder
   publishStatus?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
@@ -418,6 +691,25 @@ export type CourseOrderByWithAggregationInput = {
   maxEnrollment?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  questionnaireId?: Prisma.SortOrderInput | Prisma.SortOrder
+  mediaCourseId?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringType?: Prisma.SortOrderInput | Prisma.SortOrder
+  examCategoryKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringVisibility?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringApproval?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringCertificate?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoApproveCertificate?: Prisma.SortOrderInput | Prisma.SortOrder
+  allowCertificatePrint?: Prisma.SortOrderInput | Prisma.SortOrder
+  certificateTemplateKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  certificateTemplateId?: Prisma.SortOrderInput | Prisma.SortOrder
+  preTestConfig?: Prisma.SortOrderInput | Prisma.SortOrder
+  postTestConfig?: Prisma.SortOrderInput | Prisma.SortOrder
+  questionnaireSurveyKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  registrationConfig?: Prisma.SortOrderInput | Prisma.SortOrder
+  compatAutoApprove?: Prisma.SortOrderInput | Prisma.SortOrder
+  compatSettings?: Prisma.SortOrderInput | Prisma.SortOrder
+  coverImagePath?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.CourseCountOrderByAggregateInput
   _avg?: Prisma.CourseAvgOrderByAggregateInput
   _max?: Prisma.CourseMaxOrderByAggregateInput
@@ -436,6 +728,12 @@ export type CourseScalarWhereWithAggregatesInput = {
   courseCode?: Prisma.StringWithAggregatesFilter<"Course"> | string
   title?: Prisma.StringWithAggregatesFilter<"Course"> | string
   titleEn?: Prisma.StringNullableWithAggregatesFilter<"Course"> | string | null
+  description?: Prisma.StringNullableWithAggregatesFilter<"Course"> | string | null
+  outcomeLine?: Prisma.StringNullableWithAggregatesFilter<"Course"> | string | null
+  learningOutcomes?: Prisma.JsonNullableWithAggregatesFilter<"Course">
+  language?: Prisma.StringWithAggregatesFilter<"Course"> | string
+  requiresApproval?: Prisma.BoolWithAggregatesFilter<"Course"> | boolean
+  estimatedMinutes?: Prisma.IntNullableWithAggregatesFilter<"Course"> | number | null
   level?: Prisma.Enumcourses_levelWithAggregatesFilter<"Course"> | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusWithAggregatesFilter<"Course"> | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityWithAggregatesFilter<"Course"> | $Enums.courses_visibility
@@ -444,6 +742,25 @@ export type CourseScalarWhereWithAggregatesInput = {
   maxEnrollment?: Prisma.IntNullableWithAggregatesFilter<"Course"> | number | null
   createdById?: Prisma.BigIntNullableWithAggregatesFilter<"Course"> | bigint | number | null
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Course"> | Date | string | null
+  questionnaireId?: Prisma.BigIntNullableWithAggregatesFilter<"Course"> | bigint | number | null
+  mediaCourseId?: Prisma.BigIntNullableWithAggregatesFilter<"Course"> | bigint | number | null
+  authoringType?: Prisma.Enumcourse_authoring_typeNullableWithAggregatesFilter<"Course"> | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.StringNullableWithAggregatesFilter<"Course"> | string | null
+  authoringStatus?: Prisma.Enumcourse_authoring_statusNullableWithAggregatesFilter<"Course"> | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.Enumcourse_authoring_visibilityNullableWithAggregatesFilter<"Course"> | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.Enumcourse_authoring_approvalNullableWithAggregatesFilter<"Course"> | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.Enumcourse_authoring_certificateNullableWithAggregatesFilter<"Course"> | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.BoolNullableWithAggregatesFilter<"Course"> | boolean | null
+  allowCertificatePrint?: Prisma.BoolNullableWithAggregatesFilter<"Course"> | boolean | null
+  certificateTemplateKey?: Prisma.StringNullableWithAggregatesFilter<"Course"> | string | null
+  certificateTemplateId?: Prisma.BigIntNullableWithAggregatesFilter<"Course"> | bigint | number | null
+  preTestConfig?: Prisma.JsonNullableWithAggregatesFilter<"Course">
+  postTestConfig?: Prisma.JsonNullableWithAggregatesFilter<"Course">
+  questionnaireSurveyKey?: Prisma.StringNullableWithAggregatesFilter<"Course"> | string | null
+  registrationConfig?: Prisma.JsonNullableWithAggregatesFilter<"Course">
+  compatAutoApprove?: Prisma.BoolNullableWithAggregatesFilter<"Course"> | boolean | null
+  compatSettings?: Prisma.JsonNullableWithAggregatesFilter<"Course">
+  coverImagePath?: Prisma.StringNullableWithAggregatesFilter<"Course"> | string | null
 }
 
 export type CourseCreateInput = {
@@ -451,6 +768,12 @@ export type CourseCreateInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -458,6 +781,22 @@ export type CourseCreateInput = {
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
@@ -472,6 +811,13 @@ export type CourseCreateInput = {
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateInput = {
@@ -482,6 +828,12 @@ export type CourseUncheckedCreateInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -490,6 +842,25 @@ export type CourseUncheckedCreateInput = {
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
@@ -500,6 +871,10 @@ export type CourseUncheckedCreateInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUpdateInput = {
@@ -507,6 +882,12 @@ export type CourseUpdateInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -514,6 +895,22 @@ export type CourseUpdateInput = {
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
@@ -528,6 +925,13 @@ export type CourseUpdateInput = {
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateInput = {
@@ -538,6 +942,12 @@ export type CourseUncheckedUpdateInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -546,6 +956,25 @@ export type CourseUncheckedUpdateInput = {
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
@@ -556,6 +985,10 @@ export type CourseUncheckedUpdateInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateManyInput = {
@@ -566,6 +999,12 @@ export type CourseCreateManyInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -574,6 +1013,25 @@ export type CourseCreateManyInput = {
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
 }
 
 export type CourseUpdateManyMutationInput = {
@@ -581,6 +1039,12 @@ export type CourseUpdateManyMutationInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -588,6 +1052,22 @@ export type CourseUpdateManyMutationInput = {
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CourseUncheckedUpdateManyInput = {
@@ -598,6 +1078,12 @@ export type CourseUncheckedUpdateManyInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -606,6 +1092,25 @@ export type CourseUncheckedUpdateManyInput = {
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CourseListRelationFilter = {
@@ -642,6 +1147,12 @@ export type CourseCountOrderByAggregateInput = {
   courseCode?: Prisma.SortOrder
   title?: Prisma.SortOrder
   titleEn?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  outcomeLine?: Prisma.SortOrder
+  learningOutcomes?: Prisma.SortOrder
+  language?: Prisma.SortOrder
+  requiresApproval?: Prisma.SortOrder
+  estimatedMinutes?: Prisma.SortOrder
   level?: Prisma.SortOrder
   publishStatus?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
@@ -650,6 +1161,25 @@ export type CourseCountOrderByAggregateInput = {
   maxEnrollment?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  questionnaireId?: Prisma.SortOrder
+  mediaCourseId?: Prisma.SortOrder
+  authoringType?: Prisma.SortOrder
+  examCategoryKey?: Prisma.SortOrder
+  authoringStatus?: Prisma.SortOrder
+  authoringVisibility?: Prisma.SortOrder
+  authoringApproval?: Prisma.SortOrder
+  authoringCertificate?: Prisma.SortOrder
+  autoApproveCertificate?: Prisma.SortOrder
+  allowCertificatePrint?: Prisma.SortOrder
+  certificateTemplateKey?: Prisma.SortOrder
+  certificateTemplateId?: Prisma.SortOrder
+  preTestConfig?: Prisma.SortOrder
+  postTestConfig?: Prisma.SortOrder
+  questionnaireSurveyKey?: Prisma.SortOrder
+  registrationConfig?: Prisma.SortOrder
+  compatAutoApprove?: Prisma.SortOrder
+  compatSettings?: Prisma.SortOrder
+  coverImagePath?: Prisma.SortOrder
 }
 
 export type CourseAvgOrderByAggregateInput = {
@@ -657,8 +1187,12 @@ export type CourseAvgOrderByAggregateInput = {
   organization_id?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   cover_asset_id?: Prisma.SortOrder
+  estimatedMinutes?: Prisma.SortOrder
   maxEnrollment?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  questionnaireId?: Prisma.SortOrder
+  mediaCourseId?: Prisma.SortOrder
+  certificateTemplateId?: Prisma.SortOrder
 }
 
 export type CourseMaxOrderByAggregateInput = {
@@ -669,6 +1203,11 @@ export type CourseMaxOrderByAggregateInput = {
   courseCode?: Prisma.SortOrder
   title?: Prisma.SortOrder
   titleEn?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  outcomeLine?: Prisma.SortOrder
+  language?: Prisma.SortOrder
+  requiresApproval?: Prisma.SortOrder
+  estimatedMinutes?: Prisma.SortOrder
   level?: Prisma.SortOrder
   publishStatus?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
@@ -677,6 +1216,21 @@ export type CourseMaxOrderByAggregateInput = {
   maxEnrollment?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  questionnaireId?: Prisma.SortOrder
+  mediaCourseId?: Prisma.SortOrder
+  authoringType?: Prisma.SortOrder
+  examCategoryKey?: Prisma.SortOrder
+  authoringStatus?: Prisma.SortOrder
+  authoringVisibility?: Prisma.SortOrder
+  authoringApproval?: Prisma.SortOrder
+  authoringCertificate?: Prisma.SortOrder
+  autoApproveCertificate?: Prisma.SortOrder
+  allowCertificatePrint?: Prisma.SortOrder
+  certificateTemplateKey?: Prisma.SortOrder
+  certificateTemplateId?: Prisma.SortOrder
+  questionnaireSurveyKey?: Prisma.SortOrder
+  compatAutoApprove?: Prisma.SortOrder
+  coverImagePath?: Prisma.SortOrder
 }
 
 export type CourseMinOrderByAggregateInput = {
@@ -687,6 +1241,11 @@ export type CourseMinOrderByAggregateInput = {
   courseCode?: Prisma.SortOrder
   title?: Prisma.SortOrder
   titleEn?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  outcomeLine?: Prisma.SortOrder
+  language?: Prisma.SortOrder
+  requiresApproval?: Prisma.SortOrder
+  estimatedMinutes?: Prisma.SortOrder
   level?: Prisma.SortOrder
   publishStatus?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
@@ -695,6 +1254,21 @@ export type CourseMinOrderByAggregateInput = {
   maxEnrollment?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  questionnaireId?: Prisma.SortOrder
+  mediaCourseId?: Prisma.SortOrder
+  authoringType?: Prisma.SortOrder
+  examCategoryKey?: Prisma.SortOrder
+  authoringStatus?: Prisma.SortOrder
+  authoringVisibility?: Prisma.SortOrder
+  authoringApproval?: Prisma.SortOrder
+  authoringCertificate?: Prisma.SortOrder
+  autoApproveCertificate?: Prisma.SortOrder
+  allowCertificatePrint?: Prisma.SortOrder
+  certificateTemplateKey?: Prisma.SortOrder
+  certificateTemplateId?: Prisma.SortOrder
+  questionnaireSurveyKey?: Prisma.SortOrder
+  compatAutoApprove?: Prisma.SortOrder
+  coverImagePath?: Prisma.SortOrder
 }
 
 export type CourseSumOrderByAggregateInput = {
@@ -702,8 +1276,17 @@ export type CourseSumOrderByAggregateInput = {
   organization_id?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   cover_asset_id?: Prisma.SortOrder
+  estimatedMinutes?: Prisma.SortOrder
   maxEnrollment?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  questionnaireId?: Prisma.SortOrder
+  mediaCourseId?: Prisma.SortOrder
+  certificateTemplateId?: Prisma.SortOrder
+}
+
+export type CourseNullableScalarRelationFilter = {
+  is?: Prisma.CourseWhereInput | null
+  isNot?: Prisma.CourseWhereInput | null
 }
 
 export type CourseScalarRelationFilter = {
@@ -795,8 +1378,12 @@ export type CourseUncheckedUpdateManyWithoutCategoriesNestedInput = {
   deleteMany?: Prisma.CourseScalarWhereInput | Prisma.CourseScalarWhereInput[]
 }
 
-export type Enumcourses_levelFieldUpdateOperationsInput = {
-  set?: $Enums.courses_level
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type Enumcourses_publish_statusFieldUpdateOperationsInput = {
@@ -811,12 +1398,74 @@ export type Enumcourses_certificate_modeFieldUpdateOperationsInput = {
   set?: $Enums.courses_certificate_mode
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
+export type NullableEnumcourse_authoring_typeFieldUpdateOperationsInput = {
+  set?: $Enums.course_authoring_type | null
+}
+
+export type NullableEnumcourse_authoring_statusFieldUpdateOperationsInput = {
+  set?: $Enums.course_authoring_status | null
+}
+
+export type NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput = {
+  set?: $Enums.course_authoring_visibility | null
+}
+
+export type NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput = {
+  set?: $Enums.course_authoring_approval | null
+}
+
+export type NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput = {
+  set?: $Enums.course_authoring_certificate | null
+}
+
+export type NullableBoolFieldUpdateOperationsInput = {
+  set?: boolean | null
+}
+
+export type CourseCreateNestedOneWithoutMediaCourseInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutMediaCourseInput, Prisma.CourseUncheckedCreateWithoutMediaCourseInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutMediaCourseInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUncheckedCreateNestedOneWithoutMediaCourseInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutMediaCourseInput, Prisma.CourseUncheckedCreateWithoutMediaCourseInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutMediaCourseInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneWithoutMediaCourseNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutMediaCourseInput, Prisma.CourseUncheckedCreateWithoutMediaCourseInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutMediaCourseInput
+  upsert?: Prisma.CourseUpsertWithoutMediaCourseInput
+  disconnect?: Prisma.CourseWhereInput | boolean
+  delete?: Prisma.CourseWhereInput | boolean
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutMediaCourseInput, Prisma.CourseUpdateWithoutMediaCourseInput>, Prisma.CourseUncheckedUpdateWithoutMediaCourseInput>
+}
+
+export type CourseUncheckedUpdateOneWithoutMediaCourseNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutMediaCourseInput, Prisma.CourseUncheckedCreateWithoutMediaCourseInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutMediaCourseInput
+  upsert?: Prisma.CourseUpsertWithoutMediaCourseInput
+  disconnect?: Prisma.CourseWhereInput | boolean
+  delete?: Prisma.CourseWhereInput | boolean
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutMediaCourseInput, Prisma.CourseUpdateWithoutMediaCourseInput>, Prisma.CourseUncheckedUpdateWithoutMediaCourseInput>
+}
+
+export type CourseCreateNestedOneWithoutLearnerNotesInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutLearnerNotesInput, Prisma.CourseUncheckedCreateWithoutLearnerNotesInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutLearnerNotesInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutLearnerNotesNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutLearnerNotesInput, Prisma.CourseUncheckedCreateWithoutLearnerNotesInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutLearnerNotesInput
+  upsert?: Prisma.CourseUpsertWithoutLearnerNotesInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutLearnerNotesInput, Prisma.CourseUpdateWithoutLearnerNotesInput>, Prisma.CourseUncheckedUpdateWithoutLearnerNotesInput>
 }
 
 export type CourseCreateNestedOneWithoutCourse_instructorsInput = {
@@ -931,6 +1580,34 @@ export type CourseUpdateOneRequiredWithoutSectionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutSectionsInput, Prisma.CourseUpdateWithoutSectionsInput>, Prisma.CourseUncheckedUpdateWithoutSectionsInput>
 }
 
+export type CourseCreateNestedOneWithoutBookBindingsInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutBookBindingsInput, Prisma.CourseUncheckedCreateWithoutBookBindingsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutBookBindingsInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutBookBindingsNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutBookBindingsInput, Prisma.CourseUncheckedCreateWithoutBookBindingsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutBookBindingsInput
+  upsert?: Prisma.CourseUpsertWithoutBookBindingsInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutBookBindingsInput, Prisma.CourseUpdateWithoutBookBindingsInput>, Prisma.CourseUncheckedUpdateWithoutBookBindingsInput>
+}
+
+export type CourseCreateNestedOneWithoutLessonPackagesInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutLessonPackagesInput, Prisma.CourseUncheckedCreateWithoutLessonPackagesInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutLessonPackagesInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutLessonPackagesNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutLessonPackagesInput, Prisma.CourseUncheckedCreateWithoutLessonPackagesInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutLessonPackagesInput
+  upsert?: Prisma.CourseUpsertWithoutLessonPackagesInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutLessonPackagesInput, Prisma.CourseUpdateWithoutLessonPackagesInput>, Prisma.CourseUncheckedUpdateWithoutLessonPackagesInput>
+}
+
 export type CourseCreateNestedOneWithoutEnrollmentsInput = {
   create?: Prisma.XOR<Prisma.CourseCreateWithoutEnrollmentsInput, Prisma.CourseUncheckedCreateWithoutEnrollmentsInput>
   connectOrCreate?: Prisma.CourseCreateOrConnectWithoutEnrollmentsInput
@@ -957,6 +1634,104 @@ export type CourseUpdateOneRequiredWithoutQuizzesNestedInput = {
   upsert?: Prisma.CourseUpsertWithoutQuizzesInput
   connect?: Prisma.CourseWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutQuizzesInput, Prisma.CourseUpdateWithoutQuizzesInput>, Prisma.CourseUncheckedUpdateWithoutQuizzesInput>
+}
+
+export type CourseCreateNestedManyWithoutCertificateTemplateInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutCertificateTemplateInput, Prisma.CourseUncheckedCreateWithoutCertificateTemplateInput> | Prisma.CourseCreateWithoutCertificateTemplateInput[] | Prisma.CourseUncheckedCreateWithoutCertificateTemplateInput[]
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutCertificateTemplateInput | Prisma.CourseCreateOrConnectWithoutCertificateTemplateInput[]
+  createMany?: Prisma.CourseCreateManyCertificateTemplateInputEnvelope
+  connect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+}
+
+export type CourseUncheckedCreateNestedManyWithoutCertificateTemplateInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutCertificateTemplateInput, Prisma.CourseUncheckedCreateWithoutCertificateTemplateInput> | Prisma.CourseCreateWithoutCertificateTemplateInput[] | Prisma.CourseUncheckedCreateWithoutCertificateTemplateInput[]
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutCertificateTemplateInput | Prisma.CourseCreateOrConnectWithoutCertificateTemplateInput[]
+  createMany?: Prisma.CourseCreateManyCertificateTemplateInputEnvelope
+  connect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+}
+
+export type CourseUpdateManyWithoutCertificateTemplateNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutCertificateTemplateInput, Prisma.CourseUncheckedCreateWithoutCertificateTemplateInput> | Prisma.CourseCreateWithoutCertificateTemplateInput[] | Prisma.CourseUncheckedCreateWithoutCertificateTemplateInput[]
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutCertificateTemplateInput | Prisma.CourseCreateOrConnectWithoutCertificateTemplateInput[]
+  upsert?: Prisma.CourseUpsertWithWhereUniqueWithoutCertificateTemplateInput | Prisma.CourseUpsertWithWhereUniqueWithoutCertificateTemplateInput[]
+  createMany?: Prisma.CourseCreateManyCertificateTemplateInputEnvelope
+  set?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  disconnect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  delete?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  connect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  update?: Prisma.CourseUpdateWithWhereUniqueWithoutCertificateTemplateInput | Prisma.CourseUpdateWithWhereUniqueWithoutCertificateTemplateInput[]
+  updateMany?: Prisma.CourseUpdateManyWithWhereWithoutCertificateTemplateInput | Prisma.CourseUpdateManyWithWhereWithoutCertificateTemplateInput[]
+  deleteMany?: Prisma.CourseScalarWhereInput | Prisma.CourseScalarWhereInput[]
+}
+
+export type CourseUncheckedUpdateManyWithoutCertificateTemplateNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutCertificateTemplateInput, Prisma.CourseUncheckedCreateWithoutCertificateTemplateInput> | Prisma.CourseCreateWithoutCertificateTemplateInput[] | Prisma.CourseUncheckedCreateWithoutCertificateTemplateInput[]
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutCertificateTemplateInput | Prisma.CourseCreateOrConnectWithoutCertificateTemplateInput[]
+  upsert?: Prisma.CourseUpsertWithWhereUniqueWithoutCertificateTemplateInput | Prisma.CourseUpsertWithWhereUniqueWithoutCertificateTemplateInput[]
+  createMany?: Prisma.CourseCreateManyCertificateTemplateInputEnvelope
+  set?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  disconnect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  delete?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  connect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  update?: Prisma.CourseUpdateWithWhereUniqueWithoutCertificateTemplateInput | Prisma.CourseUpdateWithWhereUniqueWithoutCertificateTemplateInput[]
+  updateMany?: Prisma.CourseUpdateManyWithWhereWithoutCertificateTemplateInput | Prisma.CourseUpdateManyWithWhereWithoutCertificateTemplateInput[]
+  deleteMany?: Prisma.CourseScalarWhereInput | Prisma.CourseScalarWhereInput[]
+}
+
+export type CourseCreateNestedManyWithoutQuestionnaireInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutQuestionnaireInput, Prisma.CourseUncheckedCreateWithoutQuestionnaireInput> | Prisma.CourseCreateWithoutQuestionnaireInput[] | Prisma.CourseUncheckedCreateWithoutQuestionnaireInput[]
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutQuestionnaireInput | Prisma.CourseCreateOrConnectWithoutQuestionnaireInput[]
+  createMany?: Prisma.CourseCreateManyQuestionnaireInputEnvelope
+  connect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+}
+
+export type CourseUncheckedCreateNestedManyWithoutQuestionnaireInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutQuestionnaireInput, Prisma.CourseUncheckedCreateWithoutQuestionnaireInput> | Prisma.CourseCreateWithoutQuestionnaireInput[] | Prisma.CourseUncheckedCreateWithoutQuestionnaireInput[]
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutQuestionnaireInput | Prisma.CourseCreateOrConnectWithoutQuestionnaireInput[]
+  createMany?: Prisma.CourseCreateManyQuestionnaireInputEnvelope
+  connect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+}
+
+export type CourseUpdateManyWithoutQuestionnaireNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutQuestionnaireInput, Prisma.CourseUncheckedCreateWithoutQuestionnaireInput> | Prisma.CourseCreateWithoutQuestionnaireInput[] | Prisma.CourseUncheckedCreateWithoutQuestionnaireInput[]
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutQuestionnaireInput | Prisma.CourseCreateOrConnectWithoutQuestionnaireInput[]
+  upsert?: Prisma.CourseUpsertWithWhereUniqueWithoutQuestionnaireInput | Prisma.CourseUpsertWithWhereUniqueWithoutQuestionnaireInput[]
+  createMany?: Prisma.CourseCreateManyQuestionnaireInputEnvelope
+  set?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  disconnect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  delete?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  connect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  update?: Prisma.CourseUpdateWithWhereUniqueWithoutQuestionnaireInput | Prisma.CourseUpdateWithWhereUniqueWithoutQuestionnaireInput[]
+  updateMany?: Prisma.CourseUpdateManyWithWhereWithoutQuestionnaireInput | Prisma.CourseUpdateManyWithWhereWithoutQuestionnaireInput[]
+  deleteMany?: Prisma.CourseScalarWhereInput | Prisma.CourseScalarWhereInput[]
+}
+
+export type CourseUncheckedUpdateManyWithoutQuestionnaireNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutQuestionnaireInput, Prisma.CourseUncheckedCreateWithoutQuestionnaireInput> | Prisma.CourseCreateWithoutQuestionnaireInput[] | Prisma.CourseUncheckedCreateWithoutQuestionnaireInput[]
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutQuestionnaireInput | Prisma.CourseCreateOrConnectWithoutQuestionnaireInput[]
+  upsert?: Prisma.CourseUpsertWithWhereUniqueWithoutQuestionnaireInput | Prisma.CourseUpsertWithWhereUniqueWithoutQuestionnaireInput[]
+  createMany?: Prisma.CourseCreateManyQuestionnaireInputEnvelope
+  set?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  disconnect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  delete?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  connect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  update?: Prisma.CourseUpdateWithWhereUniqueWithoutQuestionnaireInput | Prisma.CourseUpdateWithWhereUniqueWithoutQuestionnaireInput[]
+  updateMany?: Prisma.CourseUpdateManyWithWhereWithoutQuestionnaireInput | Prisma.CourseUpdateManyWithWhereWithoutQuestionnaireInput[]
+  deleteMany?: Prisma.CourseScalarWhereInput | Prisma.CourseScalarWhereInput[]
+}
+
+export type CourseCreateNestedOneWithoutQuestionnaireResponsesInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutQuestionnaireResponsesInput, Prisma.CourseUncheckedCreateWithoutQuestionnaireResponsesInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutQuestionnaireResponsesInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutQuestionnaireResponsesNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutQuestionnaireResponsesInput, Prisma.CourseUncheckedCreateWithoutQuestionnaireResponsesInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutQuestionnaireResponsesInput
+  upsert?: Prisma.CourseUpsertWithoutQuestionnaireResponsesInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutQuestionnaireResponsesInput, Prisma.CourseUpdateWithoutQuestionnaireResponsesInput>, Prisma.CourseUncheckedUpdateWithoutQuestionnaireResponsesInput>
 }
 
 export type CourseCreateNestedOneWithoutCohortsInput = {
@@ -1048,6 +1823,12 @@ export type CourseCreateWithoutCreatedByInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1055,6 +1836,22 @@ export type CourseCreateWithoutCreatedByInput = {
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
@@ -1068,6 +1865,13 @@ export type CourseCreateWithoutCreatedByInput = {
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutCreatedByInput = {
@@ -1078,6 +1882,12 @@ export type CourseUncheckedCreateWithoutCreatedByInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1085,6 +1895,25 @@ export type CourseUncheckedCreateWithoutCreatedByInput = {
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
@@ -1095,6 +1924,10 @@ export type CourseUncheckedCreateWithoutCreatedByInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutCreatedByInput = {
@@ -1134,6 +1967,12 @@ export type CourseScalarWhereInput = {
   courseCode?: Prisma.StringFilter<"Course"> | string
   title?: Prisma.StringFilter<"Course"> | string
   titleEn?: Prisma.StringNullableFilter<"Course"> | string | null
+  description?: Prisma.StringNullableFilter<"Course"> | string | null
+  outcomeLine?: Prisma.StringNullableFilter<"Course"> | string | null
+  learningOutcomes?: Prisma.JsonNullableFilter<"Course">
+  language?: Prisma.StringFilter<"Course"> | string
+  requiresApproval?: Prisma.BoolFilter<"Course"> | boolean
+  estimatedMinutes?: Prisma.IntNullableFilter<"Course"> | number | null
   level?: Prisma.Enumcourses_levelFilter<"Course"> | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFilter<"Course"> | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFilter<"Course"> | $Enums.courses_visibility
@@ -1142,6 +1981,25 @@ export type CourseScalarWhereInput = {
   maxEnrollment?: Prisma.IntNullableFilter<"Course"> | number | null
   createdById?: Prisma.BigIntNullableFilter<"Course"> | bigint | number | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Course"> | Date | string | null
+  questionnaireId?: Prisma.BigIntNullableFilter<"Course"> | bigint | number | null
+  mediaCourseId?: Prisma.BigIntNullableFilter<"Course"> | bigint | number | null
+  authoringType?: Prisma.Enumcourse_authoring_typeNullableFilter<"Course"> | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.StringNullableFilter<"Course"> | string | null
+  authoringStatus?: Prisma.Enumcourse_authoring_statusNullableFilter<"Course"> | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.Enumcourse_authoring_visibilityNullableFilter<"Course"> | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.Enumcourse_authoring_approvalNullableFilter<"Course"> | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.Enumcourse_authoring_certificateNullableFilter<"Course"> | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.BoolNullableFilter<"Course"> | boolean | null
+  allowCertificatePrint?: Prisma.BoolNullableFilter<"Course"> | boolean | null
+  certificateTemplateKey?: Prisma.StringNullableFilter<"Course"> | string | null
+  certificateTemplateId?: Prisma.BigIntNullableFilter<"Course"> | bigint | number | null
+  preTestConfig?: Prisma.JsonNullableFilter<"Course">
+  postTestConfig?: Prisma.JsonNullableFilter<"Course">
+  questionnaireSurveyKey?: Prisma.StringNullableFilter<"Course"> | string | null
+  registrationConfig?: Prisma.JsonNullableFilter<"Course">
+  compatAutoApprove?: Prisma.BoolNullableFilter<"Course"> | boolean | null
+  compatSettings?: Prisma.JsonNullableFilter<"Course">
+  coverImagePath?: Prisma.StringNullableFilter<"Course"> | string | null
 }
 
 export type CourseCreateWithoutCategoriesInput = {
@@ -1149,6 +2007,12 @@ export type CourseCreateWithoutCategoriesInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1156,6 +2020,22 @@ export type CourseCreateWithoutCategoriesInput = {
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
@@ -1169,6 +2049,13 @@ export type CourseCreateWithoutCategoriesInput = {
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutCategoriesInput = {
@@ -1177,6 +2064,12 @@ export type CourseUncheckedCreateWithoutCategoriesInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1185,6 +2078,25 @@ export type CourseUncheckedCreateWithoutCategoriesInput = {
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
@@ -1195,6 +2107,10 @@ export type CourseUncheckedCreateWithoutCategoriesInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutCategoriesInput = {
@@ -1223,11 +2139,17 @@ export type CourseUpdateManyWithWhereWithoutCategoriesInput = {
   data: Prisma.XOR<Prisma.CourseUpdateManyMutationInput, Prisma.CourseUncheckedUpdateManyWithoutCategoriesInput>
 }
 
-export type CourseCreateWithoutCourse_instructorsInput = {
+export type CourseCreateWithoutMediaCourseInput = {
   id?: bigint | number
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1235,6 +2157,502 @@ export type CourseCreateWithoutCourse_instructorsInput = {
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+  cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
+  course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
+  course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput
+  course_tags?: Prisma.CourseTagCreateNestedManyWithoutCoursesInput
+  categories?: Prisma.CategoryCreateNestedOneWithoutCoursesInput
+  learning_assets?: Prisma.LearningAssetCreateNestedOneWithoutCoursesInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedCoursesInput
+  organizations: Prisma.organizationsCreateNestedOneWithoutCoursesInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCoursesInput
+  learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
+  quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
+  sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutMediaCourseInput = {
+  id?: bigint | number
+  organization_id: bigint | number
+  categoryId?: bigint | number | null
+  cover_asset_id?: bigint | number | null
+  courseCode: string
+  title: string
+  titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
+  level?: $Enums.courses_level
+  publishStatus?: $Enums.courses_publish_status
+  visibility?: $Enums.courses_visibility
+  hasCertificate?: boolean
+  certificateMode?: $Enums.courses_certificate_mode
+  maxEnrollment?: number | null
+  createdById?: bigint | number | null
+  deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+  cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
+  course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
+  course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput
+  course_tags?: Prisma.CourseTagUncheckedCreateNestedManyWithoutCoursesInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCoursesInput
+  learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
+  quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
+  sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutMediaCourseInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutMediaCourseInput, Prisma.CourseUncheckedCreateWithoutMediaCourseInput>
+}
+
+export type CourseUpsertWithoutMediaCourseInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutMediaCourseInput, Prisma.CourseUncheckedUpdateWithoutMediaCourseInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutMediaCourseInput, Prisma.CourseUncheckedCreateWithoutMediaCourseInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutMediaCourseInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutMediaCourseInput, Prisma.CourseUncheckedUpdateWithoutMediaCourseInput>
+}
+
+export type CourseUpdateWithoutMediaCourseInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  courseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
+  visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
+  hasCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
+  maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
+  course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
+  course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesNestedInput
+  course_tags?: Prisma.CourseTagUpdateManyWithoutCoursesNestedInput
+  categories?: Prisma.CategoryUpdateOneWithoutCoursesNestedInput
+  learning_assets?: Prisma.LearningAssetUpdateOneWithoutCoursesNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedCoursesNestedInput
+  organizations?: Prisma.organizationsUpdateOneRequiredWithoutCoursesNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCoursesNestedInput
+  learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
+  quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
+  sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutMediaCourseInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  organization_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  cover_asset_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  courseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
+  visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
+  hasCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
+  maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
+  course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
+  course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesNestedInput
+  course_tags?: Prisma.CourseTagUncheckedUpdateManyWithoutCoursesNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCoursesNestedInput
+  learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
+  quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
+  sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutLearnerNotesInput = {
+  id?: bigint | number
+  courseCode: string
+  title: string
+  titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
+  level?: $Enums.courses_level
+  publishStatus?: $Enums.courses_publish_status
+  visibility?: $Enums.courses_visibility
+  hasCertificate?: boolean
+  certificateMode?: $Enums.courses_certificate_mode
+  maxEnrollment?: number | null
+  deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+  cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
+  course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
+  course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput
+  course_tags?: Prisma.CourseTagCreateNestedManyWithoutCoursesInput
+  categories?: Prisma.CategoryCreateNestedOneWithoutCoursesInput
+  learning_assets?: Prisma.LearningAssetCreateNestedOneWithoutCoursesInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedCoursesInput
+  organizations: Prisma.organizationsCreateNestedOneWithoutCoursesInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCoursesInput
+  learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
+  quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
+  sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutLearnerNotesInput = {
+  id?: bigint | number
+  organization_id: bigint | number
+  categoryId?: bigint | number | null
+  cover_asset_id?: bigint | number | null
+  courseCode: string
+  title: string
+  titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
+  level?: $Enums.courses_level
+  publishStatus?: $Enums.courses_publish_status
+  visibility?: $Enums.courses_visibility
+  hasCertificate?: boolean
+  certificateMode?: $Enums.courses_certificate_mode
+  maxEnrollment?: number | null
+  createdById?: bigint | number | null
+  deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+  cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
+  course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
+  course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput
+  course_tags?: Prisma.CourseTagUncheckedCreateNestedManyWithoutCoursesInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCoursesInput
+  learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
+  quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
+  sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutLearnerNotesInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutLearnerNotesInput, Prisma.CourseUncheckedCreateWithoutLearnerNotesInput>
+}
+
+export type CourseUpsertWithoutLearnerNotesInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutLearnerNotesInput, Prisma.CourseUncheckedUpdateWithoutLearnerNotesInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutLearnerNotesInput, Prisma.CourseUncheckedCreateWithoutLearnerNotesInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutLearnerNotesInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutLearnerNotesInput, Prisma.CourseUncheckedUpdateWithoutLearnerNotesInput>
+}
+
+export type CourseUpdateWithoutLearnerNotesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  courseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
+  visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
+  hasCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
+  maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
+  course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
+  course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesNestedInput
+  course_tags?: Prisma.CourseTagUpdateManyWithoutCoursesNestedInput
+  categories?: Prisma.CategoryUpdateOneWithoutCoursesNestedInput
+  learning_assets?: Prisma.LearningAssetUpdateOneWithoutCoursesNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedCoursesNestedInput
+  organizations?: Prisma.organizationsUpdateOneRequiredWithoutCoursesNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCoursesNestedInput
+  learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
+  quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
+  sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutLearnerNotesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  organization_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  cover_asset_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  courseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
+  visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
+  hasCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
+  maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
+  course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
+  course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesNestedInput
+  course_tags?: Prisma.CourseTagUncheckedUpdateManyWithoutCoursesNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCoursesNestedInput
+  learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
+  quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
+  sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutCourse_instructorsInput = {
+  id?: bigint | number
+  courseCode: string
+  title: string
+  titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
+  level?: $Enums.courses_level
+  publishStatus?: $Enums.courses_publish_status
+  visibility?: $Enums.courses_visibility
+  hasCertificate?: boolean
+  certificateMode?: $Enums.courses_certificate_mode
+  maxEnrollment?: number | null
+  deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
   course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
@@ -1248,6 +2666,13 @@ export type CourseCreateWithoutCourse_instructorsInput = {
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutCourse_instructorsInput = {
@@ -1258,6 +2683,12 @@ export type CourseUncheckedCreateWithoutCourse_instructorsInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1266,6 +2697,25 @@ export type CourseUncheckedCreateWithoutCourse_instructorsInput = {
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
   course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
@@ -1275,6 +2725,10 @@ export type CourseUncheckedCreateWithoutCourse_instructorsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutCourse_instructorsInput = {
@@ -1298,6 +2752,12 @@ export type CourseUpdateWithoutCourse_instructorsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -1305,6 +2765,22 @@ export type CourseUpdateWithoutCourse_instructorsInput = {
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
   course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
@@ -1318,6 +2794,13 @@ export type CourseUpdateWithoutCourse_instructorsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutCourse_instructorsInput = {
@@ -1328,6 +2811,12 @@ export type CourseUncheckedUpdateWithoutCourse_instructorsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -1336,6 +2825,25 @@ export type CourseUncheckedUpdateWithoutCourse_instructorsInput = {
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
   course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
@@ -1345,6 +2853,10 @@ export type CourseUncheckedUpdateWithoutCourse_instructorsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateWithoutCourse_tagsInput = {
@@ -1352,6 +2864,12 @@ export type CourseCreateWithoutCourse_tagsInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1359,6 +2877,22 @@ export type CourseCreateWithoutCourse_tagsInput = {
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
@@ -1372,6 +2906,13 @@ export type CourseCreateWithoutCourse_tagsInput = {
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutCourse_tagsInput = {
@@ -1382,6 +2923,12 @@ export type CourseUncheckedCreateWithoutCourse_tagsInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1390,6 +2937,25 @@ export type CourseUncheckedCreateWithoutCourse_tagsInput = {
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
@@ -1399,6 +2965,10 @@ export type CourseUncheckedCreateWithoutCourse_tagsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutCourse_tagsInput = {
@@ -1422,6 +2992,12 @@ export type CourseUpdateWithoutCourse_tagsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -1429,6 +3005,22 @@ export type CourseUpdateWithoutCourse_tagsInput = {
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
@@ -1442,6 +3034,13 @@ export type CourseUpdateWithoutCourse_tagsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutCourse_tagsInput = {
@@ -1452,6 +3051,12 @@ export type CourseUncheckedUpdateWithoutCourse_tagsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -1460,6 +3065,25 @@ export type CourseUncheckedUpdateWithoutCourse_tagsInput = {
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
@@ -1469,6 +3093,10 @@ export type CourseUncheckedUpdateWithoutCourse_tagsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateWithoutCourse_prerequisites_course_prerequisites_course_id_organization_idTocoursesInput = {
@@ -1476,6 +3104,12 @@ export type CourseCreateWithoutCourse_prerequisites_course_prerequisites_course_
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1483,6 +3117,22 @@ export type CourseCreateWithoutCourse_prerequisites_course_prerequisites_course_
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
@@ -1496,6 +3146,13 @@ export type CourseCreateWithoutCourse_prerequisites_course_prerequisites_course_
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutCourse_prerequisites_course_prerequisites_course_id_organization_idTocoursesInput = {
@@ -1506,6 +3163,12 @@ export type CourseUncheckedCreateWithoutCourse_prerequisites_course_prerequisite
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1514,6 +3177,25 @@ export type CourseUncheckedCreateWithoutCourse_prerequisites_course_prerequisite
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
@@ -1523,6 +3205,10 @@ export type CourseUncheckedCreateWithoutCourse_prerequisites_course_prerequisite
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutCourse_prerequisites_course_prerequisites_course_id_organization_idTocoursesInput = {
@@ -1535,6 +3221,12 @@ export type CourseCreateWithoutCourse_prerequisites_course_prerequisites_prerequ
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1542,6 +3234,22 @@ export type CourseCreateWithoutCourse_prerequisites_course_prerequisites_prerequ
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
@@ -1555,6 +3263,13 @@ export type CourseCreateWithoutCourse_prerequisites_course_prerequisites_prerequ
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutCourse_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput = {
@@ -1565,6 +3280,12 @@ export type CourseUncheckedCreateWithoutCourse_prerequisites_course_prerequisite
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1573,6 +3294,25 @@ export type CourseUncheckedCreateWithoutCourse_prerequisites_course_prerequisite
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
@@ -1582,6 +3322,10 @@ export type CourseUncheckedCreateWithoutCourse_prerequisites_course_prerequisite
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutCourse_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput = {
@@ -1605,6 +3349,12 @@ export type CourseUpdateWithoutCourse_prerequisites_course_prerequisites_course_
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -1612,6 +3362,22 @@ export type CourseUpdateWithoutCourse_prerequisites_course_prerequisites_course_
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
@@ -1625,6 +3391,13 @@ export type CourseUpdateWithoutCourse_prerequisites_course_prerequisites_course_
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutCourse_prerequisites_course_prerequisites_course_id_organization_idTocoursesInput = {
@@ -1635,6 +3408,12 @@ export type CourseUncheckedUpdateWithoutCourse_prerequisites_course_prerequisite
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -1643,6 +3422,25 @@ export type CourseUncheckedUpdateWithoutCourse_prerequisites_course_prerequisite
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
@@ -1652,6 +3450,10 @@ export type CourseUncheckedUpdateWithoutCourse_prerequisites_course_prerequisite
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUpsertWithoutCourse_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput = {
@@ -1670,6 +3472,12 @@ export type CourseUpdateWithoutCourse_prerequisites_course_prerequisites_prerequ
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -1677,6 +3485,22 @@ export type CourseUpdateWithoutCourse_prerequisites_course_prerequisites_prerequ
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
@@ -1690,6 +3514,13 @@ export type CourseUpdateWithoutCourse_prerequisites_course_prerequisites_prerequ
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutCourse_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput = {
@@ -1700,6 +3531,12 @@ export type CourseUncheckedUpdateWithoutCourse_prerequisites_course_prerequisite
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -1708,6 +3545,25 @@ export type CourseUncheckedUpdateWithoutCourse_prerequisites_course_prerequisite
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
@@ -1717,6 +3573,10 @@ export type CourseUncheckedUpdateWithoutCourse_prerequisites_course_prerequisite
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateWithoutLearning_assetsInput = {
@@ -1724,6 +3584,12 @@ export type CourseCreateWithoutLearning_assetsInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1731,6 +3597,22 @@ export type CourseCreateWithoutLearning_assetsInput = {
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
@@ -1744,6 +3626,13 @@ export type CourseCreateWithoutLearning_assetsInput = {
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutLearning_assetsInput = {
@@ -1752,6 +3641,12 @@ export type CourseUncheckedCreateWithoutLearning_assetsInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1760,6 +3655,25 @@ export type CourseUncheckedCreateWithoutLearning_assetsInput = {
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
@@ -1770,6 +3684,10 @@ export type CourseUncheckedCreateWithoutLearning_assetsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutLearning_assetsInput = {
@@ -1803,6 +3721,12 @@ export type CourseCreateWithoutSectionsInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1810,6 +3734,22 @@ export type CourseCreateWithoutSectionsInput = {
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
@@ -1823,6 +3763,13 @@ export type CourseCreateWithoutSectionsInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCoursesInput
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutSectionsInput = {
@@ -1833,6 +3780,12 @@ export type CourseUncheckedCreateWithoutSectionsInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1841,6 +3794,25 @@ export type CourseUncheckedCreateWithoutSectionsInput = {
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
@@ -1850,6 +3822,10 @@ export type CourseUncheckedCreateWithoutSectionsInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCoursesInput
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutSectionsInput = {
@@ -1873,6 +3849,12 @@ export type CourseUpdateWithoutSectionsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -1880,6 +3862,22 @@ export type CourseUpdateWithoutSectionsInput = {
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
@@ -1893,6 +3891,13 @@ export type CourseUpdateWithoutSectionsInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCoursesNestedInput
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutSectionsInput = {
@@ -1903,6 +3908,12 @@ export type CourseUncheckedUpdateWithoutSectionsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -1911,6 +3922,25 @@ export type CourseUncheckedUpdateWithoutSectionsInput = {
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
@@ -1920,13 +3950,23 @@ export type CourseUncheckedUpdateWithoutSectionsInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCoursesNestedInput
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
 }
 
-export type CourseCreateWithoutEnrollmentsInput = {
+export type CourseCreateWithoutBookBindingsInput = {
   id?: bigint | number
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1934,6 +3974,502 @@ export type CourseCreateWithoutEnrollmentsInput = {
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+  cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
+  course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
+  course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput
+  course_tags?: Prisma.CourseTagCreateNestedManyWithoutCoursesInput
+  categories?: Prisma.CategoryCreateNestedOneWithoutCoursesInput
+  learning_assets?: Prisma.LearningAssetCreateNestedOneWithoutCoursesInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedCoursesInput
+  organizations: Prisma.organizationsCreateNestedOneWithoutCoursesInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCoursesInput
+  learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
+  quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
+  sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutBookBindingsInput = {
+  id?: bigint | number
+  organization_id: bigint | number
+  categoryId?: bigint | number | null
+  cover_asset_id?: bigint | number | null
+  courseCode: string
+  title: string
+  titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
+  level?: $Enums.courses_level
+  publishStatus?: $Enums.courses_publish_status
+  visibility?: $Enums.courses_visibility
+  hasCertificate?: boolean
+  certificateMode?: $Enums.courses_certificate_mode
+  maxEnrollment?: number | null
+  createdById?: bigint | number | null
+  deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+  cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
+  course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
+  course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput
+  course_tags?: Prisma.CourseTagUncheckedCreateNestedManyWithoutCoursesInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCoursesInput
+  learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
+  quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
+  sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutBookBindingsInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutBookBindingsInput, Prisma.CourseUncheckedCreateWithoutBookBindingsInput>
+}
+
+export type CourseUpsertWithoutBookBindingsInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutBookBindingsInput, Prisma.CourseUncheckedUpdateWithoutBookBindingsInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutBookBindingsInput, Prisma.CourseUncheckedCreateWithoutBookBindingsInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutBookBindingsInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutBookBindingsInput, Prisma.CourseUncheckedUpdateWithoutBookBindingsInput>
+}
+
+export type CourseUpdateWithoutBookBindingsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  courseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
+  visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
+  hasCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
+  maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
+  course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
+  course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesNestedInput
+  course_tags?: Prisma.CourseTagUpdateManyWithoutCoursesNestedInput
+  categories?: Prisma.CategoryUpdateOneWithoutCoursesNestedInput
+  learning_assets?: Prisma.LearningAssetUpdateOneWithoutCoursesNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedCoursesNestedInput
+  organizations?: Prisma.organizationsUpdateOneRequiredWithoutCoursesNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCoursesNestedInput
+  learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
+  quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
+  sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutBookBindingsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  organization_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  cover_asset_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  courseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
+  visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
+  hasCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
+  maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
+  course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
+  course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesNestedInput
+  course_tags?: Prisma.CourseTagUncheckedUpdateManyWithoutCoursesNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCoursesNestedInput
+  learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
+  quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
+  sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutLessonPackagesInput = {
+  id?: bigint | number
+  courseCode: string
+  title: string
+  titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
+  level?: $Enums.courses_level
+  publishStatus?: $Enums.courses_publish_status
+  visibility?: $Enums.courses_visibility
+  hasCertificate?: boolean
+  certificateMode?: $Enums.courses_certificate_mode
+  maxEnrollment?: number | null
+  deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+  cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
+  course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
+  course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput
+  course_tags?: Prisma.CourseTagCreateNestedManyWithoutCoursesInput
+  categories?: Prisma.CategoryCreateNestedOneWithoutCoursesInput
+  learning_assets?: Prisma.LearningAssetCreateNestedOneWithoutCoursesInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedCoursesInput
+  organizations: Prisma.organizationsCreateNestedOneWithoutCoursesInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCoursesInput
+  learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
+  quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
+  sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutLessonPackagesInput = {
+  id?: bigint | number
+  organization_id: bigint | number
+  categoryId?: bigint | number | null
+  cover_asset_id?: bigint | number | null
+  courseCode: string
+  title: string
+  titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
+  level?: $Enums.courses_level
+  publishStatus?: $Enums.courses_publish_status
+  visibility?: $Enums.courses_visibility
+  hasCertificate?: boolean
+  certificateMode?: $Enums.courses_certificate_mode
+  maxEnrollment?: number | null
+  createdById?: bigint | number | null
+  deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+  cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
+  course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
+  course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput
+  course_tags?: Prisma.CourseTagUncheckedCreateNestedManyWithoutCoursesInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCoursesInput
+  learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
+  quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
+  sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutLessonPackagesInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutLessonPackagesInput, Prisma.CourseUncheckedCreateWithoutLessonPackagesInput>
+}
+
+export type CourseUpsertWithoutLessonPackagesInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutLessonPackagesInput, Prisma.CourseUncheckedUpdateWithoutLessonPackagesInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutLessonPackagesInput, Prisma.CourseUncheckedCreateWithoutLessonPackagesInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutLessonPackagesInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutLessonPackagesInput, Prisma.CourseUncheckedUpdateWithoutLessonPackagesInput>
+}
+
+export type CourseUpdateWithoutLessonPackagesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  courseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
+  visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
+  hasCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
+  maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
+  course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
+  course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesNestedInput
+  course_tags?: Prisma.CourseTagUpdateManyWithoutCoursesNestedInput
+  categories?: Prisma.CategoryUpdateOneWithoutCoursesNestedInput
+  learning_assets?: Prisma.LearningAssetUpdateOneWithoutCoursesNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedCoursesNestedInput
+  organizations?: Prisma.organizationsUpdateOneRequiredWithoutCoursesNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCoursesNestedInput
+  learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
+  quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
+  sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutLessonPackagesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  organization_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  cover_asset_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  courseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
+  visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
+  hasCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
+  maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
+  course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
+  course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesNestedInput
+  course_tags?: Prisma.CourseTagUncheckedUpdateManyWithoutCoursesNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCoursesNestedInput
+  learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
+  quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
+  sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutEnrollmentsInput = {
+  id?: bigint | number
+  courseCode: string
+  title: string
+  titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
+  level?: $Enums.courses_level
+  publishStatus?: $Enums.courses_publish_status
+  visibility?: $Enums.courses_visibility
+  hasCertificate?: boolean
+  certificateMode?: $Enums.courses_certificate_mode
+  maxEnrollment?: number | null
+  deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
@@ -1947,6 +4483,13 @@ export type CourseCreateWithoutEnrollmentsInput = {
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutEnrollmentsInput = {
@@ -1957,6 +4500,12 @@ export type CourseUncheckedCreateWithoutEnrollmentsInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -1965,6 +4514,25 @@ export type CourseUncheckedCreateWithoutEnrollmentsInput = {
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
@@ -1974,6 +4542,10 @@ export type CourseUncheckedCreateWithoutEnrollmentsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutEnrollmentsInput = {
@@ -1997,6 +4569,12 @@ export type CourseUpdateWithoutEnrollmentsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2004,6 +4582,22 @@ export type CourseUpdateWithoutEnrollmentsInput = {
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
@@ -2017,6 +4611,13 @@ export type CourseUpdateWithoutEnrollmentsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutEnrollmentsInput = {
@@ -2027,6 +4628,12 @@ export type CourseUncheckedUpdateWithoutEnrollmentsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2035,6 +4642,25 @@ export type CourseUncheckedUpdateWithoutEnrollmentsInput = {
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
@@ -2044,6 +4670,10 @@ export type CourseUncheckedUpdateWithoutEnrollmentsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateWithoutQuizzesInput = {
@@ -2051,6 +4681,12 @@ export type CourseCreateWithoutQuizzesInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -2058,6 +4694,22 @@ export type CourseCreateWithoutQuizzesInput = {
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
@@ -2071,6 +4723,13 @@ export type CourseCreateWithoutQuizzesInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCoursesInput
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
   sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutQuizzesInput = {
@@ -2081,6 +4740,12 @@ export type CourseUncheckedCreateWithoutQuizzesInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -2089,6 +4754,25 @@ export type CourseUncheckedCreateWithoutQuizzesInput = {
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
@@ -2098,6 +4782,10 @@ export type CourseUncheckedCreateWithoutQuizzesInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCoursesInput
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
   sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutQuizzesInput = {
@@ -2121,6 +4809,12 @@ export type CourseUpdateWithoutQuizzesInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2128,6 +4822,22 @@ export type CourseUpdateWithoutQuizzesInput = {
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
@@ -2141,6 +4851,13 @@ export type CourseUpdateWithoutQuizzesInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCoursesNestedInput
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
   sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutQuizzesInput = {
@@ -2151,6 +4868,12 @@ export type CourseUncheckedUpdateWithoutQuizzesInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2159,6 +4882,25 @@ export type CourseUncheckedUpdateWithoutQuizzesInput = {
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
@@ -2168,13 +4910,23 @@ export type CourseUncheckedUpdateWithoutQuizzesInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCoursesNestedInput
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
   sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
 }
 
-export type CourseCreateWithoutCohortsInput = {
+export type CourseCreateWithoutCertificateTemplateInput = {
   id?: bigint | number
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -2182,6 +4934,23 @@ export type CourseCreateWithoutCohortsInput = {
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+  cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
   course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
@@ -2195,6 +4964,528 @@ export type CourseCreateWithoutCohortsInput = {
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutCertificateTemplateInput = {
+  id?: bigint | number
+  organization_id: bigint | number
+  categoryId?: bigint | number | null
+  cover_asset_id?: bigint | number | null
+  courseCode: string
+  title: string
+  titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
+  level?: $Enums.courses_level
+  publishStatus?: $Enums.courses_publish_status
+  visibility?: $Enums.courses_visibility
+  hasCertificate?: boolean
+  certificateMode?: $Enums.courses_certificate_mode
+  maxEnrollment?: number | null
+  createdById?: bigint | number | null
+  deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+  cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
+  course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
+  course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput
+  course_tags?: Prisma.CourseTagUncheckedCreateNestedManyWithoutCoursesInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCoursesInput
+  learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
+  quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
+  sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutCertificateTemplateInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutCertificateTemplateInput, Prisma.CourseUncheckedCreateWithoutCertificateTemplateInput>
+}
+
+export type CourseCreateManyCertificateTemplateInputEnvelope = {
+  data: Prisma.CourseCreateManyCertificateTemplateInput | Prisma.CourseCreateManyCertificateTemplateInput[]
+  skipDuplicates?: boolean
+}
+
+export type CourseUpsertWithWhereUniqueWithoutCertificateTemplateInput = {
+  where: Prisma.CourseWhereUniqueInput
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutCertificateTemplateInput, Prisma.CourseUncheckedUpdateWithoutCertificateTemplateInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutCertificateTemplateInput, Prisma.CourseUncheckedCreateWithoutCertificateTemplateInput>
+}
+
+export type CourseUpdateWithWhereUniqueWithoutCertificateTemplateInput = {
+  where: Prisma.CourseWhereUniqueInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutCertificateTemplateInput, Prisma.CourseUncheckedUpdateWithoutCertificateTemplateInput>
+}
+
+export type CourseUpdateManyWithWhereWithoutCertificateTemplateInput = {
+  where: Prisma.CourseScalarWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateManyMutationInput, Prisma.CourseUncheckedUpdateManyWithoutCertificateTemplateInput>
+}
+
+export type CourseCreateWithoutQuestionnaireInput = {
+  id?: bigint | number
+  courseCode: string
+  title: string
+  titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
+  level?: $Enums.courses_level
+  publishStatus?: $Enums.courses_publish_status
+  visibility?: $Enums.courses_visibility
+  hasCertificate?: boolean
+  certificateMode?: $Enums.courses_certificate_mode
+  maxEnrollment?: number | null
+  deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+  cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
+  course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
+  course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput
+  course_tags?: Prisma.CourseTagCreateNestedManyWithoutCoursesInput
+  categories?: Prisma.CategoryCreateNestedOneWithoutCoursesInput
+  learning_assets?: Prisma.LearningAssetCreateNestedOneWithoutCoursesInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedCoursesInput
+  organizations: Prisma.organizationsCreateNestedOneWithoutCoursesInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCoursesInput
+  learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
+  quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
+  sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutQuestionnaireInput = {
+  id?: bigint | number
+  organization_id: bigint | number
+  categoryId?: bigint | number | null
+  cover_asset_id?: bigint | number | null
+  courseCode: string
+  title: string
+  titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
+  level?: $Enums.courses_level
+  publishStatus?: $Enums.courses_publish_status
+  visibility?: $Enums.courses_visibility
+  hasCertificate?: boolean
+  certificateMode?: $Enums.courses_certificate_mode
+  maxEnrollment?: number | null
+  createdById?: bigint | number | null
+  deletedAt?: Date | string | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+  cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
+  course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
+  course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput
+  course_tags?: Prisma.CourseTagUncheckedCreateNestedManyWithoutCoursesInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCoursesInput
+  learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
+  quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
+  sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutQuestionnaireInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutQuestionnaireInput, Prisma.CourseUncheckedCreateWithoutQuestionnaireInput>
+}
+
+export type CourseCreateManyQuestionnaireInputEnvelope = {
+  data: Prisma.CourseCreateManyQuestionnaireInput | Prisma.CourseCreateManyQuestionnaireInput[]
+  skipDuplicates?: boolean
+}
+
+export type CourseUpsertWithWhereUniqueWithoutQuestionnaireInput = {
+  where: Prisma.CourseWhereUniqueInput
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutQuestionnaireInput, Prisma.CourseUncheckedUpdateWithoutQuestionnaireInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutQuestionnaireInput, Prisma.CourseUncheckedCreateWithoutQuestionnaireInput>
+}
+
+export type CourseUpdateWithWhereUniqueWithoutQuestionnaireInput = {
+  where: Prisma.CourseWhereUniqueInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutQuestionnaireInput, Prisma.CourseUncheckedUpdateWithoutQuestionnaireInput>
+}
+
+export type CourseUpdateManyWithWhereWithoutQuestionnaireInput = {
+  where: Prisma.CourseScalarWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateManyMutationInput, Prisma.CourseUncheckedUpdateManyWithoutQuestionnaireInput>
+}
+
+export type CourseCreateWithoutQuestionnaireResponsesInput = {
+  id?: bigint | number
+  courseCode: string
+  title: string
+  titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
+  level?: $Enums.courses_level
+  publishStatus?: $Enums.courses_publish_status
+  visibility?: $Enums.courses_visibility
+  hasCertificate?: boolean
+  certificateMode?: $Enums.courses_certificate_mode
+  maxEnrollment?: number | null
+  deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+  cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
+  course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
+  course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput
+  course_tags?: Prisma.CourseTagCreateNestedManyWithoutCoursesInput
+  categories?: Prisma.CategoryCreateNestedOneWithoutCoursesInput
+  learning_assets?: Prisma.LearningAssetCreateNestedOneWithoutCoursesInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedCoursesInput
+  organizations: Prisma.organizationsCreateNestedOneWithoutCoursesInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCoursesInput
+  learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
+  quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
+  sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutQuestionnaireResponsesInput = {
+  id?: bigint | number
+  organization_id: bigint | number
+  categoryId?: bigint | number | null
+  cover_asset_id?: bigint | number | null
+  courseCode: string
+  title: string
+  titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
+  level?: $Enums.courses_level
+  publishStatus?: $Enums.courses_publish_status
+  visibility?: $Enums.courses_visibility
+  hasCertificate?: boolean
+  certificateMode?: $Enums.courses_certificate_mode
+  maxEnrollment?: number | null
+  createdById?: bigint | number | null
+  deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+  cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
+  course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
+  course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput
+  course_tags?: Prisma.CourseTagUncheckedCreateNestedManyWithoutCoursesInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCoursesInput
+  learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
+  quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
+  sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutQuestionnaireResponsesInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutQuestionnaireResponsesInput, Prisma.CourseUncheckedCreateWithoutQuestionnaireResponsesInput>
+}
+
+export type CourseUpsertWithoutQuestionnaireResponsesInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutQuestionnaireResponsesInput, Prisma.CourseUncheckedUpdateWithoutQuestionnaireResponsesInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutQuestionnaireResponsesInput, Prisma.CourseUncheckedCreateWithoutQuestionnaireResponsesInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutQuestionnaireResponsesInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutQuestionnaireResponsesInput, Prisma.CourseUncheckedUpdateWithoutQuestionnaireResponsesInput>
+}
+
+export type CourseUpdateWithoutQuestionnaireResponsesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  courseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
+  visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
+  hasCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
+  maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
+  course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
+  course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesNestedInput
+  course_tags?: Prisma.CourseTagUpdateManyWithoutCoursesNestedInput
+  categories?: Prisma.CategoryUpdateOneWithoutCoursesNestedInput
+  learning_assets?: Prisma.LearningAssetUpdateOneWithoutCoursesNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedCoursesNestedInput
+  organizations?: Prisma.organizationsUpdateOneRequiredWithoutCoursesNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCoursesNestedInput
+  learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
+  quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
+  sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutQuestionnaireResponsesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  organization_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  cover_asset_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  courseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
+  visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
+  hasCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
+  maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
+  course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
+  course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesNestedInput
+  course_tags?: Prisma.CourseTagUncheckedUpdateManyWithoutCoursesNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCoursesNestedInput
+  learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
+  quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
+  sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutCohortsInput = {
+  id?: bigint | number
+  courseCode: string
+  title: string
+  titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
+  level?: $Enums.courses_level
+  publishStatus?: $Enums.courses_publish_status
+  visibility?: $Enums.courses_visibility
+  hasCertificate?: boolean
+  certificateMode?: $Enums.courses_certificate_mode
+  maxEnrollment?: number | null
+  deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+  course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
+  course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesInput
+  course_tags?: Prisma.CourseTagCreateNestedManyWithoutCoursesInput
+  categories?: Prisma.CategoryCreateNestedOneWithoutCoursesInput
+  learning_assets?: Prisma.LearningAssetCreateNestedOneWithoutCoursesInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedCoursesInput
+  organizations: Prisma.organizationsCreateNestedOneWithoutCoursesInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCoursesInput
+  learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
+  quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
+  sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutCohortsInput = {
@@ -2205,6 +5496,12 @@ export type CourseUncheckedCreateWithoutCohortsInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -2213,6 +5510,25 @@ export type CourseUncheckedCreateWithoutCohortsInput = {
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
   course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
@@ -2222,6 +5538,10 @@ export type CourseUncheckedCreateWithoutCohortsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutCohortsInput = {
@@ -2245,6 +5565,12 @@ export type CourseUpdateWithoutCohortsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2252,6 +5578,22 @@ export type CourseUpdateWithoutCohortsInput = {
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
   course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
@@ -2265,6 +5607,13 @@ export type CourseUpdateWithoutCohortsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutCohortsInput = {
@@ -2275,6 +5624,12 @@ export type CourseUncheckedUpdateWithoutCohortsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2283,6 +5638,25 @@ export type CourseUncheckedUpdateWithoutCohortsInput = {
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
   course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
@@ -2292,6 +5666,10 @@ export type CourseUncheckedUpdateWithoutCohortsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateWithoutCourse_departmentsInput = {
@@ -2299,6 +5677,12 @@ export type CourseCreateWithoutCourse_departmentsInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -2306,6 +5690,22 @@ export type CourseCreateWithoutCourse_departmentsInput = {
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
   course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
@@ -2319,6 +5719,13 @@ export type CourseCreateWithoutCourse_departmentsInput = {
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutCourse_departmentsInput = {
@@ -2329,6 +5736,12 @@ export type CourseUncheckedCreateWithoutCourse_departmentsInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -2337,6 +5750,25 @@ export type CourseUncheckedCreateWithoutCourse_departmentsInput = {
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
   course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesInput
@@ -2346,6 +5778,10 @@ export type CourseUncheckedCreateWithoutCourse_departmentsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutCourse_departmentsInput = {
@@ -2369,6 +5805,12 @@ export type CourseUpdateWithoutCourse_departmentsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2376,6 +5818,22 @@ export type CourseUpdateWithoutCourse_departmentsInput = {
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
   course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
@@ -2389,6 +5847,13 @@ export type CourseUpdateWithoutCourse_departmentsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutCourse_departmentsInput = {
@@ -2399,6 +5864,12 @@ export type CourseUncheckedUpdateWithoutCourse_departmentsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2407,6 +5878,25 @@ export type CourseUncheckedUpdateWithoutCourse_departmentsInput = {
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
   course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
@@ -2416,6 +5906,10 @@ export type CourseUncheckedUpdateWithoutCourse_departmentsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateWithoutLearning_path_coursesInput = {
@@ -2423,6 +5917,12 @@ export type CourseCreateWithoutLearning_path_coursesInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -2430,6 +5930,22 @@ export type CourseCreateWithoutLearning_path_coursesInput = {
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
@@ -2443,6 +5959,13 @@ export type CourseCreateWithoutLearning_path_coursesInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutLearning_path_coursesInput = {
@@ -2453,6 +5976,12 @@ export type CourseUncheckedCreateWithoutLearning_path_coursesInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -2461,6 +5990,25 @@ export type CourseUncheckedCreateWithoutLearning_path_coursesInput = {
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
@@ -2470,6 +6018,10 @@ export type CourseUncheckedCreateWithoutLearning_path_coursesInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutLearning_path_coursesInput = {
@@ -2493,6 +6045,12 @@ export type CourseUpdateWithoutLearning_path_coursesInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2500,6 +6058,22 @@ export type CourseUpdateWithoutLearning_path_coursesInput = {
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
@@ -2513,6 +6087,13 @@ export type CourseUpdateWithoutLearning_path_coursesInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutLearning_path_coursesInput = {
@@ -2523,6 +6104,12 @@ export type CourseUncheckedUpdateWithoutLearning_path_coursesInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2531,6 +6118,25 @@ export type CourseUncheckedUpdateWithoutLearning_path_coursesInput = {
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
@@ -2540,6 +6146,10 @@ export type CourseUncheckedUpdateWithoutLearning_path_coursesInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateWithoutOrganizationsInput = {
@@ -2547,6 +6157,12 @@ export type CourseCreateWithoutOrganizationsInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -2554,6 +6170,22 @@ export type CourseCreateWithoutOrganizationsInput = {
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCoursesInput
@@ -2567,6 +6199,13 @@ export type CourseCreateWithoutOrganizationsInput = {
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionCreateNestedManyWithoutCourseInput
+  mediaCourse?: Prisma.MediaCourseCreateNestedOneWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutCourseInput
+  questionnaire?: Prisma.QuestionnaireCreateNestedOneWithoutCoursesInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutCourseInput
+  certificateTemplate?: Prisma.CertificateTemplateCreateNestedOneWithoutCoursesInput
+  bookBindings?: Prisma.BookCourseCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutOrganizationsInput = {
@@ -2576,6 +6215,12 @@ export type CourseUncheckedCreateWithoutOrganizationsInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -2584,6 +6229,25 @@ export type CourseUncheckedCreateWithoutOrganizationsInput = {
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
   cohorts?: Prisma.cohortsUncheckedCreateNestedManyWithoutCoursesInput
   course_departments?: Prisma.course_departmentsUncheckedCreateNestedManyWithoutCoursesInput
   course_instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCoursesInput
@@ -2594,6 +6258,10 @@ export type CourseUncheckedCreateWithoutOrganizationsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutCoursesInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseInput
   sections?: Prisma.SectionUncheckedCreateNestedManyWithoutCourseInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutCourseInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutCourseInput
+  bookBindings?: Prisma.BookCourseUncheckedCreateNestedManyWithoutCourseInput
+  lessonPackages?: Prisma.LessonPackageUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutOrganizationsInput = {
@@ -2630,6 +6298,12 @@ export type CourseCreateManyCreatedByInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -2637,6 +6311,25 @@ export type CourseCreateManyCreatedByInput = {
   certificateMode?: $Enums.courses_certificate_mode
   maxEnrollment?: number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
 }
 
 export type CourseUpdateWithoutCreatedByInput = {
@@ -2644,6 +6337,12 @@ export type CourseUpdateWithoutCreatedByInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2651,6 +6350,22 @@ export type CourseUpdateWithoutCreatedByInput = {
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
@@ -2664,6 +6379,13 @@ export type CourseUpdateWithoutCreatedByInput = {
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutCreatedByInput = {
@@ -2674,6 +6396,12 @@ export type CourseUncheckedUpdateWithoutCreatedByInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2681,6 +6409,25 @@ export type CourseUncheckedUpdateWithoutCreatedByInput = {
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
@@ -2691,6 +6438,10 @@ export type CourseUncheckedUpdateWithoutCreatedByInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateManyWithoutCreatedByInput = {
@@ -2701,6 +6452,12 @@ export type CourseUncheckedUpdateManyWithoutCreatedByInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2708,6 +6465,25 @@ export type CourseUncheckedUpdateManyWithoutCreatedByInput = {
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CourseCreateManyCategoriesInput = {
@@ -2716,6 +6492,12 @@ export type CourseCreateManyCategoriesInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -2724,6 +6506,25 @@ export type CourseCreateManyCategoriesInput = {
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
 }
 
 export type CourseUpdateWithoutCategoriesInput = {
@@ -2731,6 +6532,12 @@ export type CourseUpdateWithoutCategoriesInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2738,6 +6545,22 @@ export type CourseUpdateWithoutCategoriesInput = {
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
@@ -2751,6 +6574,13 @@ export type CourseUpdateWithoutCategoriesInput = {
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutCategoriesInput = {
@@ -2759,6 +6589,12 @@ export type CourseUncheckedUpdateWithoutCategoriesInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2767,6 +6603,25 @@ export type CourseUncheckedUpdateWithoutCategoriesInput = {
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
@@ -2777,6 +6632,10 @@ export type CourseUncheckedUpdateWithoutCategoriesInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateManyWithoutCategoriesInput = {
@@ -2785,6 +6644,12 @@ export type CourseUncheckedUpdateManyWithoutCategoriesInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2793,6 +6658,25 @@ export type CourseUncheckedUpdateManyWithoutCategoriesInput = {
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CourseCreateManyLearning_assetsInput = {
@@ -2801,6 +6685,12 @@ export type CourseCreateManyLearning_assetsInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -2809,6 +6699,25 @@ export type CourseCreateManyLearning_assetsInput = {
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
 }
 
 export type CourseUpdateWithoutLearning_assetsInput = {
@@ -2816,6 +6725,12 @@ export type CourseUpdateWithoutLearning_assetsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2823,6 +6738,22 @@ export type CourseUpdateWithoutLearning_assetsInput = {
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
@@ -2836,6 +6767,13 @@ export type CourseUpdateWithoutLearning_assetsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutLearning_assetsInput = {
@@ -2844,6 +6782,12 @@ export type CourseUncheckedUpdateWithoutLearning_assetsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2852,6 +6796,25 @@ export type CourseUncheckedUpdateWithoutLearning_assetsInput = {
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
@@ -2862,6 +6825,10 @@ export type CourseUncheckedUpdateWithoutLearning_assetsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateManyWithoutLearning_assetsInput = {
@@ -2870,6 +6837,12 @@ export type CourseUncheckedUpdateManyWithoutLearning_assetsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2878,6 +6851,417 @@ export type CourseUncheckedUpdateManyWithoutLearning_assetsInput = {
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type CourseCreateManyCertificateTemplateInput = {
+  id?: bigint | number
+  organization_id: bigint | number
+  categoryId?: bigint | number | null
+  cover_asset_id?: bigint | number | null
+  courseCode: string
+  title: string
+  titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
+  level?: $Enums.courses_level
+  publishStatus?: $Enums.courses_publish_status
+  visibility?: $Enums.courses_visibility
+  hasCertificate?: boolean
+  certificateMode?: $Enums.courses_certificate_mode
+  maxEnrollment?: number | null
+  createdById?: bigint | number | null
+  deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+}
+
+export type CourseUpdateWithoutCertificateTemplateInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  courseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
+  visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
+  hasCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
+  maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
+  course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
+  course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesNestedInput
+  course_tags?: Prisma.CourseTagUpdateManyWithoutCoursesNestedInput
+  categories?: Prisma.CategoryUpdateOneWithoutCoursesNestedInput
+  learning_assets?: Prisma.LearningAssetUpdateOneWithoutCoursesNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedCoursesNestedInput
+  organizations?: Prisma.organizationsUpdateOneRequiredWithoutCoursesNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCoursesNestedInput
+  learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
+  quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
+  sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutCertificateTemplateInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  organization_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  cover_asset_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  courseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
+  visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
+  hasCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
+  maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
+  course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
+  course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesNestedInput
+  course_tags?: Prisma.CourseTagUncheckedUpdateManyWithoutCoursesNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCoursesNestedInput
+  learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
+  quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
+  sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateManyWithoutCertificateTemplateInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  organization_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  cover_asset_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  courseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
+  visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
+  hasCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
+  maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type CourseCreateManyQuestionnaireInput = {
+  id?: bigint | number
+  organization_id: bigint | number
+  categoryId?: bigint | number | null
+  cover_asset_id?: bigint | number | null
+  courseCode: string
+  title: string
+  titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
+  level?: $Enums.courses_level
+  publishStatus?: $Enums.courses_publish_status
+  visibility?: $Enums.courses_visibility
+  hasCertificate?: boolean
+  certificateMode?: $Enums.courses_certificate_mode
+  maxEnrollment?: number | null
+  createdById?: bigint | number | null
+  deletedAt?: Date | string | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
+}
+
+export type CourseUpdateWithoutQuestionnaireInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  courseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
+  visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
+  hasCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
+  maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
+  course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
+  course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUpdateManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesNestedInput
+  course_tags?: Prisma.CourseTagUpdateManyWithoutCoursesNestedInput
+  categories?: Prisma.CategoryUpdateOneWithoutCoursesNestedInput
+  learning_assets?: Prisma.LearningAssetUpdateOneWithoutCoursesNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedCoursesNestedInput
+  organizations?: Prisma.organizationsUpdateOneRequiredWithoutCoursesNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCoursesNestedInput
+  learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
+  quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
+  sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutQuestionnaireInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  organization_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  cover_asset_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  courseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
+  visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
+  hasCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
+  maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
+  course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
+  course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
+  course_prerequisites_course_prerequisites_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_course_id_organization_idTocoursesNestedInput
+  course_prerequisites_course_prerequisites_prerequisite_course_id_organization_idTocourses?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourses_course_prerequisites_prerequisite_course_id_organization_idTocoursesNestedInput
+  course_tags?: Prisma.CourseTagUncheckedUpdateManyWithoutCoursesNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCoursesNestedInput
+  learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
+  quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
+  sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateManyWithoutQuestionnaireInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  organization_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  cover_asset_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  courseCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
+  visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
+  hasCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
+  maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CourseCreateManyOrganizationsInput = {
@@ -2887,6 +7271,12 @@ export type CourseCreateManyOrganizationsInput = {
   courseCode: string
   title: string
   titleEn?: string | null
+  description?: string | null
+  outcomeLine?: string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: string
+  requiresApproval?: boolean
+  estimatedMinutes?: number | null
   level?: $Enums.courses_level
   publishStatus?: $Enums.courses_publish_status
   visibility?: $Enums.courses_visibility
@@ -2895,6 +7285,25 @@ export type CourseCreateManyOrganizationsInput = {
   maxEnrollment?: number | null
   createdById?: bigint | number | null
   deletedAt?: Date | string | null
+  questionnaireId?: bigint | number | null
+  mediaCourseId?: bigint | number | null
+  authoringType?: $Enums.course_authoring_type | null
+  examCategoryKey?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  certificateTemplateId?: bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: string | null
 }
 
 export type CourseUpdateWithoutOrganizationsInput = {
@@ -2902,6 +7311,12 @@ export type CourseUpdateWithoutOrganizationsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2909,6 +7324,22 @@ export type CourseUpdateWithoutOrganizationsInput = {
   certificateMode?: Prisma.Enumcourses_certificate_modeFieldUpdateOperationsInput | $Enums.courses_certificate_mode
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUpdateManyWithoutCoursesNestedInput
@@ -2922,6 +7353,13 @@ export type CourseUpdateWithoutOrganizationsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUpdateManyWithoutCourseNestedInput
+  mediaCourse?: Prisma.MediaCourseUpdateOneWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutCourseNestedInput
+  questionnaire?: Prisma.QuestionnaireUpdateOneWithoutCoursesNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutCourseNestedInput
+  certificateTemplate?: Prisma.CertificateTemplateUpdateOneWithoutCoursesNestedInput
+  bookBindings?: Prisma.BookCourseUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutOrganizationsInput = {
@@ -2931,6 +7369,12 @@ export type CourseUncheckedUpdateWithoutOrganizationsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2939,6 +7383,25 @@ export type CourseUncheckedUpdateWithoutOrganizationsInput = {
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cohorts?: Prisma.cohortsUncheckedUpdateManyWithoutCoursesNestedInput
   course_departments?: Prisma.course_departmentsUncheckedUpdateManyWithoutCoursesNestedInput
   course_instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCoursesNestedInput
@@ -2949,6 +7412,10 @@ export type CourseUncheckedUpdateWithoutOrganizationsInput = {
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutCoursesNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseNestedInput
   sections?: Prisma.SectionUncheckedUpdateManyWithoutCourseNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutCourseNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutCourseNestedInput
+  bookBindings?: Prisma.BookCourseUncheckedUpdateManyWithoutCourseNestedInput
+  lessonPackages?: Prisma.LessonPackageUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateManyWithoutOrganizationsInput = {
@@ -2958,6 +7425,12 @@ export type CourseUncheckedUpdateManyWithoutOrganizationsInput = {
   courseCode?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   titleEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcomeLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningOutcomes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
   publishStatus?: Prisma.Enumcourses_publish_statusFieldUpdateOperationsInput | $Enums.courses_publish_status
   visibility?: Prisma.Enumcourses_visibilityFieldUpdateOperationsInput | $Enums.courses_visibility
@@ -2966,6 +7439,25 @@ export type CourseUncheckedUpdateManyWithoutOrganizationsInput = {
   maxEnrollment?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  questionnaireId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  mediaCourseId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  authoringType?: Prisma.NullableEnumcourse_authoring_typeFieldUpdateOperationsInput | $Enums.course_authoring_type | null
+  examCategoryKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificateTemplateId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  preTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  postTestConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  questionnaireSurveyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  compatAutoApprove?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  coverImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -2984,6 +7476,10 @@ export type CourseCountOutputType = {
   learning_path_courses: number
   quizzes: number
   sections: number
+  learnerNotes: number
+  questionnaireResponses: number
+  bookBindings: number
+  lessonPackages: number
 }
 
 export type CourseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2997,6 +7493,10 @@ export type CourseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   learning_path_courses?: boolean | CourseCountOutputTypeCountLearning_path_coursesArgs
   quizzes?: boolean | CourseCountOutputTypeCountQuizzesArgs
   sections?: boolean | CourseCountOutputTypeCountSectionsArgs
+  learnerNotes?: boolean | CourseCountOutputTypeCountLearnerNotesArgs
+  questionnaireResponses?: boolean | CourseCountOutputTypeCountQuestionnaireResponsesArgs
+  bookBindings?: boolean | CourseCountOutputTypeCountBookBindingsArgs
+  lessonPackages?: boolean | CourseCountOutputTypeCountLessonPackagesArgs
 }
 
 /**
@@ -3079,6 +7579,34 @@ export type CourseCountOutputTypeCountSectionsArgs<ExtArgs extends runtime.Types
   where?: Prisma.SectionWhereInput
 }
 
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountLearnerNotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LearnerNoteWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountQuestionnaireResponsesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuestionnaireResponseWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountBookBindingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookCourseWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountLessonPackagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LessonPackageWhereInput
+}
+
 
 export type CourseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3088,6 +7616,12 @@ export type CourseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   courseCode?: boolean
   title?: boolean
   titleEn?: boolean
+  description?: boolean
+  outcomeLine?: boolean
+  learningOutcomes?: boolean
+  language?: boolean
+  requiresApproval?: boolean
+  estimatedMinutes?: boolean
   level?: boolean
   publishStatus?: boolean
   visibility?: boolean
@@ -3096,6 +7630,25 @@ export type CourseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   maxEnrollment?: boolean
   createdById?: boolean
   deletedAt?: boolean
+  questionnaireId?: boolean
+  mediaCourseId?: boolean
+  authoringType?: boolean
+  examCategoryKey?: boolean
+  authoringStatus?: boolean
+  authoringVisibility?: boolean
+  authoringApproval?: boolean
+  authoringCertificate?: boolean
+  autoApproveCertificate?: boolean
+  allowCertificatePrint?: boolean
+  certificateTemplateKey?: boolean
+  certificateTemplateId?: boolean
+  preTestConfig?: boolean
+  postTestConfig?: boolean
+  questionnaireSurveyKey?: boolean
+  registrationConfig?: boolean
+  compatAutoApprove?: boolean
+  compatSettings?: boolean
+  coverImagePath?: boolean
   cohorts?: boolean | Prisma.Course$cohortsArgs<ExtArgs>
   course_departments?: boolean | Prisma.Course$course_departmentsArgs<ExtArgs>
   course_instructors?: boolean | Prisma.Course$course_instructorsArgs<ExtArgs>
@@ -3110,6 +7663,13 @@ export type CourseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   learning_path_courses?: boolean | Prisma.Course$learning_path_coursesArgs<ExtArgs>
   quizzes?: boolean | Prisma.Course$quizzesArgs<ExtArgs>
   sections?: boolean | Prisma.Course$sectionsArgs<ExtArgs>
+  mediaCourse?: boolean | Prisma.Course$mediaCourseArgs<ExtArgs>
+  learnerNotes?: boolean | Prisma.Course$learnerNotesArgs<ExtArgs>
+  questionnaire?: boolean | Prisma.Course$questionnaireArgs<ExtArgs>
+  questionnaireResponses?: boolean | Prisma.Course$questionnaireResponsesArgs<ExtArgs>
+  certificateTemplate?: boolean | Prisma.Course$certificateTemplateArgs<ExtArgs>
+  bookBindings?: boolean | Prisma.Course$bookBindingsArgs<ExtArgs>
+  lessonPackages?: boolean | Prisma.Course$lessonPackagesArgs<ExtArgs>
   _count?: boolean | Prisma.CourseCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["course"]>
 
@@ -3123,6 +7683,12 @@ export type CourseSelectScalar = {
   courseCode?: boolean
   title?: boolean
   titleEn?: boolean
+  description?: boolean
+  outcomeLine?: boolean
+  learningOutcomes?: boolean
+  language?: boolean
+  requiresApproval?: boolean
+  estimatedMinutes?: boolean
   level?: boolean
   publishStatus?: boolean
   visibility?: boolean
@@ -3131,9 +7697,28 @@ export type CourseSelectScalar = {
   maxEnrollment?: boolean
   createdById?: boolean
   deletedAt?: boolean
+  questionnaireId?: boolean
+  mediaCourseId?: boolean
+  authoringType?: boolean
+  examCategoryKey?: boolean
+  authoringStatus?: boolean
+  authoringVisibility?: boolean
+  authoringApproval?: boolean
+  authoringCertificate?: boolean
+  autoApproveCertificate?: boolean
+  allowCertificatePrint?: boolean
+  certificateTemplateKey?: boolean
+  certificateTemplateId?: boolean
+  preTestConfig?: boolean
+  postTestConfig?: boolean
+  questionnaireSurveyKey?: boolean
+  registrationConfig?: boolean
+  compatAutoApprove?: boolean
+  compatSettings?: boolean
+  coverImagePath?: boolean
 }
 
-export type CourseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organization_id" | "categoryId" | "cover_asset_id" | "courseCode" | "title" | "titleEn" | "level" | "publishStatus" | "visibility" | "hasCertificate" | "certificateMode" | "maxEnrollment" | "createdById" | "deletedAt", ExtArgs["result"]["course"]>
+export type CourseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organization_id" | "categoryId" | "cover_asset_id" | "courseCode" | "title" | "titleEn" | "description" | "outcomeLine" | "learningOutcomes" | "language" | "requiresApproval" | "estimatedMinutes" | "level" | "publishStatus" | "visibility" | "hasCertificate" | "certificateMode" | "maxEnrollment" | "createdById" | "deletedAt" | "questionnaireId" | "mediaCourseId" | "authoringType" | "examCategoryKey" | "authoringStatus" | "authoringVisibility" | "authoringApproval" | "authoringCertificate" | "autoApproveCertificate" | "allowCertificatePrint" | "certificateTemplateKey" | "certificateTemplateId" | "preTestConfig" | "postTestConfig" | "questionnaireSurveyKey" | "registrationConfig" | "compatAutoApprove" | "compatSettings" | "coverImagePath", ExtArgs["result"]["course"]>
 export type CourseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cohorts?: boolean | Prisma.Course$cohortsArgs<ExtArgs>
   course_departments?: boolean | Prisma.Course$course_departmentsArgs<ExtArgs>
@@ -3149,6 +7734,13 @@ export type CourseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   learning_path_courses?: boolean | Prisma.Course$learning_path_coursesArgs<ExtArgs>
   quizzes?: boolean | Prisma.Course$quizzesArgs<ExtArgs>
   sections?: boolean | Prisma.Course$sectionsArgs<ExtArgs>
+  mediaCourse?: boolean | Prisma.Course$mediaCourseArgs<ExtArgs>
+  learnerNotes?: boolean | Prisma.Course$learnerNotesArgs<ExtArgs>
+  questionnaire?: boolean | Prisma.Course$questionnaireArgs<ExtArgs>
+  questionnaireResponses?: boolean | Prisma.Course$questionnaireResponsesArgs<ExtArgs>
+  certificateTemplate?: boolean | Prisma.Course$certificateTemplateArgs<ExtArgs>
+  bookBindings?: boolean | Prisma.Course$bookBindingsArgs<ExtArgs>
+  lessonPackages?: boolean | Prisma.Course$lessonPackagesArgs<ExtArgs>
   _count?: boolean | Prisma.CourseCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -3169,6 +7761,13 @@ export type $CoursePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     learning_path_courses: Prisma.$learning_path_coursesPayload<ExtArgs>[]
     quizzes: Prisma.$QuizPayload<ExtArgs>[]
     sections: Prisma.$SectionPayload<ExtArgs>[]
+    mediaCourse: Prisma.$MediaCoursePayload<ExtArgs> | null
+    learnerNotes: Prisma.$LearnerNotePayload<ExtArgs>[]
+    questionnaire: Prisma.$QuestionnairePayload<ExtArgs> | null
+    questionnaireResponses: Prisma.$QuestionnaireResponsePayload<ExtArgs>[]
+    certificateTemplate: Prisma.$CertificateTemplatePayload<ExtArgs> | null
+    bookBindings: Prisma.$BookCoursePayload<ExtArgs>[]
+    lessonPackages: Prisma.$LessonPackagePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -3178,6 +7777,12 @@ export type $CoursePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     courseCode: string
     title: string
     titleEn: string | null
+    description: string | null
+    outcomeLine: string | null
+    learningOutcomes: runtime.JsonValue | null
+    language: string
+    requiresApproval: boolean
+    estimatedMinutes: number | null
     level: $Enums.courses_level
     publishStatus: $Enums.courses_publish_status
     visibility: $Enums.courses_visibility
@@ -3186,6 +7791,25 @@ export type $CoursePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     maxEnrollment: number | null
     createdById: bigint | null
     deletedAt: Date | null
+    questionnaireId: bigint | null
+    mediaCourseId: bigint | null
+    authoringType: $Enums.course_authoring_type | null
+    examCategoryKey: string | null
+    authoringStatus: $Enums.course_authoring_status | null
+    authoringVisibility: $Enums.course_authoring_visibility | null
+    authoringApproval: $Enums.course_authoring_approval | null
+    authoringCertificate: $Enums.course_authoring_certificate | null
+    autoApproveCertificate: boolean | null
+    allowCertificatePrint: boolean | null
+    certificateTemplateKey: string | null
+    certificateTemplateId: bigint | null
+    preTestConfig: runtime.JsonValue | null
+    postTestConfig: runtime.JsonValue | null
+    questionnaireSurveyKey: string | null
+    registrationConfig: runtime.JsonValue | null
+    compatAutoApprove: boolean | null
+    compatSettings: runtime.JsonValue | null
+    coverImagePath: string | null
   }, ExtArgs["result"]["course"]>
   composites: {}
 }
@@ -3540,6 +8164,13 @@ export interface Prisma__CourseClient<T, Null = never, ExtArgs extends runtime.T
   learning_path_courses<T extends Prisma.Course$learning_path_coursesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$learning_path_coursesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$learning_path_coursesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   quizzes<T extends Prisma.Course$quizzesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$quizzesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuizPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sections<T extends Prisma.Course$sectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$sectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mediaCourse<T extends Prisma.Course$mediaCourseArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$mediaCourseArgs<ExtArgs>>): Prisma.Prisma__MediaCourseClient<runtime.Types.Result.GetResult<Prisma.$MediaCoursePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  learnerNotes<T extends Prisma.Course$learnerNotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$learnerNotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LearnerNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  questionnaire<T extends Prisma.Course$questionnaireArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$questionnaireArgs<ExtArgs>>): Prisma.Prisma__QuestionnaireClient<runtime.Types.Result.GetResult<Prisma.$QuestionnairePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  questionnaireResponses<T extends Prisma.Course$questionnaireResponsesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$questionnaireResponsesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuestionnaireResponsePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  certificateTemplate<T extends Prisma.Course$certificateTemplateArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$certificateTemplateArgs<ExtArgs>>): Prisma.Prisma__CertificateTemplateClient<runtime.Types.Result.GetResult<Prisma.$CertificateTemplatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  bookBindings<T extends Prisma.Course$bookBindingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$bookBindingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookCoursePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  lessonPackages<T extends Prisma.Course$lessonPackagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$lessonPackagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonPackagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3576,6 +8207,12 @@ export interface CourseFieldRefs {
   readonly courseCode: Prisma.FieldRef<"Course", 'String'>
   readonly title: Prisma.FieldRef<"Course", 'String'>
   readonly titleEn: Prisma.FieldRef<"Course", 'String'>
+  readonly description: Prisma.FieldRef<"Course", 'String'>
+  readonly outcomeLine: Prisma.FieldRef<"Course", 'String'>
+  readonly learningOutcomes: Prisma.FieldRef<"Course", 'Json'>
+  readonly language: Prisma.FieldRef<"Course", 'String'>
+  readonly requiresApproval: Prisma.FieldRef<"Course", 'Boolean'>
+  readonly estimatedMinutes: Prisma.FieldRef<"Course", 'Int'>
   readonly level: Prisma.FieldRef<"Course", 'courses_level'>
   readonly publishStatus: Prisma.FieldRef<"Course", 'courses_publish_status'>
   readonly visibility: Prisma.FieldRef<"Course", 'courses_visibility'>
@@ -3584,6 +8221,25 @@ export interface CourseFieldRefs {
   readonly maxEnrollment: Prisma.FieldRef<"Course", 'Int'>
   readonly createdById: Prisma.FieldRef<"Course", 'BigInt'>
   readonly deletedAt: Prisma.FieldRef<"Course", 'DateTime'>
+  readonly questionnaireId: Prisma.FieldRef<"Course", 'BigInt'>
+  readonly mediaCourseId: Prisma.FieldRef<"Course", 'BigInt'>
+  readonly authoringType: Prisma.FieldRef<"Course", 'course_authoring_type'>
+  readonly examCategoryKey: Prisma.FieldRef<"Course", 'String'>
+  readonly authoringStatus: Prisma.FieldRef<"Course", 'course_authoring_status'>
+  readonly authoringVisibility: Prisma.FieldRef<"Course", 'course_authoring_visibility'>
+  readonly authoringApproval: Prisma.FieldRef<"Course", 'course_authoring_approval'>
+  readonly authoringCertificate: Prisma.FieldRef<"Course", 'course_authoring_certificate'>
+  readonly autoApproveCertificate: Prisma.FieldRef<"Course", 'Boolean'>
+  readonly allowCertificatePrint: Prisma.FieldRef<"Course", 'Boolean'>
+  readonly certificateTemplateKey: Prisma.FieldRef<"Course", 'String'>
+  readonly certificateTemplateId: Prisma.FieldRef<"Course", 'BigInt'>
+  readonly preTestConfig: Prisma.FieldRef<"Course", 'Json'>
+  readonly postTestConfig: Prisma.FieldRef<"Course", 'Json'>
+  readonly questionnaireSurveyKey: Prisma.FieldRef<"Course", 'String'>
+  readonly registrationConfig: Prisma.FieldRef<"Course", 'Json'>
+  readonly compatAutoApprove: Prisma.FieldRef<"Course", 'Boolean'>
+  readonly compatSettings: Prisma.FieldRef<"Course", 'Json'>
+  readonly coverImagePath: Prisma.FieldRef<"Course", 'String'>
 }
     
 
@@ -3780,6 +8436,11 @@ export type CourseFindManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Skip the first `n` Courses.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Courses.
+   */
   distinct?: Prisma.CourseScalarFieldEnum | Prisma.CourseScalarFieldEnum[]
 }
 
@@ -4221,6 +8882,159 @@ export type Course$sectionsArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.SectionScalarFieldEnum | Prisma.SectionScalarFieldEnum[]
+}
+
+/**
+ * Course.mediaCourse
+ */
+export type Course$mediaCourseArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MediaCourse
+   */
+  select?: Prisma.MediaCourseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MediaCourse
+   */
+  omit?: Prisma.MediaCourseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MediaCourseInclude<ExtArgs> | null
+  where?: Prisma.MediaCourseWhereInput
+}
+
+/**
+ * Course.learnerNotes
+ */
+export type Course$learnerNotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LearnerNote
+   */
+  select?: Prisma.LearnerNoteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LearnerNote
+   */
+  omit?: Prisma.LearnerNoteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LearnerNoteInclude<ExtArgs> | null
+  where?: Prisma.LearnerNoteWhereInput
+  orderBy?: Prisma.LearnerNoteOrderByWithRelationInput | Prisma.LearnerNoteOrderByWithRelationInput[]
+  cursor?: Prisma.LearnerNoteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LearnerNoteScalarFieldEnum | Prisma.LearnerNoteScalarFieldEnum[]
+}
+
+/**
+ * Course.questionnaire
+ */
+export type Course$questionnaireArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Questionnaire
+   */
+  select?: Prisma.QuestionnaireSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Questionnaire
+   */
+  omit?: Prisma.QuestionnaireOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuestionnaireInclude<ExtArgs> | null
+  where?: Prisma.QuestionnaireWhereInput
+}
+
+/**
+ * Course.questionnaireResponses
+ */
+export type Course$questionnaireResponsesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuestionnaireResponse
+   */
+  select?: Prisma.QuestionnaireResponseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuestionnaireResponse
+   */
+  omit?: Prisma.QuestionnaireResponseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuestionnaireResponseInclude<ExtArgs> | null
+  where?: Prisma.QuestionnaireResponseWhereInput
+  orderBy?: Prisma.QuestionnaireResponseOrderByWithRelationInput | Prisma.QuestionnaireResponseOrderByWithRelationInput[]
+  cursor?: Prisma.QuestionnaireResponseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuestionnaireResponseScalarFieldEnum | Prisma.QuestionnaireResponseScalarFieldEnum[]
+}
+
+/**
+ * Course.certificateTemplate
+ */
+export type Course$certificateTemplateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CertificateTemplate
+   */
+  select?: Prisma.CertificateTemplateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CertificateTemplate
+   */
+  omit?: Prisma.CertificateTemplateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificateTemplateInclude<ExtArgs> | null
+  where?: Prisma.CertificateTemplateWhereInput
+}
+
+/**
+ * Course.bookBindings
+ */
+export type Course$bookBindingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BookCourse
+   */
+  select?: Prisma.BookCourseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BookCourse
+   */
+  omit?: Prisma.BookCourseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookCourseInclude<ExtArgs> | null
+  where?: Prisma.BookCourseWhereInput
+  orderBy?: Prisma.BookCourseOrderByWithRelationInput | Prisma.BookCourseOrderByWithRelationInput[]
+  cursor?: Prisma.BookCourseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookCourseScalarFieldEnum | Prisma.BookCourseScalarFieldEnum[]
+}
+
+/**
+ * Course.lessonPackages
+ */
+export type Course$lessonPackagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonPackage
+   */
+  select?: Prisma.LessonPackageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LessonPackage
+   */
+  omit?: Prisma.LessonPackageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LessonPackageInclude<ExtArgs> | null
+  where?: Prisma.LessonPackageWhereInput
+  orderBy?: Prisma.LessonPackageOrderByWithRelationInput | Prisma.LessonPackageOrderByWithRelationInput[]
+  cursor?: Prisma.LessonPackageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LessonPackageScalarFieldEnum | Prisma.LessonPackageScalarFieldEnum[]
 }
 
 /**

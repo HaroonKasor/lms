@@ -9,9 +9,13 @@ import {
     setCourseThumbnail,
 } from '@/lib/server/compat-db';
 import { requireSession } from '@/lib/server/auth';
+import { managedCourseDenial as denyUnlessManaged } from '@/lib/course-authoring/route-utils';
 import { readJsonBody } from '@/lib/server/request-validation';
 import { ensureDefaultOrganization } from '@/lib/server/enterprise-context';
 import { writeAdminAudit } from '@/lib/server/admin-audit';
+import { normalizeStringArray, resolveEstimatedMinutes } from '@/lib/design-gaps/course';
+import { richTextToPlainText, sanitizeRichText } from '@/lib/course-authoring/rules';
+import { isCatalogueVisible } from '@/lib/course-authoring/rules';
 
 function normalizeCourseCode(value, fallbackTitle = '') {
     const code = String(value || '').trim();
@@ -224,12 +228,26 @@ function normalizeCourse(
             })
         : [];
 
+    const descriptionHtml = sanitizeRichText(course.description || String(settings?.detail || '').trim());
+    const learningOutcomes = (Array.isArray(course.learningOutcomes) ? course.learningOutcomes : [])
+        .map((outcome) => richTextToPlainText(outcome))
+        .filter(Boolean);
+
     return {
         ...course,
         sections: normalizedSections,
         name: course.title || '',
         nameEn: course.titleEn || '',
-        detail: String(settings?.detail || '').trim(),
+        detail: descriptionHtml,
+        description: descriptionHtml,
+        descriptionHtml,
+        descriptionPlainText: richTextToPlainText(descriptionHtml),
+        outcomeLine: course.outcomeLine || null,
+        // Outcomes are short plain-text bullets, never independently-rendered HTML.
+        learningOutcomes,
+        language: course.language || 'th',
+        requiresApproval: Boolean(course.requiresApproval),
+        estimatedMinutes: resolveEstimatedMinutes(course.estimatedMinutes, normalizedSections),
         status: publishStatus === 'published' ? 'active' : publishStatus === 'archived' ? 'archived' : 'inactive',
         isPublic: visibility === 'public',
         certificate: Boolean(course.hasCertificate),
@@ -265,6 +283,36 @@ function normalizeCourse(
     };
 }
 
+// Anonymous `?public=true` keeps its legacy shape, but only these keys leave the
+// server: no organisation, creator, soft-delete, raw cohort/category rows,
+// enrolment group names or internal config JSON.
+const PUBLIC_LEGACY_COURSE_KEYS = [
+    'id', 'courseCode', 'title', 'titleEn', 'description', 'descriptionHtml', 'descriptionPlainText', 'outcomeLine', 'learningOutcomes', 'language',
+    'requiresApproval', 'estimatedMinutes', 'level', 'hasCertificate', 'certificateMode', 'coverImagePath', 'authoringType',
+    'sections', 'name', 'nameEn', 'detail', 'status', 'isPublic', 'certificate', 'autoCert', 'autoApprove',
+    'instructor', 'instructorExperience', 'lessons', 'durationHours', 'durationMinutes', 'deliveryMode', 'selfLearning',
+    'onlineClassroom', 'offlineClassroom', 'liveChat', 'collaborate', 'tincanCondition', 'webboard', 'prerequisites',
+    'price', 'reviewCount', 'averageRating', 'thumbnail', 'registerDateFrom', 'registerDateTo', 'registerUnlimit',
+    'maxLearner', 'maxLearnerUnlimit', 'category', 'categoryId',
+];
+const PUBLIC_LEGACY_SECTION_KEYS = [
+    'id', 'title', 'sectionType', 'isActive', 'isPublic', 'orderNo', 'maxLearner', 'name', 'sessionCode', 'detail',
+    'registerDateFrom', 'registerDateTo', 'registerUnlimit', 'learnDateTo', 'learnDateUnlimit', 'maxLearnerUnlimit',
+    'status', 'autoApprove', 'certificate', 'autoCert', 'cohortModule',
+];
+
+function pickKeys(source, keys) {
+    return Object.fromEntries(keys.filter((key) => source?.[key] !== undefined).map((key) => [key, source[key]]));
+}
+
+function toPublicLegacyCourse(course) {
+    const picked = pickKeys(course, PUBLIC_LEGACY_COURSE_KEYS);
+    picked.id = Number(course.id);
+    if (course.categoryId != null) picked.categoryId = Number(course.categoryId);
+    picked.sections = (course.sections || []).map((section) => ({ ...pickKeys(section, PUBLIC_LEGACY_SECTION_KEYS), id: Number(section.id) }));
+    return picked;
+}
+
 function toErrorResponse(err, fallbackMessage = 'Internal server error') {
     if (err?.code === 'P2025') {
         return NextResponse.json({ error: 'Course not found' }, { status: 404 });
@@ -295,16 +343,28 @@ export async function GET(request) {
         const isPublicOnly = searchParams.get('public') === 'true';
         const organizationId = await ensureDefaultOrganization();
 
+        let staffSession = null;
         if (!isPublicOnly) {
-            const { response } = await requireSession(request, { requireAdmin: true, allowInstructor: true });
+            const { session, response } = await requireSession(request, { requireAdmin: true, allowInstructor: true });
             if (response) return response;
+            staffSession = session;
         }
 
         const where = { organization_id: organizationId };
+        // Security review H2: instructors list only the courses they created
+        // (the same scope as /api/admin/courses); the public list is unchanged.
+        if (staffSession && !staffSession.isAdmin) where.createdById = staffSession.uid;
         if (isPublicOnly) {
-            where.publishStatus = 'published';
-            where.visibility = 'public';
-            where.sections = { some: { isActive: true } };
+            where.OR = [
+                {
+                    authoringType: null,
+                    publishStatus: 'published',
+                    visibility: 'public',
+                    sections: { some: { isActive: true } },
+                },
+                { authoringType: { not: null } },
+            ];
+            where.deletedAt = null;
         }
 
         const sectionSelection = isPublicOnly
@@ -320,7 +380,9 @@ export async function GET(request) {
                 },
             }
             : {
-                include: { asset: true },
+                // P7-BUG-006: staff get the asset's id, type, title and public
+                // URL only, never its server storage path or raw metadata.
+                include: { asset: { select: { id: true, assetType: true, title: true, publicUrl: true, uploadedAt: true } } },
             };
 
         const courses = await prisma.course.findMany({
@@ -328,28 +390,31 @@ export async function GET(request) {
             include: {
                 sections: sectionSelection,
                 categories: true,
+                cohorts: isPublicOnly ? true : false,
             },
             orderBy: { id: 'desc' },
         });
 
-        const sectionIds = courses
+        const visibleCourses = isPublicOnly
+            ? courses.filter((course) => !course.authoringType || isCatalogueVisible(course))
+            : courses;
+        const sectionIds = visibleCourses
             .flatMap((course) => (Array.isArray(course?.sections) ? course.sections : []))
             .map((section) => Number(section?.id))
             .filter((id) => Number.isInteger(id) && id > 0);
 
         const [compatMaps, reviewSummaryByCourseId, sectionCompatMaps] = await Promise.all([
-            getCourseCompatMaps(courses.map((course) => course.id)),
-            buildReviewSummaryByCourse(courses.map((course) => course.id)),
+            getCourseCompatMaps(visibleCourses.map((course) => course.id)),
+            buildReviewSummaryByCourse(visibleCourses.map((course) => course.id)),
             getSectionCompatMaps(sectionIds),
         ]);
-        return NextResponse.json(
-            courses.map((course) => normalizeCourse(
-                course,
-                compatMaps,
-                reviewSummaryByCourseId,
-                sectionCompatMaps?.sectionSettingsBySectionId || {}
-            ))
-        );
+        const normalized = visibleCourses.map((course) => normalizeCourse(
+            course,
+            compatMaps,
+            reviewSummaryByCourseId,
+            sectionCompatMaps?.sectionSettingsBySectionId || {}
+        ));
+        return NextResponse.json(isPublicOnly ? normalized.map(toPublicLegacyCourse) : normalized);
     } catch (err) {
         return toErrorResponse(err);
     }
@@ -409,6 +474,8 @@ export async function POST(request) {
         const course = await prisma.course.create({
             data: {
                 organization_id: organizationId,
+                // Owner for instructor scoping (4b item 11).
+                createdById: session.uid,
                 courseCode: normalizedCourseCode,
                 title: courseName,
                 titleEn: body.titleEn || body.nameEn || null,
@@ -419,6 +486,26 @@ export async function POST(request) {
                 hasCertificate: body.hasCertificate ?? body.certificate ?? false,
                 certificateMode: resolveCertificateMode(body),
                 maxEnrollment: normalizeMaxEnrollment(body),
+                description: body.description !== undefined || body.detail !== undefined
+                    ? sanitizeRichText(body.description ?? body.detail ?? '') || null
+                    : undefined,
+                outcomeLine: body.outcomeLine !== undefined
+                    ? String(body.outcomeLine || '').trim().slice(0, 160) || null
+                    : undefined,
+                learningOutcomes: body.learningOutcomes !== undefined
+                    ? normalizeStringArray(body.learningOutcomes, { maxItems: 8, maxLength: 120 }).map((outcome) => richTextToPlainText(outcome)).filter(Boolean)
+                    : undefined,
+                language: body.language !== undefined
+                    ? String(body.language || 'th').trim().slice(0, 8) || 'th'
+                    : undefined,
+                requiresApproval: body.requiresApproval !== undefined
+                    ? Boolean(body.requiresApproval)
+                    : undefined,
+                estimatedMinutes: body.estimatedMinutes !== undefined
+                    ? (Number.isInteger(Number(body.estimatedMinutes))
+                        ? Math.max(0, Number(body.estimatedMinutes))
+                        : null)
+                    : undefined,
             },
             include: { sections: true, categories: true },
         });
@@ -438,7 +525,7 @@ export async function POST(request) {
             registerDateTo: body.registerDateTo,
             registerUnlimit: body.registerUnlimit,
             maxLearnerUnlimit: body.maxLearnerUnlimit,
-            detail: body.detail,
+            detail: body.detail === undefined ? undefined : sanitizeRichText(body.detail),
             lessons: body.lessons,
             durationHours: body.durationHours,
             durationMinutes: body.durationMinutes,
@@ -512,6 +599,8 @@ export async function PUT(request) {
         if (Number.isNaN(id)) {
             return NextResponse.json({ error: 'Invalid course id' }, { status: 400 });
         }
+        const denied = await denyUnlessManaged(id, organizationId, session);
+        if (denied) return denied;
 
         const courseName = String(body.name || body.title || '').trim();
         if (!courseName) {
@@ -572,6 +661,26 @@ export async function PUT(request) {
                 hasCertificate: body.hasCertificate ?? body.certificate ?? false,
                 certificateMode: resolveCertificateMode(body),
                 maxEnrollment: normalizeMaxEnrollment(body),
+                description: body.description !== undefined || body.detail !== undefined
+                    ? sanitizeRichText(body.description ?? body.detail ?? '') || null
+                    : undefined,
+                outcomeLine: body.outcomeLine !== undefined
+                    ? String(body.outcomeLine || '').trim().slice(0, 160) || null
+                    : undefined,
+                learningOutcomes: body.learningOutcomes !== undefined
+                    ? normalizeStringArray(body.learningOutcomes, { maxItems: 8, maxLength: 120 }).map((outcome) => richTextToPlainText(outcome)).filter(Boolean)
+                    : undefined,
+                language: body.language !== undefined
+                    ? String(body.language || 'th').trim().slice(0, 8) || 'th'
+                    : undefined,
+                requiresApproval: body.requiresApproval !== undefined
+                    ? Boolean(body.requiresApproval)
+                    : undefined,
+                estimatedMinutes: body.estimatedMinutes !== undefined
+                    ? (Number.isInteger(Number(body.estimatedMinutes))
+                        ? Math.max(0, Number(body.estimatedMinutes))
+                        : null)
+                    : undefined,
             },
             include: { sections: true, categories: true },
         });
@@ -611,7 +720,7 @@ export async function PUT(request) {
                 registerDateTo: body.registerDateTo,
                 registerUnlimit: body.registerUnlimit,
                 maxLearnerUnlimit: body.maxLearnerUnlimit,
-                detail: body.detail,
+                detail: body.detail === undefined ? undefined : sanitizeRichText(body.detail),
                 lessons: body.lessons,
                 durationHours: body.durationHours,
                 durationMinutes: body.durationMinutes,
@@ -684,6 +793,8 @@ export async function DELETE(request) {
         const { searchParams } = new URL(request.url);
         const id = parseInt(searchParams.get('id'), 10);
         if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
+        const denied = await denyUnlessManaged(id, organizationId, session);
+        if (denied) return denied;
 
         const sectionCount = await prisma.section.count({ where: { courseId: id } });
         if (sectionCount > 0) {

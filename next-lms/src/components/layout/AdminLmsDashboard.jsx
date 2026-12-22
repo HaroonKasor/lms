@@ -111,6 +111,8 @@ const baseMenuItems = [
     },
 ];
 
+const tinCanEnabled = process.env.NEXT_PUBLIC_TINCAN_ENABLED === 'true';
+
 // --- SVG Icons ---
 const ChevronDown = ({ className }) => (
     <svg className={`w-3 h-2 ml-auto shrink-0 ${className || 'text-[#052143]'}`} fill="none" viewBox="0 0 11 6">
@@ -269,9 +271,13 @@ export default function AdminLmsDashboard({ children }) {
                 })
             : cloned;
 
-        if (!(auditNav.allowed && auditNav.showInMenu)) return withRoleFilter;
+        const withTinCanFilter = tinCanEnabled
+            ? withRoleFilter
+            : withRoleFilter.filter((item) => item.name !== 'Content');
 
-        return withRoleFilter.map((item) => {
+        if (!(auditNav.allowed && auditNav.showInMenu)) return withTinCanFilter;
+
+        return withTinCanFilter.map((item) => {
             if (item.name !== 'Report') return item;
             const subItems = Array.isArray(item.subItems) ? [...item.subItems] : [];
             const exists = subItems.some((sub) => String(sub?.path || '') === '/admin-dashboard/report/audit-log');

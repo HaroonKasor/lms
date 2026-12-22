@@ -1,0 +1,11 @@
+CREATE INDEX `fk_courses_certificate_template` ON `courses`(`certificate_template_id` ASC);
+CREATE INDEX `fk_courses_questionnaire` ON `courses`(`questionnaire_id` ASC);
+CREATE INDEX `fk_transcripts_edited_by` ON `transcripts`(`edited_by` ASC);
+CREATE INDEX `fk_media_course_items_item` ON `media_course_items`(`media_item_id` ASC);
+CREATE INDEX `fk_media_progress_item` ON `media_progress`(`media_item_id` ASC);
+CREATE INDEX `fk_learner_notes_course` ON `learner_notes`(`course_id` ASC);
+CREATE INDEX `fk_learner_notes_media_item` ON `learner_notes`(`media_item_id` ASC);
+CREATE INDEX `fk_learner_notes_section` ON `learner_notes`(`section_id` ASC);
+CREATE INDEX `fk_lesson_progress_package` ON `lesson_progress`(`package_id` ASC);
+CREATE INDEX `fk_questionnaire_responses_enrollment` ON `questionnaire_responses`(`enrollment_id` ASC);
+CREATE INDEX `fk_questionnaire_responses_user` ON `questionnaire_responses`(`user_id` ASC);

@@ -30,12 +30,16 @@ export type CohortsAvgAggregateOutputType = {
   id: number | null
   organization_id: number | null
   course_id: number | null
+  max_learners: number | null
+  qrTokenVersion: number | null
 }
 
 export type CohortsSumAggregateOutputType = {
   id: bigint | null
   organization_id: bigint | null
   course_id: bigint | null
+  max_learners: number | null
+  qrTokenVersion: number | null
 }
 
 export type CohortsMinAggregateOutputType = {
@@ -45,7 +49,20 @@ export type CohortsMinAggregateOutputType = {
   name: string | null
   start_at: Date | null
   end_at: Date | null
+  registration_start: Date | null
+  registration_end: Date | null
+  max_learners: number | null
   status: $Enums.cohorts_status | null
+  code: string | null
+  detail: string | null
+  authoringStatus: $Enums.course_authoring_status | null
+  authoringVisibility: $Enums.course_authoring_visibility | null
+  authoringApproval: $Enums.course_authoring_approval | null
+  authoringCertificate: $Enums.course_authoring_certificate | null
+  autoApproveCertificate: boolean | null
+  allowCertificatePrint: boolean | null
+  certificateTemplateKey: string | null
+  qrTokenVersion: number | null
 }
 
 export type CohortsMaxAggregateOutputType = {
@@ -55,7 +72,20 @@ export type CohortsMaxAggregateOutputType = {
   name: string | null
   start_at: Date | null
   end_at: Date | null
+  registration_start: Date | null
+  registration_end: Date | null
+  max_learners: number | null
   status: $Enums.cohorts_status | null
+  code: string | null
+  detail: string | null
+  authoringStatus: $Enums.course_authoring_status | null
+  authoringVisibility: $Enums.course_authoring_visibility | null
+  authoringApproval: $Enums.course_authoring_approval | null
+  authoringCertificate: $Enums.course_authoring_certificate | null
+  autoApproveCertificate: boolean | null
+  allowCertificatePrint: boolean | null
+  certificateTemplateKey: string | null
+  qrTokenVersion: number | null
 }
 
 export type CohortsCountAggregateOutputType = {
@@ -65,7 +95,22 @@ export type CohortsCountAggregateOutputType = {
   name: number
   start_at: number
   end_at: number
+  registration_start: number
+  registration_end: number
+  max_learners: number
   status: number
+  code: number
+  detail: number
+  authoringStatus: number
+  authoringVisibility: number
+  authoringApproval: number
+  authoringCertificate: number
+  autoApproveCertificate: number
+  allowCertificatePrint: number
+  certificateTemplateKey: number
+  groupIds: number
+  examConfig: number
+  qrTokenVersion: number
   _all: number
 }
 
@@ -74,12 +119,16 @@ export type CohortsAvgAggregateInputType = {
   id?: true
   organization_id?: true
   course_id?: true
+  max_learners?: true
+  qrTokenVersion?: true
 }
 
 export type CohortsSumAggregateInputType = {
   id?: true
   organization_id?: true
   course_id?: true
+  max_learners?: true
+  qrTokenVersion?: true
 }
 
 export type CohortsMinAggregateInputType = {
@@ -89,7 +138,20 @@ export type CohortsMinAggregateInputType = {
   name?: true
   start_at?: true
   end_at?: true
+  registration_start?: true
+  registration_end?: true
+  max_learners?: true
   status?: true
+  code?: true
+  detail?: true
+  authoringStatus?: true
+  authoringVisibility?: true
+  authoringApproval?: true
+  authoringCertificate?: true
+  autoApproveCertificate?: true
+  allowCertificatePrint?: true
+  certificateTemplateKey?: true
+  qrTokenVersion?: true
 }
 
 export type CohortsMaxAggregateInputType = {
@@ -99,7 +161,20 @@ export type CohortsMaxAggregateInputType = {
   name?: true
   start_at?: true
   end_at?: true
+  registration_start?: true
+  registration_end?: true
+  max_learners?: true
   status?: true
+  code?: true
+  detail?: true
+  authoringStatus?: true
+  authoringVisibility?: true
+  authoringApproval?: true
+  authoringCertificate?: true
+  autoApproveCertificate?: true
+  allowCertificatePrint?: true
+  certificateTemplateKey?: true
+  qrTokenVersion?: true
 }
 
 export type CohortsCountAggregateInputType = {
@@ -109,7 +184,22 @@ export type CohortsCountAggregateInputType = {
   name?: true
   start_at?: true
   end_at?: true
+  registration_start?: true
+  registration_end?: true
+  max_learners?: true
   status?: true
+  code?: true
+  detail?: true
+  authoringStatus?: true
+  authoringVisibility?: true
+  authoringApproval?: true
+  authoringCertificate?: true
+  autoApproveCertificate?: true
+  allowCertificatePrint?: true
+  certificateTemplateKey?: true
+  groupIds?: true
+  examConfig?: true
+  qrTokenVersion?: true
   _all?: true
 }
 
@@ -206,7 +296,22 @@ export type CohortsGroupByOutputType = {
   name: string
   start_at: Date | null
   end_at: Date | null
+  registration_start: Date | null
+  registration_end: Date | null
+  max_learners: number | null
   status: $Enums.cohorts_status
+  code: string | null
+  detail: string | null
+  authoringStatus: $Enums.course_authoring_status | null
+  authoringVisibility: $Enums.course_authoring_visibility | null
+  authoringApproval: $Enums.course_authoring_approval | null
+  authoringCertificate: $Enums.course_authoring_certificate | null
+  autoApproveCertificate: boolean | null
+  allowCertificatePrint: boolean | null
+  certificateTemplateKey: string | null
+  groupIds: runtime.JsonValue | null
+  examConfig: runtime.JsonValue | null
+  qrTokenVersion: number
   _count: CohortsCountAggregateOutputType | null
   _avg: CohortsAvgAggregateOutputType | null
   _sum: CohortsSumAggregateOutputType | null
@@ -214,7 +319,7 @@ export type CohortsGroupByOutputType = {
   _max: CohortsMaxAggregateOutputType | null
 }
 
-type GetCohortsGroupByPayload<T extends cohortsGroupByArgs> = Prisma.PrismaPromise<
+export type GetCohortsGroupByPayload<T extends cohortsGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<CohortsGroupByOutputType, T['by']> &
       {
@@ -239,7 +344,22 @@ export type cohortsWhereInput = {
   name?: Prisma.StringFilter<"cohorts"> | string
   start_at?: Prisma.DateTimeNullableFilter<"cohorts"> | Date | string | null
   end_at?: Prisma.DateTimeNullableFilter<"cohorts"> | Date | string | null
+  registration_start?: Prisma.DateTimeNullableFilter<"cohorts"> | Date | string | null
+  registration_end?: Prisma.DateTimeNullableFilter<"cohorts"> | Date | string | null
+  max_learners?: Prisma.IntNullableFilter<"cohorts"> | number | null
   status?: Prisma.Enumcohorts_statusFilter<"cohorts"> | $Enums.cohorts_status
+  code?: Prisma.StringNullableFilter<"cohorts"> | string | null
+  detail?: Prisma.StringNullableFilter<"cohorts"> | string | null
+  authoringStatus?: Prisma.Enumcourse_authoring_statusNullableFilter<"cohorts"> | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.Enumcourse_authoring_visibilityNullableFilter<"cohorts"> | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.Enumcourse_authoring_approvalNullableFilter<"cohorts"> | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.Enumcourse_authoring_certificateNullableFilter<"cohorts"> | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.BoolNullableFilter<"cohorts"> | boolean | null
+  allowCertificatePrint?: Prisma.BoolNullableFilter<"cohorts"> | boolean | null
+  certificateTemplateKey?: Prisma.StringNullableFilter<"cohorts"> | string | null
+  groupIds?: Prisma.JsonNullableFilter<"cohorts">
+  examConfig?: Prisma.JsonNullableFilter<"cohorts">
+  qrTokenVersion?: Prisma.IntFilter<"cohorts"> | number
   courses?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
   organizations?: Prisma.XOR<Prisma.OrganizationsScalarRelationFilter, Prisma.organizationsWhereInput>
   enrollments?: Prisma.EnrollmentListRelationFilter
@@ -252,7 +372,22 @@ export type cohortsOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   start_at?: Prisma.SortOrderInput | Prisma.SortOrder
   end_at?: Prisma.SortOrderInput | Prisma.SortOrder
+  registration_start?: Prisma.SortOrderInput | Prisma.SortOrder
+  registration_end?: Prisma.SortOrderInput | Prisma.SortOrder
+  max_learners?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  code?: Prisma.SortOrderInput | Prisma.SortOrder
+  detail?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringVisibility?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringApproval?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringCertificate?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoApproveCertificate?: Prisma.SortOrderInput | Prisma.SortOrder
+  allowCertificatePrint?: Prisma.SortOrderInput | Prisma.SortOrder
+  certificateTemplateKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  groupIds?: Prisma.SortOrderInput | Prisma.SortOrder
+  examConfig?: Prisma.SortOrderInput | Prisma.SortOrder
+  qrTokenVersion?: Prisma.SortOrder
   courses?: Prisma.CourseOrderByWithRelationInput
   organizations?: Prisma.organizationsOrderByWithRelationInput
   enrollments?: Prisma.EnrollmentOrderByRelationAggregateInput
@@ -262,6 +397,7 @@ export type cohortsOrderByWithRelationInput = {
 export type cohortsWhereUniqueInput = Prisma.AtLeast<{
   id?: bigint | number
   id_course_id_organization_id?: Prisma.cohortsIdCourse_idOrganization_idCompoundUniqueInput
+  course_id_code?: Prisma.cohortsCourse_idCodeCompoundUniqueInput
   AND?: Prisma.cohortsWhereInput | Prisma.cohortsWhereInput[]
   OR?: Prisma.cohortsWhereInput[]
   NOT?: Prisma.cohortsWhereInput | Prisma.cohortsWhereInput[]
@@ -270,11 +406,26 @@ export type cohortsWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"cohorts"> | string
   start_at?: Prisma.DateTimeNullableFilter<"cohorts"> | Date | string | null
   end_at?: Prisma.DateTimeNullableFilter<"cohorts"> | Date | string | null
+  registration_start?: Prisma.DateTimeNullableFilter<"cohorts"> | Date | string | null
+  registration_end?: Prisma.DateTimeNullableFilter<"cohorts"> | Date | string | null
+  max_learners?: Prisma.IntNullableFilter<"cohorts"> | number | null
   status?: Prisma.Enumcohorts_statusFilter<"cohorts"> | $Enums.cohorts_status
+  code?: Prisma.StringNullableFilter<"cohorts"> | string | null
+  detail?: Prisma.StringNullableFilter<"cohorts"> | string | null
+  authoringStatus?: Prisma.Enumcourse_authoring_statusNullableFilter<"cohorts"> | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.Enumcourse_authoring_visibilityNullableFilter<"cohorts"> | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.Enumcourse_authoring_approvalNullableFilter<"cohorts"> | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.Enumcourse_authoring_certificateNullableFilter<"cohorts"> | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.BoolNullableFilter<"cohorts"> | boolean | null
+  allowCertificatePrint?: Prisma.BoolNullableFilter<"cohorts"> | boolean | null
+  certificateTemplateKey?: Prisma.StringNullableFilter<"cohorts"> | string | null
+  groupIds?: Prisma.JsonNullableFilter<"cohorts">
+  examConfig?: Prisma.JsonNullableFilter<"cohorts">
+  qrTokenVersion?: Prisma.IntFilter<"cohorts"> | number
   courses?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
   organizations?: Prisma.XOR<Prisma.OrganizationsScalarRelationFilter, Prisma.organizationsWhereInput>
   enrollments?: Prisma.EnrollmentListRelationFilter
-}, "id" | "id_course_id_organization_id">
+}, "id" | "id_course_id_organization_id" | "course_id_code">
 
 export type cohortsOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -283,7 +434,22 @@ export type cohortsOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   start_at?: Prisma.SortOrderInput | Prisma.SortOrder
   end_at?: Prisma.SortOrderInput | Prisma.SortOrder
+  registration_start?: Prisma.SortOrderInput | Prisma.SortOrder
+  registration_end?: Prisma.SortOrderInput | Prisma.SortOrder
+  max_learners?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  code?: Prisma.SortOrderInput | Prisma.SortOrder
+  detail?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringVisibility?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringApproval?: Prisma.SortOrderInput | Prisma.SortOrder
+  authoringCertificate?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoApproveCertificate?: Prisma.SortOrderInput | Prisma.SortOrder
+  allowCertificatePrint?: Prisma.SortOrderInput | Prisma.SortOrder
+  certificateTemplateKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  groupIds?: Prisma.SortOrderInput | Prisma.SortOrder
+  examConfig?: Prisma.SortOrderInput | Prisma.SortOrder
+  qrTokenVersion?: Prisma.SortOrder
   _count?: Prisma.cohortsCountOrderByAggregateInput
   _avg?: Prisma.cohortsAvgOrderByAggregateInput
   _max?: Prisma.cohortsMaxOrderByAggregateInput
@@ -301,7 +467,22 @@ export type cohortsScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"cohorts"> | string
   start_at?: Prisma.DateTimeNullableWithAggregatesFilter<"cohorts"> | Date | string | null
   end_at?: Prisma.DateTimeNullableWithAggregatesFilter<"cohorts"> | Date | string | null
+  registration_start?: Prisma.DateTimeNullableWithAggregatesFilter<"cohorts"> | Date | string | null
+  registration_end?: Prisma.DateTimeNullableWithAggregatesFilter<"cohorts"> | Date | string | null
+  max_learners?: Prisma.IntNullableWithAggregatesFilter<"cohorts"> | number | null
   status?: Prisma.Enumcohorts_statusWithAggregatesFilter<"cohorts"> | $Enums.cohorts_status
+  code?: Prisma.StringNullableWithAggregatesFilter<"cohorts"> | string | null
+  detail?: Prisma.StringNullableWithAggregatesFilter<"cohorts"> | string | null
+  authoringStatus?: Prisma.Enumcourse_authoring_statusNullableWithAggregatesFilter<"cohorts"> | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.Enumcourse_authoring_visibilityNullableWithAggregatesFilter<"cohorts"> | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.Enumcourse_authoring_approvalNullableWithAggregatesFilter<"cohorts"> | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.Enumcourse_authoring_certificateNullableWithAggregatesFilter<"cohorts"> | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.BoolNullableWithAggregatesFilter<"cohorts"> | boolean | null
+  allowCertificatePrint?: Prisma.BoolNullableWithAggregatesFilter<"cohorts"> | boolean | null
+  certificateTemplateKey?: Prisma.StringNullableWithAggregatesFilter<"cohorts"> | string | null
+  groupIds?: Prisma.JsonNullableWithAggregatesFilter<"cohorts">
+  examConfig?: Prisma.JsonNullableWithAggregatesFilter<"cohorts">
+  qrTokenVersion?: Prisma.IntWithAggregatesFilter<"cohorts"> | number
 }
 
 export type cohortsCreateInput = {
@@ -309,7 +490,22 @@ export type cohortsCreateInput = {
   name: string
   start_at?: Date | string | null
   end_at?: Date | string | null
+  registration_start?: Date | string | null
+  registration_end?: Date | string | null
+  max_learners?: number | null
   status?: $Enums.cohorts_status
+  code?: string | null
+  detail?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: number
   courses: Prisma.CourseCreateNestedOneWithoutCohortsInput
   organizations: Prisma.organizationsCreateNestedOneWithoutCohortsInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCohortsInput
@@ -322,7 +518,22 @@ export type cohortsUncheckedCreateInput = {
   name: string
   start_at?: Date | string | null
   end_at?: Date | string | null
+  registration_start?: Date | string | null
+  registration_end?: Date | string | null
+  max_learners?: number | null
   status?: $Enums.cohorts_status
+  code?: string | null
+  detail?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: number
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCohortsInput
 }
 
@@ -331,7 +542,22 @@ export type cohortsUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   start_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   end_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_start?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_end?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  max_learners?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumcohorts_statusFieldUpdateOperationsInput | $Enums.cohorts_status
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   courses?: Prisma.CourseUpdateOneRequiredWithoutCohortsNestedInput
   organizations?: Prisma.organizationsUpdateOneRequiredWithoutCohortsNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCohortsNestedInput
@@ -344,7 +570,22 @@ export type cohortsUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   start_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   end_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_start?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_end?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  max_learners?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumcohorts_statusFieldUpdateOperationsInput | $Enums.cohorts_status
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCohortsNestedInput
 }
 
@@ -355,7 +596,22 @@ export type cohortsCreateManyInput = {
   name: string
   start_at?: Date | string | null
   end_at?: Date | string | null
+  registration_start?: Date | string | null
+  registration_end?: Date | string | null
+  max_learners?: number | null
   status?: $Enums.cohorts_status
+  code?: string | null
+  detail?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: number
 }
 
 export type cohortsUpdateManyMutationInput = {
@@ -363,7 +619,22 @@ export type cohortsUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   start_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   end_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_start?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_end?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  max_learners?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumcohorts_statusFieldUpdateOperationsInput | $Enums.cohorts_status
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type cohortsUncheckedUpdateManyInput = {
@@ -373,7 +644,22 @@ export type cohortsUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   start_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   end_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_start?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_end?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  max_learners?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumcohorts_statusFieldUpdateOperationsInput | $Enums.cohorts_status
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type CohortsListRelationFilter = {
@@ -403,6 +689,11 @@ export type cohortsIdCourse_idOrganization_idCompoundUniqueInput = {
   organization_id: bigint | number
 }
 
+export type cohortsCourse_idCodeCompoundUniqueInput = {
+  course_id: bigint | number
+  code: string
+}
+
 export type cohortsCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organization_id?: Prisma.SortOrder
@@ -410,13 +701,30 @@ export type cohortsCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   start_at?: Prisma.SortOrder
   end_at?: Prisma.SortOrder
+  registration_start?: Prisma.SortOrder
+  registration_end?: Prisma.SortOrder
+  max_learners?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  code?: Prisma.SortOrder
+  detail?: Prisma.SortOrder
+  authoringStatus?: Prisma.SortOrder
+  authoringVisibility?: Prisma.SortOrder
+  authoringApproval?: Prisma.SortOrder
+  authoringCertificate?: Prisma.SortOrder
+  autoApproveCertificate?: Prisma.SortOrder
+  allowCertificatePrint?: Prisma.SortOrder
+  certificateTemplateKey?: Prisma.SortOrder
+  groupIds?: Prisma.SortOrder
+  examConfig?: Prisma.SortOrder
+  qrTokenVersion?: Prisma.SortOrder
 }
 
 export type cohortsAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organization_id?: Prisma.SortOrder
   course_id?: Prisma.SortOrder
+  max_learners?: Prisma.SortOrder
+  qrTokenVersion?: Prisma.SortOrder
 }
 
 export type cohortsMaxOrderByAggregateInput = {
@@ -426,7 +734,20 @@ export type cohortsMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   start_at?: Prisma.SortOrder
   end_at?: Prisma.SortOrder
+  registration_start?: Prisma.SortOrder
+  registration_end?: Prisma.SortOrder
+  max_learners?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  code?: Prisma.SortOrder
+  detail?: Prisma.SortOrder
+  authoringStatus?: Prisma.SortOrder
+  authoringVisibility?: Prisma.SortOrder
+  authoringApproval?: Prisma.SortOrder
+  authoringCertificate?: Prisma.SortOrder
+  autoApproveCertificate?: Prisma.SortOrder
+  allowCertificatePrint?: Prisma.SortOrder
+  certificateTemplateKey?: Prisma.SortOrder
+  qrTokenVersion?: Prisma.SortOrder
 }
 
 export type cohortsMinOrderByAggregateInput = {
@@ -436,13 +757,28 @@ export type cohortsMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   start_at?: Prisma.SortOrder
   end_at?: Prisma.SortOrder
+  registration_start?: Prisma.SortOrder
+  registration_end?: Prisma.SortOrder
+  max_learners?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  code?: Prisma.SortOrder
+  detail?: Prisma.SortOrder
+  authoringStatus?: Prisma.SortOrder
+  authoringVisibility?: Prisma.SortOrder
+  authoringApproval?: Prisma.SortOrder
+  authoringCertificate?: Prisma.SortOrder
+  autoApproveCertificate?: Prisma.SortOrder
+  allowCertificatePrint?: Prisma.SortOrder
+  certificateTemplateKey?: Prisma.SortOrder
+  qrTokenVersion?: Prisma.SortOrder
 }
 
 export type cohortsSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organization_id?: Prisma.SortOrder
   course_id?: Prisma.SortOrder
+  max_learners?: Prisma.SortOrder
+  qrTokenVersion?: Prisma.SortOrder
 }
 
 export type cohortsCreateNestedManyWithoutCoursesInput = {
@@ -554,7 +890,22 @@ export type cohortsCreateWithoutCoursesInput = {
   name: string
   start_at?: Date | string | null
   end_at?: Date | string | null
+  registration_start?: Date | string | null
+  registration_end?: Date | string | null
+  max_learners?: number | null
   status?: $Enums.cohorts_status
+  code?: string | null
+  detail?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: number
   organizations: Prisma.organizationsCreateNestedOneWithoutCohortsInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCohortsInput
 }
@@ -564,7 +915,22 @@ export type cohortsUncheckedCreateWithoutCoursesInput = {
   name: string
   start_at?: Date | string | null
   end_at?: Date | string | null
+  registration_start?: Date | string | null
+  registration_end?: Date | string | null
+  max_learners?: number | null
   status?: $Enums.cohorts_status
+  code?: string | null
+  detail?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: number
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCohortsInput
 }
 
@@ -604,7 +970,22 @@ export type cohortsScalarWhereInput = {
   name?: Prisma.StringFilter<"cohorts"> | string
   start_at?: Prisma.DateTimeNullableFilter<"cohorts"> | Date | string | null
   end_at?: Prisma.DateTimeNullableFilter<"cohorts"> | Date | string | null
+  registration_start?: Prisma.DateTimeNullableFilter<"cohorts"> | Date | string | null
+  registration_end?: Prisma.DateTimeNullableFilter<"cohorts"> | Date | string | null
+  max_learners?: Prisma.IntNullableFilter<"cohorts"> | number | null
   status?: Prisma.Enumcohorts_statusFilter<"cohorts"> | $Enums.cohorts_status
+  code?: Prisma.StringNullableFilter<"cohorts"> | string | null
+  detail?: Prisma.StringNullableFilter<"cohorts"> | string | null
+  authoringStatus?: Prisma.Enumcourse_authoring_statusNullableFilter<"cohorts"> | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.Enumcourse_authoring_visibilityNullableFilter<"cohorts"> | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.Enumcourse_authoring_approvalNullableFilter<"cohorts"> | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.Enumcourse_authoring_certificateNullableFilter<"cohorts"> | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.BoolNullableFilter<"cohorts"> | boolean | null
+  allowCertificatePrint?: Prisma.BoolNullableFilter<"cohorts"> | boolean | null
+  certificateTemplateKey?: Prisma.StringNullableFilter<"cohorts"> | string | null
+  groupIds?: Prisma.JsonNullableFilter<"cohorts">
+  examConfig?: Prisma.JsonNullableFilter<"cohorts">
+  qrTokenVersion?: Prisma.IntFilter<"cohorts"> | number
 }
 
 export type cohortsCreateWithoutEnrollmentsInput = {
@@ -612,7 +993,22 @@ export type cohortsCreateWithoutEnrollmentsInput = {
   name: string
   start_at?: Date | string | null
   end_at?: Date | string | null
+  registration_start?: Date | string | null
+  registration_end?: Date | string | null
+  max_learners?: number | null
   status?: $Enums.cohorts_status
+  code?: string | null
+  detail?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: number
   courses: Prisma.CourseCreateNestedOneWithoutCohortsInput
   organizations: Prisma.organizationsCreateNestedOneWithoutCohortsInput
 }
@@ -624,7 +1020,22 @@ export type cohortsUncheckedCreateWithoutEnrollmentsInput = {
   name: string
   start_at?: Date | string | null
   end_at?: Date | string | null
+  registration_start?: Date | string | null
+  registration_end?: Date | string | null
+  max_learners?: number | null
   status?: $Enums.cohorts_status
+  code?: string | null
+  detail?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: number
 }
 
 export type cohortsCreateOrConnectWithoutEnrollmentsInput = {
@@ -648,7 +1059,22 @@ export type cohortsUpdateWithoutEnrollmentsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   start_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   end_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_start?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_end?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  max_learners?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumcohorts_statusFieldUpdateOperationsInput | $Enums.cohorts_status
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   courses?: Prisma.CourseUpdateOneRequiredWithoutCohortsNestedInput
   organizations?: Prisma.organizationsUpdateOneRequiredWithoutCohortsNestedInput
 }
@@ -660,7 +1086,22 @@ export type cohortsUncheckedUpdateWithoutEnrollmentsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   start_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   end_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_start?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_end?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  max_learners?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumcohorts_statusFieldUpdateOperationsInput | $Enums.cohorts_status
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type cohortsCreateWithoutOrganizationsInput = {
@@ -668,7 +1109,22 @@ export type cohortsCreateWithoutOrganizationsInput = {
   name: string
   start_at?: Date | string | null
   end_at?: Date | string | null
+  registration_start?: Date | string | null
+  registration_end?: Date | string | null
+  max_learners?: number | null
   status?: $Enums.cohorts_status
+  code?: string | null
+  detail?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: number
   courses: Prisma.CourseCreateNestedOneWithoutCohortsInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCohortsInput
 }
@@ -679,7 +1135,22 @@ export type cohortsUncheckedCreateWithoutOrganizationsInput = {
   name: string
   start_at?: Date | string | null
   end_at?: Date | string | null
+  registration_start?: Date | string | null
+  registration_end?: Date | string | null
+  max_learners?: number | null
   status?: $Enums.cohorts_status
+  code?: string | null
+  detail?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: number
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCohortsInput
 }
 
@@ -714,7 +1185,22 @@ export type cohortsCreateManyCoursesInput = {
   name: string
   start_at?: Date | string | null
   end_at?: Date | string | null
+  registration_start?: Date | string | null
+  registration_end?: Date | string | null
+  max_learners?: number | null
   status?: $Enums.cohorts_status
+  code?: string | null
+  detail?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: number
 }
 
 export type cohortsUpdateWithoutCoursesInput = {
@@ -722,7 +1208,22 @@ export type cohortsUpdateWithoutCoursesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   start_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   end_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_start?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_end?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  max_learners?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumcohorts_statusFieldUpdateOperationsInput | $Enums.cohorts_status
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   organizations?: Prisma.organizationsUpdateOneRequiredWithoutCohortsNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCohortsNestedInput
 }
@@ -732,7 +1233,22 @@ export type cohortsUncheckedUpdateWithoutCoursesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   start_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   end_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_start?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_end?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  max_learners?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumcohorts_statusFieldUpdateOperationsInput | $Enums.cohorts_status
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCohortsNestedInput
 }
 
@@ -741,7 +1257,22 @@ export type cohortsUncheckedUpdateManyWithoutCoursesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   start_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   end_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_start?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_end?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  max_learners?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumcohorts_statusFieldUpdateOperationsInput | $Enums.cohorts_status
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type cohortsCreateManyOrganizationsInput = {
@@ -750,7 +1281,22 @@ export type cohortsCreateManyOrganizationsInput = {
   name: string
   start_at?: Date | string | null
   end_at?: Date | string | null
+  registration_start?: Date | string | null
+  registration_end?: Date | string | null
+  max_learners?: number | null
   status?: $Enums.cohorts_status
+  code?: string | null
+  detail?: string | null
+  authoringStatus?: $Enums.course_authoring_status | null
+  authoringVisibility?: $Enums.course_authoring_visibility | null
+  authoringApproval?: $Enums.course_authoring_approval | null
+  authoringCertificate?: $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: boolean | null
+  allowCertificatePrint?: boolean | null
+  certificateTemplateKey?: string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: number
 }
 
 export type cohortsUpdateWithoutOrganizationsInput = {
@@ -758,7 +1304,22 @@ export type cohortsUpdateWithoutOrganizationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   start_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   end_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_start?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_end?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  max_learners?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumcohorts_statusFieldUpdateOperationsInput | $Enums.cohorts_status
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   courses?: Prisma.CourseUpdateOneRequiredWithoutCohortsNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCohortsNestedInput
 }
@@ -769,7 +1330,22 @@ export type cohortsUncheckedUpdateWithoutOrganizationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   start_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   end_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_start?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_end?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  max_learners?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumcohorts_statusFieldUpdateOperationsInput | $Enums.cohorts_status
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCohortsNestedInput
 }
 
@@ -779,7 +1355,22 @@ export type cohortsUncheckedUpdateManyWithoutOrganizationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   start_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   end_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_start?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registration_end?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  max_learners?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumcohorts_statusFieldUpdateOperationsInput | $Enums.cohorts_status
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authoringStatus?: Prisma.NullableEnumcourse_authoring_statusFieldUpdateOperationsInput | $Enums.course_authoring_status | null
+  authoringVisibility?: Prisma.NullableEnumcourse_authoring_visibilityFieldUpdateOperationsInput | $Enums.course_authoring_visibility | null
+  authoringApproval?: Prisma.NullableEnumcourse_authoring_approvalFieldUpdateOperationsInput | $Enums.course_authoring_approval | null
+  authoringCertificate?: Prisma.NullableEnumcourse_authoring_certificateFieldUpdateOperationsInput | $Enums.course_authoring_certificate | null
+  autoApproveCertificate?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  allowCertificatePrint?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateTemplateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  examConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 
@@ -820,7 +1411,22 @@ export type cohortsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name?: boolean
   start_at?: boolean
   end_at?: boolean
+  registration_start?: boolean
+  registration_end?: boolean
+  max_learners?: boolean
   status?: boolean
+  code?: boolean
+  detail?: boolean
+  authoringStatus?: boolean
+  authoringVisibility?: boolean
+  authoringApproval?: boolean
+  authoringCertificate?: boolean
+  autoApproveCertificate?: boolean
+  allowCertificatePrint?: boolean
+  certificateTemplateKey?: boolean
+  groupIds?: boolean
+  examConfig?: boolean
+  qrTokenVersion?: boolean
   courses?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   organizations?: boolean | Prisma.organizationsDefaultArgs<ExtArgs>
   enrollments?: boolean | Prisma.cohorts$enrollmentsArgs<ExtArgs>
@@ -836,10 +1442,25 @@ export type cohortsSelectScalar = {
   name?: boolean
   start_at?: boolean
   end_at?: boolean
+  registration_start?: boolean
+  registration_end?: boolean
+  max_learners?: boolean
   status?: boolean
+  code?: boolean
+  detail?: boolean
+  authoringStatus?: boolean
+  authoringVisibility?: boolean
+  authoringApproval?: boolean
+  authoringCertificate?: boolean
+  autoApproveCertificate?: boolean
+  allowCertificatePrint?: boolean
+  certificateTemplateKey?: boolean
+  groupIds?: boolean
+  examConfig?: boolean
+  qrTokenVersion?: boolean
 }
 
-export type cohortsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organization_id" | "course_id" | "name" | "start_at" | "end_at" | "status", ExtArgs["result"]["cohorts"]>
+export type cohortsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organization_id" | "course_id" | "name" | "start_at" | "end_at" | "registration_start" | "registration_end" | "max_learners" | "status" | "code" | "detail" | "authoringStatus" | "authoringVisibility" | "authoringApproval" | "authoringCertificate" | "autoApproveCertificate" | "allowCertificatePrint" | "certificateTemplateKey" | "groupIds" | "examConfig" | "qrTokenVersion", ExtArgs["result"]["cohorts"]>
 export type cohortsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   courses?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   organizations?: boolean | Prisma.organizationsDefaultArgs<ExtArgs>
@@ -861,7 +1482,22 @@ export type $cohortsPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     name: string
     start_at: Date | null
     end_at: Date | null
+    registration_start: Date | null
+    registration_end: Date | null
+    max_learners: number | null
     status: $Enums.cohorts_status
+    code: string | null
+    detail: string | null
+    authoringStatus: $Enums.course_authoring_status | null
+    authoringVisibility: $Enums.course_authoring_visibility | null
+    authoringApproval: $Enums.course_authoring_approval | null
+    authoringCertificate: $Enums.course_authoring_certificate | null
+    autoApproveCertificate: boolean | null
+    allowCertificatePrint: boolean | null
+    certificateTemplateKey: string | null
+    groupIds: runtime.JsonValue | null
+    examConfig: runtime.JsonValue | null
+    qrTokenVersion: number
   }, ExtArgs["result"]["cohorts"]>
   composites: {}
 }
@@ -1240,7 +1876,22 @@ export interface cohortsFieldRefs {
   readonly name: Prisma.FieldRef<"cohorts", 'String'>
   readonly start_at: Prisma.FieldRef<"cohorts", 'DateTime'>
   readonly end_at: Prisma.FieldRef<"cohorts", 'DateTime'>
+  readonly registration_start: Prisma.FieldRef<"cohorts", 'DateTime'>
+  readonly registration_end: Prisma.FieldRef<"cohorts", 'DateTime'>
+  readonly max_learners: Prisma.FieldRef<"cohorts", 'Int'>
   readonly status: Prisma.FieldRef<"cohorts", 'cohorts_status'>
+  readonly code: Prisma.FieldRef<"cohorts", 'String'>
+  readonly detail: Prisma.FieldRef<"cohorts", 'String'>
+  readonly authoringStatus: Prisma.FieldRef<"cohorts", 'course_authoring_status'>
+  readonly authoringVisibility: Prisma.FieldRef<"cohorts", 'course_authoring_visibility'>
+  readonly authoringApproval: Prisma.FieldRef<"cohorts", 'course_authoring_approval'>
+  readonly authoringCertificate: Prisma.FieldRef<"cohorts", 'course_authoring_certificate'>
+  readonly autoApproveCertificate: Prisma.FieldRef<"cohorts", 'Boolean'>
+  readonly allowCertificatePrint: Prisma.FieldRef<"cohorts", 'Boolean'>
+  readonly certificateTemplateKey: Prisma.FieldRef<"cohorts", 'String'>
+  readonly groupIds: Prisma.FieldRef<"cohorts", 'Json'>
+  readonly examConfig: Prisma.FieldRef<"cohorts", 'Json'>
+  readonly qrTokenVersion: Prisma.FieldRef<"cohorts", 'Int'>
 }
     
 
@@ -1437,6 +2088,11 @@ export type cohortsFindManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Skip the first `n` cohorts.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of cohorts.
+   */
   distinct?: Prisma.CohortsScalarFieldEnum | Prisma.CohortsScalarFieldEnum[]
 }
 

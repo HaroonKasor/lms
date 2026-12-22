@@ -189,7 +189,7 @@ export type Notification_recipientsGroupByOutputType = {
   _max: Notification_recipientsMaxAggregateOutputType | null
 }
 
-type GetNotification_recipientsGroupByPayload<T extends notification_recipientsGroupByArgs> = Prisma.PrismaPromise<
+export type GetNotification_recipientsGroupByPayload<T extends notification_recipientsGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<Notification_recipientsGroupByOutputType, T['by']> &
       {
@@ -1179,6 +1179,11 @@ export type notification_recipientsFindManyArgs<ExtArgs extends runtime.Types.Ex
    * Skip the first `n` notification_recipients.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of notification_recipients.
+   */
   distinct?: Prisma.Notification_recipientsScalarFieldEnum | Prisma.Notification_recipientsScalarFieldEnum[]
 }
 

@@ -15,10 +15,12 @@ function cleanupExpired(nowMs, force = false) {
     }
 }
 
-function ensureCapacity() {
-    if (RATE_LIMIT_BUCKETS.size < MAX_BUCKETS) return;
-    const firstKey = RATE_LIMIT_BUCKETS.keys().next().value;
-    if (firstKey) RATE_LIMIT_BUCKETS.delete(firstKey);
+function ensureCapacity(nowMs) {
+    if (RATE_LIMIT_BUCKETS.size < MAX_BUCKETS) return true;
+    // Do not evict a live victim's bucket: attackers could otherwise flush
+    // their own limit simply by creating 10k spoofed identities.
+    cleanupExpired(nowMs, true);
+    return RATE_LIMIT_BUCKETS.size < MAX_BUCKETS;
 }
 
 export function takeRateLimitToken({
@@ -33,11 +35,14 @@ export function takeRateLimitToken({
     }
 
     cleanupExpired(nowMs);
-    ensureCapacity();
+    const existing = RATE_LIMIT_BUCKETS.get(safeKey);
+    // Once full, new identities share one overflow bucket.  Existing buckets
+    // retain their counters and cannot be reset by key churn.
+    const bucketKey = existing || ensureCapacity(nowMs) ? safeKey : '__rate-limit-overflow__';
 
-    const bucket = RATE_LIMIT_BUCKETS.get(safeKey);
+    const bucket = RATE_LIMIT_BUCKETS.get(bucketKey);
     if (!bucket || bucket.expiresAt <= nowMs) {
-        RATE_LIMIT_BUCKETS.set(safeKey, {
+        RATE_LIMIT_BUCKETS.set(bucketKey, {
             count: 1,
             expiresAt: nowMs + windowMs,
         });
@@ -57,7 +62,7 @@ export function takeRateLimitToken({
     }
 
     bucket.count += 1;
-    RATE_LIMIT_BUCKETS.set(safeKey, bucket);
+    RATE_LIMIT_BUCKETS.set(bucketKey, bucket);
     return {
         allowed: true,
         remaining: Math.max(0, maxAttempts - bucket.count),

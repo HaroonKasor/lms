@@ -15,12 +15,18 @@ const PROTECTED_PREFIXES = [
     '/training-results',
     '/profile',
     '/learner-dashboard',
-    '/courses',
     '/admin-dashboard',
 ];
 
-function isProtectedPath(pathname) {
-    return PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+// Same rules as src/proxy.js (USER_PROTECTED_PREFIXES, the admin prefix and
+// isProtectedCourseLearningPath). /courses and /courses/[id] are public, so an
+// anonymous visitor there must never hit the touch -> forceLogout loop.
+const PROTECTED_COURSE_PATH = /^\/courses\/[^/]+\/(?:learn|play|quiz|report)(?:\/|$)/;
+
+export function isProtectedPath(pathname) {
+    const path = String(pathname || '');
+    if (PROTECTED_COURSE_PATH.test(path)) return true;
+    return PROTECTED_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
 
 function buildTimeoutLoginUrl() {

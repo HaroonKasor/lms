@@ -20,6 +20,29 @@ import {
     mapRoleCodesToSessionRole,
 } from '@/lib/server/enterprise-context';
 import { AUTH_PROVIDER_GOOGLE, upsertUserAuthIdentity } from '@/lib/server/user-auth-identities';
+import { safeNextPath } from '@/lib/server/safe-next-path';
+import { recordLoginEvent } from '@/lib/server/login-events';
+import { mustChangePasswordOnGoogleLogin } from '@/lib/server/account';
+import { writeAdminAudit } from '@/lib/server/admin-audit';
+
+// Only what sign-in needs (no password hash leaves the transaction).
+const SIGN_IN_USER_SELECT = {
+    id: true, username: true, email: true, status: true, deletedAt: true, purgedAt: true,
+    emailVerified: true, tokenVersion: true, mustChangePassword: true, passwordSetAt: true,
+    profile: { select: { avatarUrl: true } },
+};
+
+class GoogleSignInRefused extends Error {
+    constructor(reason) {
+        super(reason);
+        this.reason = reason;
+    }
+}
+
+/** A 256-bit server secret nobody knows (CSPRNG; security review L9). */
+function unusableSecret() {
+    return Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
+}
 
 const OAUTH_STATE_COOKIE = 'lms_oauth_google_state';
 
@@ -35,13 +58,7 @@ function getAppOrigin(request) {
     return request?.nextUrl?.origin || new URL(request.url).origin;
 }
 
-function normalizeNextPath(rawNext) {
-    const value = String(rawNext || '').trim();
-    if (!value) return '';
-    if (!value.startsWith('/')) return '';
-    if (value.startsWith('//')) return '';
-    return value;
-}
+const normalizeNextPath = (rawNext) => safeNextPath(rawNext, '');
 
 function clearOAuthStateCookie(response, request) {
     const base = {
@@ -99,7 +116,7 @@ async function findAvailableUsername(tx, base) {
     return `user${Date.now()}`;
 }
 
-async function exchangeCodeForTokens({ code, redirectUri }) {
+async function exchangeCodeForTokens({ code, redirectUri, codeVerifier }) {
     const clientId = String(process.env.GOOGLE_CLIENT_ID || '').trim();
     const clientSecret = String(process.env.GOOGLE_CLIENT_SECRET || '').trim();
     if (!clientId || !clientSecret) {
@@ -115,6 +132,8 @@ async function exchangeCodeForTokens({ code, redirectUri }) {
             client_secret: clientSecret,
             redirect_uri: redirectUri,
             grant_type: 'authorization_code',
+            // PKCE (RFC 7636): proves this server started the flow.
+            code_verifier: codeVerifier,
         }).toString(),
     });
 
@@ -164,7 +183,8 @@ export async function GET(request) {
         const rememberMe = Boolean(payload?.rm);
         const next = normalizeNextPath(payload?.next) || '';
 
-        if (!payload || payload?.typ !== 'oauth-google' || !expectedNonce || expectedNonce !== state) {
+        const codeVerifier = String(payload?.cv || '');
+        if (!payload || payload?.typ !== 'oauth-google' || !expectedNonce || expectedNonce !== state || !/^[A-Za-z0-9_-]{43,128}$/.test(codeVerifier)) {
             const dest = new URL('/login', getAppOrigin(request));
             dest.searchParams.set('error', 'google_invalid_state');
             return NextResponse.redirect(dest.toString());
@@ -172,7 +192,7 @@ export async function GET(request) {
 
         const origin = getAppOrigin(request);
         const redirectUri = new URL('/api/auth/google/callback', origin).toString();
-        const { tokens, error: tokenError } = await exchangeCodeForTokens({ code, redirectUri });
+        const { tokens, error: tokenError } = await exchangeCodeForTokens({ code, redirectUri, codeVerifier });
         if (tokenError || !tokens?.access_token) {
             const dest = new URL('/login', origin);
             dest.searchParams.set('error', 'google_token_exchange_failed');
@@ -200,13 +220,26 @@ export async function GET(request) {
 
         const organizationId = await ensureDefaultOrganization();
 
-        const user = await prisma.$transaction(async (tx) => {
-            const existing = await tx.user.findFirst({
-                where: { email },
-                include: { profile: true },
-            });
+        let discardedPassword = false;
+        let user;
+        try {
+            user = await prisma.$transaction(async (tx) => {
+            // Security review H3: an already linked Google account (`sub`)
+            // wins; the e-mail only links a first Google sign-in.
+            let existing = null;
+            if (googleSub) {
+                const identity = await tx.userAuthIdentity.findUnique({
+                    where: { provider_providerUserId: { provider: AUTH_PROVIDER_GOOGLE, providerUserId: googleSub } },
+                    select: { userId: true },
+                });
+                if (identity) existing = await tx.user.findUnique({ where: { id: identity.userId }, select: SIGN_IN_USER_SELECT });
+            }
+            if (!existing) existing = await tx.user.findFirst({ where: { email }, select: SIGN_IN_USER_SELECT });
 
             if (existing) {
+                // Closed, suspended, trashed or purged accounts are refused
+                // before anything is written (H3 / L9).
+                if (existing.status !== 'active' || existing.deletedAt || existing.purgedAt) throw new GoogleSignInRefused('google_account_closed');
                 if (!existing.profile?.avatarUrl && pictureUrl) {
                     await tx.userProfile.upsert({
                         where: { userId: existing.id },
@@ -214,24 +247,42 @@ export async function GET(request) {
                         create: { userId: existing.id, avatarUrl: pictureUrl.slice(0, 500) },
                     });
                 }
-                await tx.user.update({
+                if (!existing.emailVerified) {
+                    // Pre-account takeover (H3): whoever registered this unverified
+                    // address may not own it, and Google has just proved who does.
+                    // The earlier password and every session it opened are discarded.
+                    discardedPassword = true;
+                    return tx.user.update({
+                        where: { id: existing.id },
+                        data: {
+                            lastLoginAt: new Date(),
+                            emailVerified: true,
+                            passwordHash: await hashPassword(unusableSecret()),
+                            passwordSetAt: null,
+                            tokenVersion: { increment: 1 },
+                        },
+                        select: SIGN_IN_USER_SELECT,
+                    });
+                }
+                return tx.user.update({
                     where: { id: existing.id },
                     data: { lastLoginAt: new Date() },
+                    select: SIGN_IN_USER_SELECT,
                 });
-                return existing;
             }
 
             const usernameBase = normalizeUsernameFromEmail(email);
             const username = await findAvailableUsername(tx, usernameBase);
-            const randomPassword = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}_${Math.random()}`;
-            const passwordHash = await hashPassword(randomPassword);
+            const passwordHash = await hashPassword(unusableSecret());
 
             const created = await tx.user.create({
                 data: {
                     username,
                     email,
                     passwordHash,
+                    passwordSetAt: null,
                     status: 'active',
+                    emailVerified: true,
                     lastLoginAt: new Date(),
                     profile: {
                         create: {
@@ -241,7 +292,7 @@ export async function GET(request) {
                         },
                     },
                 },
-                include: { profile: true },
+                select: SIGN_IN_USER_SELECT,
             });
 
             await ensureUserRole(tx, {
@@ -251,7 +302,27 @@ export async function GET(request) {
             });
 
             return created;
-        });
+            });
+        } catch (refusal) {
+            if (!(refusal instanceof GoogleSignInRefused)) throw refusal;
+            const dest = new URL('/login', origin);
+            dest.searchParams.set('error', refusal.reason);
+            const response = NextResponse.redirect(dest.toString());
+            clearOAuthStateCookie(response, request);
+            return response;
+        }
+        if (discardedPassword) {
+            await writeAdminAudit({
+                organizationId,
+                actorUserId: Number(user.id),
+                action: 'UPDATE',
+                entity: 'USER',
+                entityId: Number(user.id),
+                message: 'Google verified an unverified account: earlier password and sessions discarded',
+                severity: 'warning',
+                details: { provider: AUTH_PROVIDER_GOOGLE, reason: 'PRE_ACCOUNT_TAKEOVER_GUARD' },
+            }).catch(() => {});
+        }
 
         if (googleSub) {
             try {
@@ -263,7 +334,7 @@ export async function GET(request) {
                     lastLoginAt: new Date(),
                 });
             } catch (identityErr) {
-                console.error('[auth/google/callback] identity link failed', identityErr);
+                console.error('[auth/google/callback] identity link failed', identityErr instanceof Error ? identityErr.message : 'unknown error');
                 const dest = new URL('/login', origin);
                 dest.searchParams.set('error', 'google_identity_conflict');
                 const response = NextResponse.redirect(dest.toString());
@@ -281,7 +352,13 @@ export async function GET(request) {
             {
                 uid: user.id,
                 role,
+                tv: user.tokenVersion ?? 0,
                 rm: shouldRemember ? 1 : 0,
+                // A Google-created account has a generated server secret,
+                // not a password the person can change. Such accounts are
+                // never marked for a forced password change on Google sign-in.
+                // Existing password accounts retain the administrator flag.
+                mcp: mustChangePasswordOnGoogleLogin(user) ? 1 : 0,
             },
             { ttlSeconds }
         );
@@ -298,9 +375,10 @@ export async function GET(request) {
         );
         clearLogoutMarkerCookie(response, request);
         clearOAuthStateCookie(response, request);
+        recordLoginEvent({ userId: user.id, request, provider: 'google' }).catch(() => {});
         return response;
     } catch (err) {
-        console.error('[auth/google/callback] failed', err);
+        console.error('[auth/google/callback] failed', err instanceof Error ? err.message : 'unknown error');
         const dest = new URL('/login', getAppOrigin(request));
         dest.searchParams.set('error', 'google_callback_failed');
         return NextResponse.redirect(dest.toString());

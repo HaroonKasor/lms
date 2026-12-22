@@ -47,6 +47,11 @@ export type Learning_pathsMinAggregateOutputType = {
   code: string | null
   title: string | null
   description: string | null
+  level: $Enums.courses_level | null
+  audience: string | null
+  cover_path: string | null
+  has_certificate: boolean | null
+  outcome_line: string | null
   status: $Enums.learning_paths_status | null
   created_by: bigint | null
   created_at: Date | null
@@ -59,6 +64,11 @@ export type Learning_pathsMaxAggregateOutputType = {
   code: string | null
   title: string | null
   description: string | null
+  level: $Enums.courses_level | null
+  audience: string | null
+  cover_path: string | null
+  has_certificate: boolean | null
+  outcome_line: string | null
   status: $Enums.learning_paths_status | null
   created_by: bigint | null
   created_at: Date | null
@@ -71,6 +81,11 @@ export type Learning_pathsCountAggregateOutputType = {
   code: number
   title: number
   description: number
+  level: number
+  audience: number
+  cover_path: number
+  has_certificate: number
+  outcome_line: number
   status: number
   created_by: number
   created_at: number
@@ -99,6 +114,11 @@ export type Learning_pathsMinAggregateInputType = {
   code?: true
   title?: true
   description?: true
+  level?: true
+  audience?: true
+  cover_path?: true
+  has_certificate?: true
+  outcome_line?: true
   status?: true
   created_by?: true
   created_at?: true
@@ -111,6 +131,11 @@ export type Learning_pathsMaxAggregateInputType = {
   code?: true
   title?: true
   description?: true
+  level?: true
+  audience?: true
+  cover_path?: true
+  has_certificate?: true
+  outcome_line?: true
   status?: true
   created_by?: true
   created_at?: true
@@ -123,6 +148,11 @@ export type Learning_pathsCountAggregateInputType = {
   code?: true
   title?: true
   description?: true
+  level?: true
+  audience?: true
+  cover_path?: true
+  has_certificate?: true
+  outcome_line?: true
   status?: true
   created_by?: true
   created_at?: true
@@ -222,6 +252,11 @@ export type Learning_pathsGroupByOutputType = {
   code: string
   title: string
   description: string | null
+  level: $Enums.courses_level
+  audience: string | null
+  cover_path: string | null
+  has_certificate: boolean
+  outcome_line: string | null
   status: $Enums.learning_paths_status
   created_by: bigint | null
   created_at: Date
@@ -232,7 +267,7 @@ export type Learning_pathsGroupByOutputType = {
   _max: Learning_pathsMaxAggregateOutputType | null
 }
 
-type GetLearning_pathsGroupByPayload<T extends learning_pathsGroupByArgs> = Prisma.PrismaPromise<
+export type GetLearning_pathsGroupByPayload<T extends learning_pathsGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<Learning_pathsGroupByOutputType, T['by']> &
       {
@@ -257,6 +292,11 @@ export type learning_pathsWhereInput = {
   code?: Prisma.StringFilter<"learning_paths"> | string
   title?: Prisma.StringFilter<"learning_paths"> | string
   description?: Prisma.StringNullableFilter<"learning_paths"> | string | null
+  level?: Prisma.Enumcourses_levelFilter<"learning_paths"> | $Enums.courses_level
+  audience?: Prisma.StringNullableFilter<"learning_paths"> | string | null
+  cover_path?: Prisma.StringNullableFilter<"learning_paths"> | string | null
+  has_certificate?: Prisma.BoolFilter<"learning_paths"> | boolean
+  outcome_line?: Prisma.StringNullableFilter<"learning_paths"> | string | null
   status?: Prisma.Enumlearning_paths_statusFilter<"learning_paths"> | $Enums.learning_paths_status
   created_by?: Prisma.BigIntNullableFilter<"learning_paths"> | bigint | number | null
   created_at?: Prisma.DateTimeFilter<"learning_paths"> | Date | string
@@ -265,6 +305,7 @@ export type learning_pathsWhereInput = {
   departments?: Prisma.XOR<Prisma.DepartmentsNullableScalarRelationFilter, Prisma.departmentsWhereInput> | null
   organizations?: Prisma.XOR<Prisma.OrganizationsScalarRelationFilter, Prisma.organizationsWhereInput>
   user_learning_paths?: Prisma.User_learning_pathsListRelationFilter
+  certificates?: Prisma.CertificateListRelationFilter
 }
 
 export type learning_pathsOrderByWithRelationInput = {
@@ -274,6 +315,11 @@ export type learning_pathsOrderByWithRelationInput = {
   code?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  level?: Prisma.SortOrder
+  audience?: Prisma.SortOrderInput | Prisma.SortOrder
+  cover_path?: Prisma.SortOrderInput | Prisma.SortOrder
+  has_certificate?: Prisma.SortOrder
+  outcome_line?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   created_by?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -282,6 +328,7 @@ export type learning_pathsOrderByWithRelationInput = {
   departments?: Prisma.departmentsOrderByWithRelationInput
   organizations?: Prisma.organizationsOrderByWithRelationInput
   user_learning_paths?: Prisma.user_learning_pathsOrderByRelationAggregateInput
+  certificates?: Prisma.CertificateOrderByRelationAggregateInput
   _relevance?: Prisma.learning_pathsOrderByRelevanceInput
 }
 
@@ -297,6 +344,11 @@ export type learning_pathsWhereUniqueInput = Prisma.AtLeast<{
   code?: Prisma.StringFilter<"learning_paths"> | string
   title?: Prisma.StringFilter<"learning_paths"> | string
   description?: Prisma.StringNullableFilter<"learning_paths"> | string | null
+  level?: Prisma.Enumcourses_levelFilter<"learning_paths"> | $Enums.courses_level
+  audience?: Prisma.StringNullableFilter<"learning_paths"> | string | null
+  cover_path?: Prisma.StringNullableFilter<"learning_paths"> | string | null
+  has_certificate?: Prisma.BoolFilter<"learning_paths"> | boolean
+  outcome_line?: Prisma.StringNullableFilter<"learning_paths"> | string | null
   status?: Prisma.Enumlearning_paths_statusFilter<"learning_paths"> | $Enums.learning_paths_status
   created_by?: Prisma.BigIntNullableFilter<"learning_paths"> | bigint | number | null
   created_at?: Prisma.DateTimeFilter<"learning_paths"> | Date | string
@@ -305,6 +357,7 @@ export type learning_pathsWhereUniqueInput = Prisma.AtLeast<{
   departments?: Prisma.XOR<Prisma.DepartmentsNullableScalarRelationFilter, Prisma.departmentsWhereInput> | null
   organizations?: Prisma.XOR<Prisma.OrganizationsScalarRelationFilter, Prisma.organizationsWhereInput>
   user_learning_paths?: Prisma.User_learning_pathsListRelationFilter
+  certificates?: Prisma.CertificateListRelationFilter
 }, "id" | "id_organization_id" | "organization_id_code">
 
 export type learning_pathsOrderByWithAggregationInput = {
@@ -314,6 +367,11 @@ export type learning_pathsOrderByWithAggregationInput = {
   code?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  level?: Prisma.SortOrder
+  audience?: Prisma.SortOrderInput | Prisma.SortOrder
+  cover_path?: Prisma.SortOrderInput | Prisma.SortOrder
+  has_certificate?: Prisma.SortOrder
+  outcome_line?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   created_by?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -334,6 +392,11 @@ export type learning_pathsScalarWhereWithAggregatesInput = {
   code?: Prisma.StringWithAggregatesFilter<"learning_paths"> | string
   title?: Prisma.StringWithAggregatesFilter<"learning_paths"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"learning_paths"> | string | null
+  level?: Prisma.Enumcourses_levelWithAggregatesFilter<"learning_paths"> | $Enums.courses_level
+  audience?: Prisma.StringNullableWithAggregatesFilter<"learning_paths"> | string | null
+  cover_path?: Prisma.StringNullableWithAggregatesFilter<"learning_paths"> | string | null
+  has_certificate?: Prisma.BoolWithAggregatesFilter<"learning_paths"> | boolean
+  outcome_line?: Prisma.StringNullableWithAggregatesFilter<"learning_paths"> | string | null
   status?: Prisma.Enumlearning_paths_statusWithAggregatesFilter<"learning_paths"> | $Enums.learning_paths_status
   created_by?: Prisma.BigIntNullableWithAggregatesFilter<"learning_paths"> | bigint | number | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"learning_paths"> | Date | string
@@ -344,6 +407,11 @@ export type learning_pathsCreateInput = {
   code: string
   title: string
   description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
   status?: $Enums.learning_paths_status
   created_at?: Date | string
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutLearning_pathsInput
@@ -351,6 +419,7 @@ export type learning_pathsCreateInput = {
   departments?: Prisma.departmentsCreateNestedOneWithoutLearning_pathsInput
   organizations: Prisma.organizationsCreateNestedOneWithoutLearning_pathsInput
   user_learning_paths?: Prisma.user_learning_pathsCreateNestedManyWithoutLearning_pathsInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutLearningPathInput
 }
 
 export type learning_pathsUncheckedCreateInput = {
@@ -360,11 +429,17 @@ export type learning_pathsUncheckedCreateInput = {
   code: string
   title: string
   description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
   status?: $Enums.learning_paths_status
   created_by?: bigint | number | null
   created_at?: Date | string
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutLearning_pathsInput
   user_learning_paths?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutLearning_pathsInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutLearningPathInput
 }
 
 export type learning_pathsUpdateInput = {
@@ -372,6 +447,11 @@ export type learning_pathsUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutLearning_pathsNestedInput
@@ -379,6 +459,7 @@ export type learning_pathsUpdateInput = {
   departments?: Prisma.departmentsUpdateOneWithoutLearning_pathsNestedInput
   organizations?: Prisma.organizationsUpdateOneRequiredWithoutLearning_pathsNestedInput
   user_learning_paths?: Prisma.user_learning_pathsUpdateManyWithoutLearning_pathsNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutLearningPathNestedInput
 }
 
 export type learning_pathsUncheckedUpdateInput = {
@@ -388,11 +469,17 @@ export type learning_pathsUncheckedUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutLearning_pathsNestedInput
   user_learning_paths?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutLearning_pathsNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutLearningPathNestedInput
 }
 
 export type learning_pathsCreateManyInput = {
@@ -402,6 +489,11 @@ export type learning_pathsCreateManyInput = {
   code: string
   title: string
   description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
   status?: $Enums.learning_paths_status
   created_by?: bigint | number | null
   created_at?: Date | string
@@ -412,6 +504,11 @@ export type learning_pathsUpdateManyMutationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -423,6 +520,11 @@ export type learning_pathsUncheckedUpdateManyInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -436,6 +538,11 @@ export type Learning_pathsListRelationFilter = {
 
 export type learning_pathsOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type Learning_pathsNullableScalarRelationFilter = {
+  is?: Prisma.learning_pathsWhereInput | null
+  isNot?: Prisma.learning_pathsWhereInput | null
 }
 
 export type Learning_pathsScalarRelationFilter = {
@@ -466,6 +573,11 @@ export type learning_pathsCountOrderByAggregateInput = {
   code?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  level?: Prisma.SortOrder
+  audience?: Prisma.SortOrder
+  cover_path?: Prisma.SortOrder
+  has_certificate?: Prisma.SortOrder
+  outcome_line?: Prisma.SortOrder
   status?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -485,6 +597,11 @@ export type learning_pathsMaxOrderByAggregateInput = {
   code?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  level?: Prisma.SortOrder
+  audience?: Prisma.SortOrder
+  cover_path?: Prisma.SortOrder
+  has_certificate?: Prisma.SortOrder
+  outcome_line?: Prisma.SortOrder
   status?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -497,6 +614,11 @@ export type learning_pathsMinOrderByAggregateInput = {
   code?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  level?: Prisma.SortOrder
+  audience?: Prisma.SortOrder
+  cover_path?: Prisma.SortOrder
+  has_certificate?: Prisma.SortOrder
+  outcome_line?: Prisma.SortOrder
   status?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -549,6 +671,22 @@ export type learning_pathsUncheckedUpdateManyWithoutUsersNestedInput = {
   update?: Prisma.learning_pathsUpdateWithWhereUniqueWithoutUsersInput | Prisma.learning_pathsUpdateWithWhereUniqueWithoutUsersInput[]
   updateMany?: Prisma.learning_pathsUpdateManyWithWhereWithoutUsersInput | Prisma.learning_pathsUpdateManyWithWhereWithoutUsersInput[]
   deleteMany?: Prisma.learning_pathsScalarWhereInput | Prisma.learning_pathsScalarWhereInput[]
+}
+
+export type learning_pathsCreateNestedOneWithoutCertificatesInput = {
+  create?: Prisma.XOR<Prisma.learning_pathsCreateWithoutCertificatesInput, Prisma.learning_pathsUncheckedCreateWithoutCertificatesInput>
+  connectOrCreate?: Prisma.learning_pathsCreateOrConnectWithoutCertificatesInput
+  connect?: Prisma.learning_pathsWhereUniqueInput
+}
+
+export type learning_pathsUpdateOneWithoutCertificatesNestedInput = {
+  create?: Prisma.XOR<Prisma.learning_pathsCreateWithoutCertificatesInput, Prisma.learning_pathsUncheckedCreateWithoutCertificatesInput>
+  connectOrCreate?: Prisma.learning_pathsCreateOrConnectWithoutCertificatesInput
+  upsert?: Prisma.learning_pathsUpsertWithoutCertificatesInput
+  disconnect?: Prisma.learning_pathsWhereInput | boolean
+  delete?: Prisma.learning_pathsWhereInput | boolean
+  connect?: Prisma.learning_pathsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.learning_pathsUpdateToOneWithWhereWithoutCertificatesInput, Prisma.learning_pathsUpdateWithoutCertificatesInput>, Prisma.learning_pathsUncheckedUpdateWithoutCertificatesInput>
 }
 
 export type learning_pathsCreateNestedManyWithoutDepartmentsInput = {
@@ -672,12 +810,18 @@ export type learning_pathsCreateWithoutUsersInput = {
   code: string
   title: string
   description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
   status?: $Enums.learning_paths_status
   created_at?: Date | string
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutLearning_pathsInput
   departments?: Prisma.departmentsCreateNestedOneWithoutLearning_pathsInput
   organizations: Prisma.organizationsCreateNestedOneWithoutLearning_pathsInput
   user_learning_paths?: Prisma.user_learning_pathsCreateNestedManyWithoutLearning_pathsInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutLearningPathInput
 }
 
 export type learning_pathsUncheckedCreateWithoutUsersInput = {
@@ -687,10 +831,16 @@ export type learning_pathsUncheckedCreateWithoutUsersInput = {
   code: string
   title: string
   description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
   status?: $Enums.learning_paths_status
   created_at?: Date | string
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutLearning_pathsInput
   user_learning_paths?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutLearning_pathsInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutLearningPathInput
 }
 
 export type learning_pathsCreateOrConnectWithoutUsersInput = {
@@ -729,9 +879,106 @@ export type learning_pathsScalarWhereInput = {
   code?: Prisma.StringFilter<"learning_paths"> | string
   title?: Prisma.StringFilter<"learning_paths"> | string
   description?: Prisma.StringNullableFilter<"learning_paths"> | string | null
+  level?: Prisma.Enumcourses_levelFilter<"learning_paths"> | $Enums.courses_level
+  audience?: Prisma.StringNullableFilter<"learning_paths"> | string | null
+  cover_path?: Prisma.StringNullableFilter<"learning_paths"> | string | null
+  has_certificate?: Prisma.BoolFilter<"learning_paths"> | boolean
+  outcome_line?: Prisma.StringNullableFilter<"learning_paths"> | string | null
   status?: Prisma.Enumlearning_paths_statusFilter<"learning_paths"> | $Enums.learning_paths_status
   created_by?: Prisma.BigIntNullableFilter<"learning_paths"> | bigint | number | null
   created_at?: Prisma.DateTimeFilter<"learning_paths"> | Date | string
+}
+
+export type learning_pathsCreateWithoutCertificatesInput = {
+  id?: bigint | number
+  code: string
+  title: string
+  description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
+  status?: $Enums.learning_paths_status
+  created_at?: Date | string
+  learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutLearning_pathsInput
+  users?: Prisma.UserCreateNestedOneWithoutLearning_pathsInput
+  departments?: Prisma.departmentsCreateNestedOneWithoutLearning_pathsInput
+  organizations: Prisma.organizationsCreateNestedOneWithoutLearning_pathsInput
+  user_learning_paths?: Prisma.user_learning_pathsCreateNestedManyWithoutLearning_pathsInput
+}
+
+export type learning_pathsUncheckedCreateWithoutCertificatesInput = {
+  id?: bigint | number
+  organization_id: bigint | number
+  department_id?: bigint | number | null
+  code: string
+  title: string
+  description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
+  status?: $Enums.learning_paths_status
+  created_by?: bigint | number | null
+  created_at?: Date | string
+  learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutLearning_pathsInput
+  user_learning_paths?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutLearning_pathsInput
+}
+
+export type learning_pathsCreateOrConnectWithoutCertificatesInput = {
+  where: Prisma.learning_pathsWhereUniqueInput
+  create: Prisma.XOR<Prisma.learning_pathsCreateWithoutCertificatesInput, Prisma.learning_pathsUncheckedCreateWithoutCertificatesInput>
+}
+
+export type learning_pathsUpsertWithoutCertificatesInput = {
+  update: Prisma.XOR<Prisma.learning_pathsUpdateWithoutCertificatesInput, Prisma.learning_pathsUncheckedUpdateWithoutCertificatesInput>
+  create: Prisma.XOR<Prisma.learning_pathsCreateWithoutCertificatesInput, Prisma.learning_pathsUncheckedCreateWithoutCertificatesInput>
+  where?: Prisma.learning_pathsWhereInput
+}
+
+export type learning_pathsUpdateToOneWithWhereWithoutCertificatesInput = {
+  where?: Prisma.learning_pathsWhereInput
+  data: Prisma.XOR<Prisma.learning_pathsUpdateWithoutCertificatesInput, Prisma.learning_pathsUncheckedUpdateWithoutCertificatesInput>
+}
+
+export type learning_pathsUpdateWithoutCertificatesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutLearning_pathsNestedInput
+  users?: Prisma.UserUpdateOneWithoutLearning_pathsNestedInput
+  departments?: Prisma.departmentsUpdateOneWithoutLearning_pathsNestedInput
+  organizations?: Prisma.organizationsUpdateOneRequiredWithoutLearning_pathsNestedInput
+  user_learning_paths?: Prisma.user_learning_pathsUpdateManyWithoutLearning_pathsNestedInput
+}
+
+export type learning_pathsUncheckedUpdateWithoutCertificatesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  organization_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  department_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
+  created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutLearning_pathsNestedInput
+  user_learning_paths?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutLearning_pathsNestedInput
 }
 
 export type learning_pathsCreateWithoutDepartmentsInput = {
@@ -739,12 +986,18 @@ export type learning_pathsCreateWithoutDepartmentsInput = {
   code: string
   title: string
   description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
   status?: $Enums.learning_paths_status
   created_at?: Date | string
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutLearning_pathsInput
   users?: Prisma.UserCreateNestedOneWithoutLearning_pathsInput
   organizations: Prisma.organizationsCreateNestedOneWithoutLearning_pathsInput
   user_learning_paths?: Prisma.user_learning_pathsCreateNestedManyWithoutLearning_pathsInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutLearningPathInput
 }
 
 export type learning_pathsUncheckedCreateWithoutDepartmentsInput = {
@@ -752,11 +1005,17 @@ export type learning_pathsUncheckedCreateWithoutDepartmentsInput = {
   code: string
   title: string
   description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
   status?: $Enums.learning_paths_status
   created_by?: bigint | number | null
   created_at?: Date | string
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutLearning_pathsInput
   user_learning_paths?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutLearning_pathsInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutLearningPathInput
 }
 
 export type learning_pathsCreateOrConnectWithoutDepartmentsInput = {
@@ -790,12 +1049,18 @@ export type learning_pathsCreateWithoutLearning_path_coursesInput = {
   code: string
   title: string
   description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
   status?: $Enums.learning_paths_status
   created_at?: Date | string
   users?: Prisma.UserCreateNestedOneWithoutLearning_pathsInput
   departments?: Prisma.departmentsCreateNestedOneWithoutLearning_pathsInput
   organizations: Prisma.organizationsCreateNestedOneWithoutLearning_pathsInput
   user_learning_paths?: Prisma.user_learning_pathsCreateNestedManyWithoutLearning_pathsInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutLearningPathInput
 }
 
 export type learning_pathsUncheckedCreateWithoutLearning_path_coursesInput = {
@@ -805,10 +1070,16 @@ export type learning_pathsUncheckedCreateWithoutLearning_path_coursesInput = {
   code: string
   title: string
   description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
   status?: $Enums.learning_paths_status
   created_by?: bigint | number | null
   created_at?: Date | string
   user_learning_paths?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutLearning_pathsInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutLearningPathInput
 }
 
 export type learning_pathsCreateOrConnectWithoutLearning_path_coursesInput = {
@@ -832,12 +1103,18 @@ export type learning_pathsUpdateWithoutLearning_path_coursesInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateOneWithoutLearning_pathsNestedInput
   departments?: Prisma.departmentsUpdateOneWithoutLearning_pathsNestedInput
   organizations?: Prisma.organizationsUpdateOneRequiredWithoutLearning_pathsNestedInput
   user_learning_paths?: Prisma.user_learning_pathsUpdateManyWithoutLearning_pathsNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutLearningPathNestedInput
 }
 
 export type learning_pathsUncheckedUpdateWithoutLearning_path_coursesInput = {
@@ -847,10 +1124,16 @@ export type learning_pathsUncheckedUpdateWithoutLearning_path_coursesInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user_learning_paths?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutLearning_pathsNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutLearningPathNestedInput
 }
 
 export type learning_pathsCreateWithoutOrganizationsInput = {
@@ -858,12 +1141,18 @@ export type learning_pathsCreateWithoutOrganizationsInput = {
   code: string
   title: string
   description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
   status?: $Enums.learning_paths_status
   created_at?: Date | string
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutLearning_pathsInput
   users?: Prisma.UserCreateNestedOneWithoutLearning_pathsInput
   departments?: Prisma.departmentsCreateNestedOneWithoutLearning_pathsInput
   user_learning_paths?: Prisma.user_learning_pathsCreateNestedManyWithoutLearning_pathsInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutLearningPathInput
 }
 
 export type learning_pathsUncheckedCreateWithoutOrganizationsInput = {
@@ -872,11 +1161,17 @@ export type learning_pathsUncheckedCreateWithoutOrganizationsInput = {
   code: string
   title: string
   description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
   status?: $Enums.learning_paths_status
   created_by?: bigint | number | null
   created_at?: Date | string
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutLearning_pathsInput
   user_learning_paths?: Prisma.user_learning_pathsUncheckedCreateNestedManyWithoutLearning_pathsInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutLearningPathInput
 }
 
 export type learning_pathsCreateOrConnectWithoutOrganizationsInput = {
@@ -910,12 +1205,18 @@ export type learning_pathsCreateWithoutUser_learning_pathsInput = {
   code: string
   title: string
   description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
   status?: $Enums.learning_paths_status
   created_at?: Date | string
   learning_path_courses?: Prisma.learning_path_coursesCreateNestedManyWithoutLearning_pathsInput
   users?: Prisma.UserCreateNestedOneWithoutLearning_pathsInput
   departments?: Prisma.departmentsCreateNestedOneWithoutLearning_pathsInput
   organizations: Prisma.organizationsCreateNestedOneWithoutLearning_pathsInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutLearningPathInput
 }
 
 export type learning_pathsUncheckedCreateWithoutUser_learning_pathsInput = {
@@ -925,10 +1226,16 @@ export type learning_pathsUncheckedCreateWithoutUser_learning_pathsInput = {
   code: string
   title: string
   description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
   status?: $Enums.learning_paths_status
   created_by?: bigint | number | null
   created_at?: Date | string
   learning_path_courses?: Prisma.learning_path_coursesUncheckedCreateNestedManyWithoutLearning_pathsInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutLearningPathInput
 }
 
 export type learning_pathsCreateOrConnectWithoutUser_learning_pathsInput = {
@@ -952,12 +1259,18 @@ export type learning_pathsUpdateWithoutUser_learning_pathsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutLearning_pathsNestedInput
   users?: Prisma.UserUpdateOneWithoutLearning_pathsNestedInput
   departments?: Prisma.departmentsUpdateOneWithoutLearning_pathsNestedInput
   organizations?: Prisma.organizationsUpdateOneRequiredWithoutLearning_pathsNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutLearningPathNestedInput
 }
 
 export type learning_pathsUncheckedUpdateWithoutUser_learning_pathsInput = {
@@ -967,10 +1280,16 @@ export type learning_pathsUncheckedUpdateWithoutUser_learning_pathsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutLearning_pathsNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutLearningPathNestedInput
 }
 
 export type learning_pathsCreateManyUsersInput = {
@@ -980,6 +1299,11 @@ export type learning_pathsCreateManyUsersInput = {
   code: string
   title: string
   description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
   status?: $Enums.learning_paths_status
   created_at?: Date | string
 }
@@ -989,12 +1313,18 @@ export type learning_pathsUpdateWithoutUsersInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutLearning_pathsNestedInput
   departments?: Prisma.departmentsUpdateOneWithoutLearning_pathsNestedInput
   organizations?: Prisma.organizationsUpdateOneRequiredWithoutLearning_pathsNestedInput
   user_learning_paths?: Prisma.user_learning_pathsUpdateManyWithoutLearning_pathsNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutLearningPathNestedInput
 }
 
 export type learning_pathsUncheckedUpdateWithoutUsersInput = {
@@ -1004,10 +1334,16 @@ export type learning_pathsUncheckedUpdateWithoutUsersInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutLearning_pathsNestedInput
   user_learning_paths?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutLearning_pathsNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutLearningPathNestedInput
 }
 
 export type learning_pathsUncheckedUpdateManyWithoutUsersInput = {
@@ -1017,6 +1353,11 @@ export type learning_pathsUncheckedUpdateManyWithoutUsersInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1026,6 +1367,11 @@ export type learning_pathsCreateManyDepartmentsInput = {
   code: string
   title: string
   description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
   status?: $Enums.learning_paths_status
   created_by?: bigint | number | null
   created_at?: Date | string
@@ -1036,12 +1382,18 @@ export type learning_pathsUpdateWithoutDepartmentsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutLearning_pathsNestedInput
   users?: Prisma.UserUpdateOneWithoutLearning_pathsNestedInput
   organizations?: Prisma.organizationsUpdateOneRequiredWithoutLearning_pathsNestedInput
   user_learning_paths?: Prisma.user_learning_pathsUpdateManyWithoutLearning_pathsNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutLearningPathNestedInput
 }
 
 export type learning_pathsUncheckedUpdateWithoutDepartmentsInput = {
@@ -1049,11 +1401,17 @@ export type learning_pathsUncheckedUpdateWithoutDepartmentsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutLearning_pathsNestedInput
   user_learning_paths?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutLearning_pathsNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutLearningPathNestedInput
 }
 
 export type learning_pathsUncheckedUpdateManyWithoutDepartmentsInput = {
@@ -1061,6 +1419,11 @@ export type learning_pathsUncheckedUpdateManyWithoutDepartmentsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1072,6 +1435,11 @@ export type learning_pathsCreateManyOrganizationsInput = {
   code: string
   title: string
   description?: string | null
+  level?: $Enums.courses_level
+  audience?: string | null
+  cover_path?: string | null
+  has_certificate?: boolean
+  outcome_line?: string | null
   status?: $Enums.learning_paths_status
   created_by?: bigint | number | null
   created_at?: Date | string
@@ -1082,12 +1450,18 @@ export type learning_pathsUpdateWithoutOrganizationsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   learning_path_courses?: Prisma.learning_path_coursesUpdateManyWithoutLearning_pathsNestedInput
   users?: Prisma.UserUpdateOneWithoutLearning_pathsNestedInput
   departments?: Prisma.departmentsUpdateOneWithoutLearning_pathsNestedInput
   user_learning_paths?: Prisma.user_learning_pathsUpdateManyWithoutLearning_pathsNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutLearningPathNestedInput
 }
 
 export type learning_pathsUncheckedUpdateWithoutOrganizationsInput = {
@@ -1096,11 +1470,17 @@ export type learning_pathsUncheckedUpdateWithoutOrganizationsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   learning_path_courses?: Prisma.learning_path_coursesUncheckedUpdateManyWithoutLearning_pathsNestedInput
   user_learning_paths?: Prisma.user_learning_pathsUncheckedUpdateManyWithoutLearning_pathsNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutLearningPathNestedInput
 }
 
 export type learning_pathsUncheckedUpdateManyWithoutOrganizationsInput = {
@@ -1109,6 +1489,11 @@ export type learning_pathsUncheckedUpdateManyWithoutOrganizationsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.Enumcourses_levelFieldUpdateOperationsInput | $Enums.courses_level
+  audience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cover_path?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_certificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outcome_line?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.Enumlearning_paths_statusFieldUpdateOperationsInput | $Enums.learning_paths_status
   created_by?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1122,11 +1507,13 @@ export type learning_pathsUncheckedUpdateManyWithoutOrganizationsInput = {
 export type Learning_pathsCountOutputType = {
   learning_path_courses: number
   user_learning_paths: number
+  certificates: number
 }
 
 export type Learning_pathsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   learning_path_courses?: boolean | Learning_pathsCountOutputTypeCountLearning_path_coursesArgs
   user_learning_paths?: boolean | Learning_pathsCountOutputTypeCountUser_learning_pathsArgs
+  certificates?: boolean | Learning_pathsCountOutputTypeCountCertificatesArgs
 }
 
 /**
@@ -1153,6 +1540,13 @@ export type Learning_pathsCountOutputTypeCountUser_learning_pathsArgs<ExtArgs ex
   where?: Prisma.user_learning_pathsWhereInput
 }
 
+/**
+ * Learning_pathsCountOutputType without action
+ */
+export type Learning_pathsCountOutputTypeCountCertificatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CertificateWhereInput
+}
+
 
 export type learning_pathsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1161,6 +1555,11 @@ export type learning_pathsSelect<ExtArgs extends runtime.Types.Extensions.Intern
   code?: boolean
   title?: boolean
   description?: boolean
+  level?: boolean
+  audience?: boolean
+  cover_path?: boolean
+  has_certificate?: boolean
+  outcome_line?: boolean
   status?: boolean
   created_by?: boolean
   created_at?: boolean
@@ -1169,6 +1568,7 @@ export type learning_pathsSelect<ExtArgs extends runtime.Types.Extensions.Intern
   departments?: boolean | Prisma.learning_paths$departmentsArgs<ExtArgs>
   organizations?: boolean | Prisma.organizationsDefaultArgs<ExtArgs>
   user_learning_paths?: boolean | Prisma.learning_paths$user_learning_pathsArgs<ExtArgs>
+  certificates?: boolean | Prisma.learning_paths$certificatesArgs<ExtArgs>
   _count?: boolean | Prisma.Learning_pathsCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["learning_paths"]>
 
@@ -1181,18 +1581,24 @@ export type learning_pathsSelectScalar = {
   code?: boolean
   title?: boolean
   description?: boolean
+  level?: boolean
+  audience?: boolean
+  cover_path?: boolean
+  has_certificate?: boolean
+  outcome_line?: boolean
   status?: boolean
   created_by?: boolean
   created_at?: boolean
 }
 
-export type learning_pathsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organization_id" | "department_id" | "code" | "title" | "description" | "status" | "created_by" | "created_at", ExtArgs["result"]["learning_paths"]>
+export type learning_pathsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organization_id" | "department_id" | "code" | "title" | "description" | "level" | "audience" | "cover_path" | "has_certificate" | "outcome_line" | "status" | "created_by" | "created_at", ExtArgs["result"]["learning_paths"]>
 export type learning_pathsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   learning_path_courses?: boolean | Prisma.learning_paths$learning_path_coursesArgs<ExtArgs>
   users?: boolean | Prisma.learning_paths$usersArgs<ExtArgs>
   departments?: boolean | Prisma.learning_paths$departmentsArgs<ExtArgs>
   organizations?: boolean | Prisma.organizationsDefaultArgs<ExtArgs>
   user_learning_paths?: boolean | Prisma.learning_paths$user_learning_pathsArgs<ExtArgs>
+  certificates?: boolean | Prisma.learning_paths$certificatesArgs<ExtArgs>
   _count?: boolean | Prisma.Learning_pathsCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1204,6 +1610,7 @@ export type $learning_pathsPayload<ExtArgs extends runtime.Types.Extensions.Inte
     departments: Prisma.$departmentsPayload<ExtArgs> | null
     organizations: Prisma.$organizationsPayload<ExtArgs>
     user_learning_paths: Prisma.$user_learning_pathsPayload<ExtArgs>[]
+    certificates: Prisma.$CertificatePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -1212,6 +1619,11 @@ export type $learning_pathsPayload<ExtArgs extends runtime.Types.Extensions.Inte
     code: string
     title: string
     description: string | null
+    level: $Enums.courses_level
+    audience: string | null
+    cover_path: string | null
+    has_certificate: boolean
+    outcome_line: string | null
     status: $Enums.learning_paths_status
     created_by: bigint | null
     created_at: Date
@@ -1560,6 +1972,7 @@ export interface Prisma__learning_pathsClient<T, Null = never, ExtArgs extends r
   departments<T extends Prisma.learning_paths$departmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.learning_paths$departmentsArgs<ExtArgs>>): Prisma.Prisma__departmentsClient<runtime.Types.Result.GetResult<Prisma.$departmentsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   organizations<T extends Prisma.organizationsDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.organizationsDefaultArgs<ExtArgs>>): Prisma.Prisma__organizationsClient<runtime.Types.Result.GetResult<Prisma.$organizationsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   user_learning_paths<T extends Prisma.learning_paths$user_learning_pathsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.learning_paths$user_learning_pathsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$user_learning_pathsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  certificates<T extends Prisma.learning_paths$certificatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.learning_paths$certificatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1595,6 +2008,11 @@ export interface learning_pathsFieldRefs {
   readonly code: Prisma.FieldRef<"learning_paths", 'String'>
   readonly title: Prisma.FieldRef<"learning_paths", 'String'>
   readonly description: Prisma.FieldRef<"learning_paths", 'String'>
+  readonly level: Prisma.FieldRef<"learning_paths", 'courses_level'>
+  readonly audience: Prisma.FieldRef<"learning_paths", 'String'>
+  readonly cover_path: Prisma.FieldRef<"learning_paths", 'String'>
+  readonly has_certificate: Prisma.FieldRef<"learning_paths", 'Boolean'>
+  readonly outcome_line: Prisma.FieldRef<"learning_paths", 'String'>
   readonly status: Prisma.FieldRef<"learning_paths", 'learning_paths_status'>
   readonly created_by: Prisma.FieldRef<"learning_paths", 'BigInt'>
   readonly created_at: Prisma.FieldRef<"learning_paths", 'DateTime'>
@@ -1794,6 +2212,11 @@ export type learning_pathsFindManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Skip the first `n` learning_paths.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of learning_paths.
+   */
   distinct?: Prisma.Learning_pathsScalarFieldEnum | Prisma.Learning_pathsScalarFieldEnum[]
 }
 
@@ -2024,6 +2447,30 @@ export type learning_paths$user_learning_pathsArgs<ExtArgs extends runtime.Types
   take?: number
   skip?: number
   distinct?: Prisma.User_learning_pathsScalarFieldEnum | Prisma.User_learning_pathsScalarFieldEnum[]
+}
+
+/**
+ * learning_paths.certificates
+ */
+export type learning_paths$certificatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Certificate
+   */
+  select?: Prisma.CertificateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Certificate
+   */
+  omit?: Prisma.CertificateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificateInclude<ExtArgs> | null
+  where?: Prisma.CertificateWhereInput
+  orderBy?: Prisma.CertificateOrderByWithRelationInput | Prisma.CertificateOrderByWithRelationInput[]
+  cursor?: Prisma.CertificateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CertificateScalarFieldEnum | Prisma.CertificateScalarFieldEnum[]
 }
 
 /**

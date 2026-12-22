@@ -16,6 +16,23 @@ const AUDIT_RETENTION_SWEEP_INTERVAL_MS = Number.isFinite(rawSweepIntervalMs) &&
 let lastAuditSweepAtMs = 0;
 let auditSweepInFlight = null;
 
+// Audit metadata can originate from request payloads.  Treat both suspicious
+// key names and token-shaped strings as secrets so nested objects and arrays
+// cannot accidentally disclose credentials in an operations report.
+const SECRET_KEY = /(?:token|password|secret|(?:^|[_-])key(?:$|[_-])|authorization|cookie)/i;
+const SECRET_VALUE = /(?:bearer\s+|basic\s+|(?:api[_-]?key|token|password|secret)\s*[=:])/i;
+const REDACTED = '[REDACTED]';
+const ACTION_LABELS_TH = Object.freeze({ CREATE: 'สร้าง', UPDATE: 'แก้ไข', DELETE: 'ลบ', ENABLE: 'เปิดใช้งาน', DISABLE: 'ปิดใช้งาน', PASSWORD_RESET: 'รีเซ็ตรหัสผ่าน', EXPORT: 'ส่งออก', IMPORT: 'นำเข้า', LOGIN: 'เข้าสู่ระบบ' });
+export function auditActionLabel(action) { return ACTION_LABELS_TH[normalizeAction(action)] || 'ดำเนินการ'; }
+
+export function redactAuditDetails(value, keyName = '') {
+    if (SECRET_KEY.test(String(keyName))) return REDACTED;
+    if (typeof value === 'string') return SECRET_VALUE.test(value) ? REDACTED : value;
+    if (Array.isArray(value)) return value.map((item) => redactAuditDetails(item));
+    if (!value || typeof value !== 'object' || value instanceof Date) return value;
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, redactAuditDetails(item, key)]));
+}
+
 function toPositiveInt(value, fallback) {
     const n = Number(value);
     if (!Number.isFinite(n)) return fallback;
@@ -64,6 +81,7 @@ function mapAuditRow(row) {
     return {
         id: Number(row?.id || 0),
         action: String(meta?.action || 'UNKNOWN'),
+        actionLabel: auditActionLabel(meta?.action),
         entity: String(meta?.entity || 'SYSTEM'),
         entityId: meta?.entityId ?? null,
         message: String(meta?.message || ''),
@@ -71,8 +89,8 @@ function mapAuditRow(row) {
         actorUserId: Number(meta?.actorUserId || row?.uploadedById || 0) || null,
         actorUsername: String(meta?.actorUsername || ''),
         actorEmail: String(meta?.actorEmail || ''),
-        request: meta?.request && typeof meta.request === 'object' ? meta.request : null,
-        details: meta?.details && typeof meta.details === 'object' ? meta.details : null,
+        request: meta?.request && typeof meta.request === 'object' ? redactAuditDetails(meta.request) : null,
+        details: meta?.details && typeof meta.details === 'object' ? redactAuditDetails(meta.details) : null,
         createdAt: row?.uploadedAt ? new Date(row.uploadedAt).toISOString() : String(meta?.createdAt || ''),
     };
 }
@@ -187,6 +205,8 @@ export async function listAdminAuditLogs({
     action = '',
     entity = '',
     search = '',
+    from = null,
+    until = null,
 } = {}) {
     const safeLimit = Math.max(1, Math.min(200, toPositiveInt(limit, 50)));
     const safePage = Math.max(1, toPositiveInt(page, 1));
@@ -207,6 +227,7 @@ export async function listAdminAuditLogs({
         storagePath: {
             startsWith: storagePrefix,
         },
+        ...(from || until ? { uploadedAt: { ...(from ? { gte: from } : {}), ...(until ? { lte: until } : {}) } } : {}),
     };
 
     if (!hasFilter) {

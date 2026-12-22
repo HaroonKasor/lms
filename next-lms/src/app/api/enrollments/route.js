@@ -15,14 +15,27 @@ import { hasMailConfig, sendEnrollmentSuccessEmail } from '@/lib/server/mailer';
 import {
     buildPrerequisiteBlockedMessage,
     findMissingPrerequisites,
+    missingCourseSummaries,
     resolvePrerequisiteCourses,
-    toDisplayCourseName,
 } from '@/lib/server/enrollment-rules';
 import {
     resolveEffectiveCertificateConfig,
     resolveEnrollmentSectionId,
 } from '@/lib/server/section-runtime';
 import { evaluateEnrollmentLearningAccess } from '@/lib/server/learning-access';
+import { enrollInRound } from '@/lib/design-gaps/enrollment-service';
+import { enrollInAuthoringRound } from '@/lib/course-authoring/service';
+import { issueLegacyAutoCertificate, requestCourseCertificate } from '@/lib/course-authoring/certificates';
+import { resolveLegacyStatus } from '@/lib/server/enrollment-status';
+import { writeAdminAudit } from '@/lib/server/admin-audit';
+import { codedError, parsePositiveInt } from '@/lib/server/api-errors';
+import { likeLiteral } from '@/lib/server/like';
+import {
+    ENROLLMENT_EXTRA_COURSE_SELECT,
+    ENROLLMENT_EXTRA_SELECT,
+    enrollmentExtras,
+    loadCompletedMediaItems,
+} from '@/lib/server/enrollment-extras';
 
 const ENROLLMENT_STATUS_RANK = {
     COMPLETED: 5,
@@ -30,8 +43,151 @@ const ENROLLMENT_STATUS_RANK = {
     APPROVED: 3,
     PENDING: 2,
     FAILED: 1,
+    SUSPENDED: 1,
     CANCELLED: 0,
+    REJECTED: 0,
 };
+
+// DB statuses a completed progress row must not override.
+const TERMINAL_DB_STATUSES = new Set(['rejected', 'suspended', 'cancelled']);
+// A learner cannot PATCH progress or status on these.
+const LEARNER_LOCKED_STATUSES = new Set(['REJECTED', 'SUSPENDED', 'CANCELLED']);
+const ENROLLMENT_DB_STATUSES = new Set(['enrolled', 'in_progress', 'completed', 'dropped', 'cancelled', 'pending', 'rejected', 'suspended']);
+
+const SAFE_ENROLLMENT_SELECT = {
+    id: true,
+    userId: true,
+    courseId: true,
+    cohort_id: true,
+    organization_id: true,
+    status: true,
+    progressPercent: true,
+    enrolledAt: true,
+    startedAt: true,
+    completedAt: true,
+    lastActivityAt: true,
+    learningStartAt: true,
+    learningEndAt: true,
+    ...ENROLLMENT_EXTRA_SELECT,
+    organization_users: {
+        select: {
+            users: {
+                select: {
+                    id: true,
+                    // No username / email in enrollment payloads (QA round 2 F15).
+                    profile: {
+                        select: {
+                            firstName: true,
+                            lastName: true,
+                            avatarUrl: true,
+                        },
+                    },
+                },
+            },
+        },
+    },
+    courses: {
+        select: {
+            id: true,
+            title: true,
+            categoryId: true,
+            hasCertificate: true,
+            certificateMode: true,
+            requiresApproval: true,
+            authoringType: true,
+            authoringCertificate: true,
+            autoApproveCertificate: true,
+            ...ENROLLMENT_EXTRA_COURSE_SELECT,
+            quizzes: { select: { id: true } },
+            categories: { select: { id: true, name: true, slug: true } },
+            sections: {
+                select: {
+                    id: true,
+                    courseId: true,
+                    assetId: true,
+                    title: true,
+                    orderNo: true,
+                    sectionType: true,
+                    isActive: true,
+                    isPublic: true,
+                    isPreview: true,
+                    maxLearner: true,
+                    asset: {
+                        select: {
+                            id: true,
+                            organization_id: true,
+                            assetType: true,
+                            title: true,
+                            storagePath: true,
+                            publicUrl: true,
+                            metadataJson: true,
+                            uploadedAt: true,
+                        },
+                    },
+                },
+                orderBy: [{ orderNo: 'asc' }, { id: 'asc' }],
+            },
+        },
+    },
+    certificates: {
+        select: {
+            id: true,
+            verifyCode: true,
+            recipientName: true,
+            status: true,
+            certificateUrl: true,
+            issuedAt: true,
+        },
+    },
+    learning_progress: {
+        select: {
+            id: true,
+            sectionId: true,
+            status: true,
+            progressPercent: true,
+            success: true,
+            completion: true,
+            scoreRaw: true,
+            scoreScaled: true,
+        },
+        orderBy: { id: 'desc' },
+        take: 10,
+    },
+    quiz_attempts: {
+        select: {
+            id: true,
+            score: true,
+            passed: true,
+            submittedAt: true,
+        },
+        orderBy: [{ passed: 'desc' }, { score: 'desc' }, { submittedAt: 'desc' }],
+        take: 5,
+    },
+};
+
+const ENROLLMENT_ERROR_MESSAGES = {
+    ROUND_FULL: 'รอบเรียนเต็มแล้ว',
+    ENROLLMENT_CLOSED: 'ปิดรับสมัครแล้ว',
+    REGISTRATION_CLOSED: 'ปิดรับสมัครแล้ว',
+    NOT_OPEN_YET: 'ยังไม่ถึงเวลาเปิดรับสมัคร',
+    ALREADY_ENROLLED: 'คุณลงทะเบียนหลักสูตรนี้แล้ว',
+    APPROVAL_REQUIRED: 'การลงทะเบียนนี้ต้องรอการอนุมัติ',
+    EXPIRED: 'สิทธิ์การลงทะเบียนหมดอายุแล้ว',
+    COURSE_INACTIVE: 'หลักสูตรนี้ไม่เปิดให้ลงทะเบียน',
+    ROUND_INACTIVE: 'รอบเรียนนี้ไม่เปิดให้ลงทะเบียน',
+    USER_INACTIVE: 'บัญชีผู้ใช้ยังไม่เปิดใช้งาน',
+    GROUP_RESTRICTED: 'คุณไม่มีสิทธิ์ลงทะเบียนรอบเรียนนี้',
+    PREREQUISITES_MISSING: 'กรุณาเรียนหลักสูตรที่กำหนดให้ครบก่อนลงทะเบียน',
+    LEARN_WINDOW_EXPIRED: 'หมดระยะเวลาเรียนแล้ว',
+    ENROLLMENT_NOT_FOUND: 'ไม่พบการลงทะเบียน',
+    ENROLLMENT_REJECTED: 'คำขอลงทะเบียนนี้ถูกปฏิเสธ กรุณาติดต่อผู้ดูแลเพื่อขอเปิดสิทธิ์ใหม่',
+    ENROLLMENT_SUSPENDED: 'การลงทะเบียนของคุณถูกระงับ',
+    ENROLLMENT_BUSY: 'มีผู้ลงทะเบียนพร้อมกันจำนวนมาก กรุณาลองใหม่อีกครั้ง',
+};
+
+function enrollmentErrorMessage(code, fallback = 'ไม่สามารถลงทะเบียนได้') {
+    return ENROLLMENT_ERROR_MESSAGES[code] || fallback;
+}
 
 function isTruthyFlag(value) {
     if (value === true) return true;
@@ -140,54 +296,6 @@ function normalizeThumbnail(thumbnail) {
     return '/course.png';
 }
 
-function toLegacyStatus(status) {
-    const value = String(status || '').toUpperCase();
-    if (value === 'PENDING' || value === 'APPROVED' || value === 'LEARNING' || value === 'COMPLETED' || value === 'FAILED' || value === 'CANCELLED') {
-        return value;
-    }
-    if (value === 'COMPLETED') return 'COMPLETED';
-    if (value === 'DROPPED') return 'FAILED';
-    if (value === 'CANCELLED') return 'CANCELLED';
-    return 'APPROVED';
-}
-
-function resolveLegacyStatus(enrollment, autoApproveByCourseId = {}) {
-    if (!enrollment || typeof enrollment !== 'object') {
-        return toLegacyStatus(enrollment);
-    }
-
-    const direct = toLegacyStatus(enrollment.status);
-    if (direct === 'PENDING' || direct === 'APPROVED' || direct === 'LEARNING' || direct === 'COMPLETED' || direct === 'FAILED' || direct === 'CANCELLED') {
-        const dbStatus = String(enrollment.status || '').toLowerCase();
-        if (!['enrolled', 'in_progress', 'completed', 'dropped', 'cancelled'].includes(dbStatus)) {
-            return direct;
-        }
-    }
-
-    const dbStatus = String(enrollment.status || '').toLowerCase();
-    const progress = Number(enrollment.progressPercent ?? enrollment.progress ?? 0);
-    const safeProgress = Number.isFinite(progress) ? Math.max(0, Math.min(100, progress)) : 0;
-    const hasStarted = Boolean(enrollment.startedAt) || safeProgress > 0;
-
-    if (dbStatus === 'completed' || Boolean(enrollment.completedAt)) return 'COMPLETED';
-    if (dbStatus === 'dropped') return 'FAILED';
-    if (dbStatus === 'cancelled') return 'CANCELLED';
-
-    if (dbStatus === 'in_progress') {
-        return hasStarted ? 'LEARNING' : 'APPROVED';
-    }
-
-    if (dbStatus === 'enrolled') {
-        const courseKey = String(enrollment?.courses?.id || enrollment?.courseId || '').trim();
-        const autoApprove = courseKey && typeof autoApproveByCourseId?.[courseKey] === 'boolean'
-            ? Boolean(autoApproveByCourseId[courseKey])
-            : true;
-        return autoApprove ? 'APPROVED' : 'PENDING';
-    }
-
-    return 'APPROVED';
-}
-
 function toDbStatus(status) {
     const value = String(status || '').toUpperCase();
     if (value === 'COMPLETED') return 'completed';
@@ -195,6 +303,8 @@ function toDbStatus(status) {
     if (value === 'PENDING') return 'enrolled';
     if (value === 'FAILED' || value === 'DROPPED') return 'dropped';
     if (value === 'CANCELLED') return 'cancelled';
+    if (value === 'REJECTED') return 'rejected';
+    if (value === 'SUSPENDED') return 'suspended';
     return 'in_progress';
 }
 
@@ -335,11 +445,9 @@ function normalizeEnrollmentCourse(
     }
 
     const profile = enrollment?.organization_users?.users?.profile || null;
-    const username = String(enrollment?.organization_users?.users?.username || '').trim();
-    const email = String(enrollment?.organization_users?.users?.email || '').trim();
     const firstName = String(profile?.firstName || '').trim();
     const lastName = String(profile?.lastName || '').trim();
-    const fullName = [firstName, lastName].filter(Boolean).join(' ').trim() || username || email || `User ${enrollment.userId}`;
+    const fullName = [firstName, lastName].filter(Boolean).join(' ').trim() || `User ${enrollment.userId}`;
     const sectionProgressRows = selectedSectionId
         ? learningProgressRows.filter((row) => Number(row?.sectionId || 0) === Number(selectedSectionId))
         : learningProgressRows;
@@ -378,6 +486,7 @@ function normalizeEnrollmentCourse(
         latestProgressRow?.completion === false;
     const progressSaysCompleted =
         !progressSaysFailed &&
+        !TERMINAL_DB_STATUSES.has(String(enrollment?.status || '').toLowerCase()) &&
         progressStatus === 'completed' &&
         (
             latestProgressRow?.success === true ||
@@ -448,8 +557,6 @@ function normalizeEnrollmentCourse(
         sectionId: selectedSectionId || section?.id || null,
         learner: {
             userId: Number(enrollment.userId),
-            username,
-            email,
             firstName,
             lastName,
             fullName,
@@ -686,6 +793,37 @@ export async function POST(request) {
             numericUserId = resolved;
         }
 
+        const cohortId = Number(body.cohortId);
+        if (Number.isInteger(cohortId) && cohortId > 0) {
+            const authoredCourse = await prisma.course.findFirst({
+                where: { id: numericCourseId, organization_id: organizationId },
+                select: { authoringType: true },
+            });
+            const enroll = authoredCourse?.authoringType ? enrollInAuthoringRound : enrollInRound;
+            const result = await enroll({
+                prisma,
+                organizationId,
+                userId: numericUserId,
+                courseId: numericCourseId,
+                cohortId,
+            });
+            if (result.error) {
+                return NextResponse.json(
+                    {
+                        error: {
+                            code: result.error,
+                            message: enrollmentErrorMessage(result.error),
+                        },
+                    },
+                    { status: 409 }
+                );
+            }
+            if (result.pending !== undefined) {
+                return NextResponse.json({ success: true, enrollment: result.enrollment });
+            }
+            return NextResponse.json({ success: true, enrollment: result.enrollment });
+        }
+
         const existingEnrollment = await prisma.enrollment.findUnique({
             where: {
                 userId_courseId_organization_id: {
@@ -708,7 +846,7 @@ export async function POST(request) {
                 id: numericCourseId,
                 organization_id: organizationId,
             },
-            select: { id: true, title: true, maxEnrollment: true },
+            select: { id: true, title: true, maxEnrollment: true, requiresApproval: true },
         });
         if (!course) {
             return NextResponse.json({ error: 'Course not found' }, { status: 404 });
@@ -730,17 +868,17 @@ export async function POST(request) {
             if (missingPrerequisites.length > 0) {
                 return NextResponse.json(
                     {
-                        error: buildPrerequisiteBlockedMessage(missingPrerequisites),
-                        missingPrerequisites: missingPrerequisites.map((courseItem) => ({
-                            id: Number(courseItem?.id || 0),
-                            name: toDisplayCourseName(courseItem),
-                        })),
+                        error: {
+                            code: 'PREREQUISITES_MISSING',
+                            message: enrollmentErrorMessage('PREREQUISITES_MISSING', buildPrerequisiteBlockedMessage(missingPrerequisites)),
+                        },
+                        missingCourses: missingCourseSummaries(missingPrerequisites),
                     },
-                    { status: 400 }
+                    { status: 409 }
                 );
             }
         }
-        let effectiveAutoApprove = courseAutoApprove;
+        let effectiveAutoApprove = !course.requiresApproval && courseAutoApprove;
 
         if (!session.isAdmin) {
             const courseWindow = evaluateRegisterWindow(courseSettings);
@@ -795,7 +933,9 @@ export async function POST(request) {
 
             const sectionMaxLearner = Number(section.maxLearner || 0);
             const hasSectionCapacity = Number.isFinite(sectionMaxLearner) && sectionMaxLearner > 0;
-            const isSectionUnlimited = isTruthyFlag(sectionSettings?.registerUnlimit) || isTruthyFlag(sectionSettings?.maxLearnerUnlimit) || !hasSectionCapacity;
+            const isSectionUnlimited = isTruthyFlag(sectionSettings?.registerUnlimit)
+                || isTruthyFlag(sectionSettings?.maxLearnerUnlimit)
+                || !hasSectionCapacity;
             if (sectionMaxLearner > 0 && !isSectionUnlimited && !hasActiveExistingEnrollment) {
                 const reservedSeats = await prisma.learningProgress.findMany({
                     where: {
@@ -905,7 +1045,9 @@ export async function POST(request) {
 
         const courseMaxEnrollment = Number(course.maxEnrollment || 0);
         const hasCourseCapacity = Number.isFinite(courseMaxEnrollment) && courseMaxEnrollment > 0;
-        const isCourseUnlimited = isTruthyFlag(courseSettings?.registerUnlimit) || isTruthyFlag(courseSettings?.maxLearnerUnlimit) || !hasCourseCapacity;
+        const isCourseUnlimited = isTruthyFlag(courseSettings?.registerUnlimit)
+            || isTruthyFlag(courseSettings?.maxLearnerUnlimit)
+            || !hasCourseCapacity;
         // When enrolling via a specific section, enforce section capacity only to avoid conflicting seat checks.
         const shouldCheckCourseCapacity = !validatedSection?.id;
         if (shouldCheckCourseCapacity && !isCourseUnlimited && !hasActiveExistingEnrollment) {
@@ -931,7 +1073,7 @@ export async function POST(request) {
             },
             update: (shouldReactivateEnrollment || shouldUpgradePendingEnrollment)
                 ? {
-                    status: effectiveAutoApprove ? 'in_progress' : 'enrolled',
+                    status: effectiveAutoApprove ? 'in_progress' : 'pending',
                     progressPercent: 0,
                     startedAt: null,
                     completedAt: null,
@@ -942,22 +1084,10 @@ export async function POST(request) {
                 userId: numericUserId,
                 courseId: course.id,
                 organization_id: organizationId,
-                status: effectiveAutoApprove ? 'in_progress' : 'enrolled',
+                status: effectiveAutoApprove ? 'in_progress' : 'pending',
                 progressPercent: 0,
             },
-            include: {
-                certificates: true,
-                courses: {
-                    include: {
-                        quizzes: { select: { id: true } },
-                        categories: true,
-                        sections: {
-                            include: { asset: true },
-                            orderBy: [{ orderNo: 'asc' }, { id: 'asc' }],
-                        },
-                    },
-                },
-            },
+            select: SAFE_ENROLLMENT_SELECT,
         });
 
         if (validatedSection?.id) {
@@ -1003,7 +1133,12 @@ export async function POST(request) {
         if (shouldNotifyAdminForApproval || shouldSendEnrollmentEmail) {
             learner = await prisma.user.findUnique({
                 where: { id: numericUserId },
-                include: { profile: true },
+                select: {
+                    id: true,
+                    email: true,
+                    username: true,
+                    profile: { select: { firstName: true, lastName: true } },
+                },
             });
         }
 
@@ -1055,6 +1190,19 @@ export async function POST(request) {
             ),
         });
     } catch (err) {
+        // Only our own coded errors pass through; a raw Prisma code such as
+        // P2034 must never reach the client (QA round 2 F8).
+        if (err?.code && /^[A-Z][A-Z_]+$/.test(String(err.code))) {
+            const status = ['ROUND_FULL', 'REGISTRATION_CLOSED', 'ALREADY_ENROLLED', 'ENROLLMENT_REJECTED', 'ENROLLMENT_SUSPENDED', 'ENROLLMENT_BUSY'].includes(err.code) ? 409 : 400;
+            return NextResponse.json({
+                error: {
+                    code: err.code,
+                    message: enrollmentErrorMessage(err.code, err.message || 'ไม่สามารถลงทะเบียนได้'),
+                    ...(err.field ? { field: err.field } : {}),
+                },
+                ...(err.missingCourses ? { missingCourses: err.missingCourses } : {}),
+            }, { status });
+        }
         if (err?.code === 'P2025') {
             return NextResponse.json({ error: 'Enrollment not found' }, { status: 404 });
         }
@@ -1073,6 +1221,9 @@ export async function GET(request) {
         const { searchParams } = new URL(request.url);
         const userId = searchParams.get('userId') || '';
         const courseId = searchParams.get('courseId');
+        const roundId = searchParams.get('roundId');
+        const statusFilter = String(searchParams.get('status') || '').trim().toLowerCase();
+        const query = String(searchParams.get('q') || '').trim();
         const raw = searchParams.get('raw');
         const scope = String(searchParams.get('scope') || '').trim().toLowerCase();
 
@@ -1080,93 +1231,68 @@ export async function GET(request) {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
 
-        if (!session.isAdmin && userId && !isSameSessionUser(userId, session)) {
+        const isInstructor = !session.isAdmin && sessionRole === 'instructor';
+        if (!session.isAdmin && !isInstructor && userId && !isSameSessionUser(userId, session)) {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
 
         let numericUserId = session.uid;
-        if (session.isAdmin && userId) {
+        if ((session.isAdmin || isInstructor) && userId) {
             const resolved = await resolveUserId(userId);
             if (!resolved) return NextResponse.json([]);
             numericUserId = resolved;
         }
-        const adminWantsAllUsers =
-            session.isAdmin
-            && !userId
-            && ['all', 'organization', 'org'].includes(scope);
+        const wantsAllUsers = !userId && ['all', 'organization', 'org'].includes(scope);
+        const serverPaged = wantsAllUsers;
+        const pageResult = parsePositiveInt(searchParams.get('page'), { fallback: 1, max: 1_000_000, field: 'page' });
+        const pageSizeResult = parsePositiveInt(searchParams.get('pageSize'), { fallback: 25, max: 100, field: 'pageSize' });
+        if (serverPaged && pageResult.error) return codedError(400, 'INVALID_PAGE', 'หน้าที่ขอไม่ถูกต้อง', 'page');
+        if (serverPaged && pageSizeResult.error) return codedError(400, 'INVALID_PAGE_SIZE', 'ขนาดหน้าต้องอยู่ระหว่าง 1 ถึง 100', 'pageSize');
+        if (serverPaged && courseId !== null && !/^\d{1,15}$/.test(courseId)) return codedError(400, 'INVALID_COURSE', 'รหัสหลักสูตรไม่ถูกต้อง', 'courseId');
+        if (serverPaged && roundId !== null && !/^\d{1,15}$/.test(roundId)) return codedError(400, 'INVALID_ROUND', 'รหัสรอบเรียนไม่ถูกต้อง', 'roundId');
+        if (serverPaged && statusFilter && !ENROLLMENT_DB_STATUSES.has(statusFilter)) return codedError(400, 'INVALID_STATUS', 'สถานะการลงทะเบียนไม่ถูกต้อง', 'status');
+        if (serverPaged && query.length > 100) return codedError(400, 'INVALID_QUERY', 'คำค้นหาต้องไม่เกิน 100 ตัวอักษร', 'q');
 
         const where = { organization_id: organizationId };
-        if (!session.isAdmin) {
+        if (isInstructor) {
+            // Staff can list learner enrolments only for courses they own. This
+            // relation is part of the database predicate, never a UI filter.
+            where.courses = { createdById: session.uid };
+            if (userId) where.userId = numericUserId;
+        } else if (!session.isAdmin) {
             where.userId = session.uid;
         } else if (userId) {
             where.userId = numericUserId;
-        } else if (!adminWantsAllUsers) {
+        } else if (!wantsAllUsers) {
             // Default to "my enrollments" even for admin users unless admin pages explicitly request org scope.
             where.userId = session.uid;
         }
-        if (courseId) where.courseId = parseInt(courseId, 10);
-
-        const enrollmentIncludeBase = {
-            organization_users: {
-                include: {
-                    users: {
-                        include: {
-                            profile: true,
-                        },
-                    },
-                },
-            },
-            courses: {
-                include: {
-                    quizzes: { select: { id: true } },
-                    categories: true,
-                    sections: {
-                        include: { asset: true },
-                        orderBy: [{ orderNo: 'asc' }, { id: 'asc' }],
-                    },
-                },
-            },
-            certificates: true,
-        };
+        if (courseId) where.courseId = Number(courseId);
+        if (serverPaged && roundId) where.cohort_id = Number(roundId);
+        if (serverPaged && statusFilter) where.status = statusFilter;
+        if (serverPaged && query) {
+            const literal = likeLiteral(query);
+            where.AND = [{
+                OR: [
+                    { courses: { title: { contains: literal } } },
+                    { organization_users: { users: { profile: { is: { OR: [
+                        { firstName: { contains: literal } },
+                        { lastName: { contains: literal } },
+                    ] } } } } },
+                ],
+            }];
+        }
 
         let enrollments = [];
+        let total = null;
         try {
-            enrollments = await prisma.enrollment.findMany({
+            const paging = serverPaged ? { skip: (pageResult.value - 1) * pageSizeResult.value, take: pageSizeResult.value } : {};
+            [enrollments, total] = await Promise.all([prisma.enrollment.findMany({
                 where,
-                include: {
-                    ...enrollmentIncludeBase,
-                    learning_progress: {
-                        select: {
-                            id: true,
-                            sectionId: true,
-                            status: true,
-                            progressPercent: true,
-                            success: true,
-                            completion: true,
-                            scoreRaw: true,
-                            scoreScaled: true,
-                        },
-                        orderBy: { id: 'desc' },
-                        take: 10,
-                    },
-                    // Quiz attempts are the authoritative quiz score source.
-                    // Training Results / Score column needs these when the
-                    // learning_progress row for the quiz section doesn't carry
-                    // a numeric score (common after the alert-parsing fix that
-                    // stopped extracting thresholds as scores).
-                    quiz_attempts: {
-                        select: {
-                            id: true,
-                            score: true,
-                            passed: true,
-                            submittedAt: true,
-                        },
-                        orderBy: [{ passed: 'desc' }, { score: 'desc' }, { submittedAt: 'desc' }],
-                        take: 5,
-                    },
-                },
+                select: SAFE_ENROLLMENT_SELECT,
                 orderBy: { enrolledAt: 'desc' },
-            });
+                ...paging,
+            }), serverPaged ? prisma.enrollment.count({ where }) : Promise.resolve(null)]);
         } catch (includeErr) {
             const code = String(includeErr?.code || '');
             const msg = String(includeErr?.message || '').toLowerCase();
@@ -1178,9 +1304,11 @@ export async function GET(request) {
 
             enrollments = await prisma.enrollment.findMany({
                 where,
-                include: enrollmentIncludeBase,
+                select: SAFE_ENROLLMENT_SELECT,
                 orderBy: { enrolledAt: 'desc' },
+                ...(serverPaged ? { skip: (pageResult.value - 1) * pageSizeResult.value, take: pageSizeResult.value } : {}),
             });
+            if (serverPaged) total = await prisma.enrollment.count({ where });
         }
 
         const compatMaps = await getCourseCompatMaps(
@@ -1190,23 +1318,35 @@ export async function GET(request) {
             ...enrollment,
             status: resolveLegacyStatus(enrollment, compatMaps?.autoApproveByCourseId || {}),
         }));
-        const collapsed = raw === '1' ? normalized : collapseEnrollmentsByCourse(normalized);
+        const collapsed = serverPaged || raw === '1' ? normalized : collapseEnrollmentsByCourse(normalized);
 
         const sectionIds = collectSectionIds(collapsed);
-        const [contentById, reviewSummaryByCourseId, sectionCompatMaps] = await Promise.all([
+        const [contentById, reviewSummaryByCourseId, sectionCompatMaps, completedMedia] = await Promise.all([
             buildContentMapForEnrollments(collapsed, compatMaps),
             buildReviewSummaryByCourse(collapsed.map((enrollment) => enrollment?.courses?.id || enrollment?.courseId)),
             getSectionCompatMaps(sectionIds),
+            loadCompletedMediaItems(prisma, collapsed),
         ]);
-        return NextResponse.json(
-            collapsed.map((enrollment) => normalizeEnrollmentCourse(
-                enrollment,
-                compatMaps,
-                contentById,
-                reviewSummaryByCourseId,
-                sectionCompatMaps?.sectionSettingsBySectionId || {}
-            ))
-        );
+        // Why an enrolment was rejected or suspended (4c item 4), shown to its learner.
+        const reasonIds = collapsed.filter((row) => ['rejected', 'suspended'].includes(String(row?.status || '').toLowerCase()) || ['REJECTED', 'SUSPENDED'].includes(String(row?.status || ''))).map((row) => row.id);
+        const reasonRows = reasonIds.length ? await prisma.$queryRaw`SELECT id, status_reason AS statusReason FROM enrollments WHERE FIND_IN_SET(id, ${reasonIds.map((id) => Number(id)).join(',')})` : [];
+        const reasonById = new Map(reasonRows.map((row) => [String(row.id), row.statusReason || null]));
+        const items = collapsed.map((enrollment) => {
+                const item = normalizeEnrollmentCourse(
+                    enrollment,
+                    compatMaps,
+                    contentById,
+                    reviewSummaryByCourseId,
+                    sectionCompatMaps?.sectionSettingsBySectionId || {}
+                );
+                // The media item list is only an input for the clip count.
+                const { mediaCourse: _mediaItems, ...course } = item?.course || {};
+                const { mediaCourse: _rawMediaItems, ...courses } = item?.courses || {};
+                return { ...item, course, courses, statusReason: reasonById.get(String(enrollment.id)) ?? null, ...enrollmentExtras(enrollment, completedMedia) };
+        });
+        return NextResponse.json(serverPaged
+            ? { items, page: pageResult.value, pageSize: pageSizeResult.value, total: Number(total || 0) }
+            : items);
     } catch (err) {
         if (err?.code === 'P2025') {
             return NextResponse.json({ error: 'Enrollment not found' }, { status: 404 });
@@ -1251,7 +1391,34 @@ export async function PATCH(request) {
         if (!session.isAdmin && existingStatus === 'PENDING') {
             return NextResponse.json({ error: 'Awaiting admin approval' }, { status: 403 });
         }
+        if (!session.isAdmin && LEARNER_LOCKED_STATUSES.has(existingStatus)) {
+            // Before REJECTED/SUSPENDED were mapped, they read as APPROVED and a
+            // learner could PATCH them back to LEARNING.
+            return NextResponse.json(
+                { error: { code: 'INVALID_ENROLLMENT_STATUS', message: 'สถานะการลงทะเบียนนี้ไม่สามารถอัปเดตการเรียนได้' } },
+                { status: 409 },
+            );
+        }
         const incomingStatus = status ? String(status).toUpperCase() : '';
+        if (!session.isAdmin) {
+            // QA round 2 F1: a learner could PATCH {status:"COMPLETED"} (or a
+            // progress number) and get a verifiable certificate without
+            // learning. Completion and progress now come only from server rules
+            // (media player progress, quiz pass, xAPI when TinCan is enabled).
+            // The one learner transition kept is "start learning".
+            if (progress !== undefined && progress !== null) {
+                return NextResponse.json(
+                    { error: { code: 'PROGRESS_SERVER_ONLY', message: 'ความคืบหน้าบันทึกจากการเรียนจริงโดยระบบเท่านั้น' } },
+                    { status: 403 },
+                );
+            }
+            if (incomingStatus && incomingStatus !== 'LEARNING') {
+                return NextResponse.json(
+                    { error: { code: 'STATUS_SERVER_ONLY', message: 'ผู้เรียนเปลี่ยนสถานะการเรียนเองไม่ได้' } },
+                    { status: 403 },
+                );
+            }
+        }
         if (!session.isAdmin) {
             const access = await evaluateEnrollmentLearningAccess({ enrollmentId });
             if (!access?.allowed) {
@@ -1317,16 +1484,29 @@ export async function PATCH(request) {
             }
         }
 
+        if (session.isAdmin && (incomingStatus || progress !== undefined)) {
+            await writeAdminAudit({
+                organizationId,
+                actorUserId: session.uid,
+                action: incomingStatus === 'COMPLETED' ? 'COMPLETE' : 'UPDATE',
+                entity: 'ENROLLMENT',
+                entityId: enrollmentId,
+                message: 'Admin changed enrollment status/progress',
+                details: { from: existingStatus, to: incomingStatus || null, progress: progress ?? null, learnerId: Number(existing.userId) },
+                request: { path: '/api/enrollments', method: 'PATCH' },
+            }).catch(() => console.error('[enrollments/PATCH] audit write failed'));
+        }
+
         const enrollment = await prisma.enrollment.update({
             where: { id: enrollmentId },
             data: updateData,
-            include: {
-                courses: {
+            select: {
+                ...SAFE_ENROLLMENT_SELECT,
+                cohorts: {
                     select: {
                         id: true,
-                        title: true,
-                        hasCertificate: true,
-                        certificateMode: true,
+                        start_at: true,
+                        end_at: true,
                     },
                 },
             },
@@ -1337,7 +1517,9 @@ export async function PATCH(request) {
                 organizationId,
                 type: 'ENROLLMENT_APPROVED',
                 title: 'Enrollment Approved',
-                message: `Your enrollment for "${String(enrollment?.courses?.title || 'Course').trim()}" is approved. You can start learning now.`,
+                message: `Your enrollment for "${String(
+                    enrollment?.courses?.title || 'Course'
+                ).trim()}" is approved. You can start learning now.`,
                 payload: {
                     kind: 'enrollment_approved',
                     enrollmentId: Number(enrollment.id || 0),
@@ -1350,7 +1532,7 @@ export async function PATCH(request) {
                 recipientUserIds: [Number(enrollment.userId || 0)],
             });
         }
-        if (session.isAdmin && existingStatus === 'PENDING' && (incomingStatus === 'FAILED' || incomingStatus === 'CANCELLED')) {
+        if (session.isAdmin && existingStatus === 'PENDING' && (incomingStatus === 'FAILED' || incomingStatus === 'CANCELLED' || incomingStatus === 'REJECTED')) {
             await createNotification({
                 organizationId,
                 type: 'ENROLLMENT_REJECTED',
@@ -1375,6 +1557,7 @@ export async function PATCH(request) {
         ).toUpperCase();
         const transitionedToCompleted = existingStatus !== 'COMPLETED' && updatedLegacyStatus === 'COMPLETED';
         if (transitionedToCompleted) {
+            await prisma.$transaction((tx) => requestCourseCertificate(tx, enrollment));
             await createNotification({
                 organizationId,
                 type: 'COURSE_COMPLETED',
@@ -1408,26 +1591,23 @@ export async function PATCH(request) {
             sectionSettingsBySectionId: sectionCompatMaps?.sectionSettingsBySectionId || {},
         });
 
-        if (transitionedToCompleted && updatedLegacyStatus === 'COMPLETED' && effectiveCertificate.required && effectiveCertificate.mode === 'auto') {
+        if (
+            transitionedToCompleted
+            && updatedLegacyStatus === 'COMPLETED'
+            && effectiveCertificate.required
+            && effectiveCertificate.mode === 'auto'
+        ) {
             const user = await prisma.user.findUnique({
                 where: { id: enrollment.userId },
-                include: { profile: true },
-            });
-            const verifyCode = `CERT-${Date.now().toString(36).toUpperCase()}`;
-            await prisma.certificate.upsert({
-                where: { enrollmentId: enrollment.id },
-                update: {},
-                create: {
-                    enrollmentId: enrollment.id,
-                    verifyCode,
-                    recipientName:
-                        user?.profile?.firstName
-                            ? [user.profile.firstName, user.profile.lastName].filter(Boolean).join(' ')
-                            : (user?.username || `User ${enrollment.userId}`),
-                    status: 'issued',
+                select: {
+                    id: true,
+                    email: true,
+                    username: true,
+                    profile: { select: { firstName: true, lastName: true } },
                 },
             });
-            await createNotification({
+            const issued = await issueLegacyAutoCertificate(prisma, { ...enrollment, organization_users: { users: user } });
+            if (!issued.pending) await createNotification({
                 organizationId,
                 type: 'CERTIFICATE_ISSUED',
                 title: 'Certificate Issued',
@@ -1451,7 +1631,12 @@ export async function PATCH(request) {
         ) {
             const learner = await prisma.user.findUnique({
                 where: { id: enrollment.userId },
-                include: { profile: true },
+                select: {
+                    id: true,
+                    email: true,
+                    username: true,
+                    profile: { select: { firstName: true, lastName: true } },
+                },
             });
             const learnerName = resolveDisplayName(learner);
             await createAdminNotification({

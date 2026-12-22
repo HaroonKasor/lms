@@ -145,9 +145,18 @@ function buildPrerequisiteBlockedMessage(missingCourses = []) {
     return `ต้องจบคอร์ส ${names.join(', ')} ก่อน`;
 }
 
+/** Public prerequisite failure shape: never return a complete course row. */
+function missingCourseSummaries(missingCourses = []) {
+    return (missingCourses || []).map((course) => ({
+        id: Number(course?.id || 0),
+        title: toDisplayCourseName(course),
+    }));
+}
+
 export {
     buildPrerequisiteBlockedMessage,
     findMissingPrerequisites,
+    missingCourseSummaries,
     resolvePrerequisiteCourses,
     toDisplayCourseName,
 };

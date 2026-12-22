@@ -224,7 +224,7 @@ export type LearningAssetGroupByOutputType = {
   _max: LearningAssetMaxAggregateOutputType | null
 }
 
-type GetLearningAssetGroupByPayload<T extends LearningAssetGroupByArgs> = Prisma.PrismaPromise<
+export type GetLearningAssetGroupByPayload<T extends LearningAssetGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<LearningAssetGroupByOutputType, T['by']> &
       {
@@ -1636,6 +1636,11 @@ export type LearningAssetFindManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Skip the first `n` LearningAssets.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of LearningAssets.
+   */
   distinct?: Prisma.LearningAssetScalarFieldEnum | Prisma.LearningAssetScalarFieldEnum[]
 }
 

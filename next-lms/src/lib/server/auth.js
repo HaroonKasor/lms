@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/session';
+import { getTrustedRequestIp } from '@/lib/request-ip';
+import { isSessionRevoked } from '@/lib/server/session-revocation';
+import { shadowSessionDecision } from '@/lib/rbac/shadow-server';
 import {
     ensureDefaultOrganization,
     isUserActive,
@@ -20,6 +23,10 @@ async function buildSessionFromToken(token) {
     if (!user || !isUserActive(user.status)) {
         return null;
     }
+    // Pre-tokenVersion deployments produced no `tv`; that is version zero.
+    if (Number(payload?.tv ?? 0) !== Number(user.tokenVersion ?? 0)) return null;
+    // A logged-out sign-in stays dead even with a copied cookie (P7-BUG-001).
+    if (await isSessionRevoked(payload?.sid)) return null;
 
     const roleCodes = await listUserRoleCodes(user.id, organizationId);
     const role = mapRoleCodesToSessionRole(roleCodes);
@@ -52,6 +59,7 @@ export async function requireSession(request, options = {}) {
     const allowInstructor = Boolean(options.allowInstructor);
     const session = await getRequestSession(request);
     if (!session) {
+        shadowSessionDecision(request, null, false);
         return {
             session: null,
             response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }),
@@ -59,27 +67,17 @@ export async function requireSession(request, options = {}) {
     }
     const isInstructor = String(session?.role || '').toLowerCase() === 'instructor';
     if (requireAdmin && !session.isAdmin && !(allowInstructor && isInstructor)) {
+        shadowSessionDecision(request, session, false);
         return {
             session: null,
             response: NextResponse.json({ error: 'Forbidden' }, { status: 403 }),
         };
     }
+    // RBAC shadow mode (RBAC_SHADOW=1): log-only, never changes the answer.
+    shadowSessionDecision(request, session, true);
     return { session, response: null };
 }
 
 export function getRequestIp(request) {
-    // cf-connecting-ip is client-settable unless the app is only reachable via Cloudflare,
-    // so it is honoured only when TRUST_CF_CONNECTING_IP=true.
-    if (String(process.env.TRUST_CF_CONNECTING_IP || '').trim().toLowerCase() === 'true') {
-        const cfIp = request?.headers?.get('cf-connecting-ip');
-        if (cfIp && cfIp.trim()) return cfIp.trim();
-    }
-    const forwarded = request?.headers?.get('x-forwarded-for');
-    if (forwarded) {
-        const first = forwarded.split(',')[0]?.trim();
-        if (first) return first;
-    }
-    const realIp = request?.headers?.get('x-real-ip');
-    if (realIp) return realIp.trim();
-    return 'unknown';
+    return getTrustedRequestIp(request);
 }

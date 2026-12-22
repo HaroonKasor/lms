@@ -206,7 +206,7 @@ export type QuizQuestionGroupByOutputType = {
   _max: QuizQuestionMaxAggregateOutputType | null
 }
 
-type GetQuizQuestionGroupByPayload<T extends QuizQuestionGroupByArgs> = Prisma.PrismaPromise<
+export type GetQuizQuestionGroupByPayload<T extends QuizQuestionGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<QuizQuestionGroupByOutputType, T['by']> &
       {
@@ -1167,6 +1167,11 @@ export type QuizQuestionFindManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Skip the first `n` QuizQuestions.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of QuizQuestions.
+   */
   distinct?: Prisma.QuizQuestionScalarFieldEnum | Prisma.QuizQuestionScalarFieldEnum[]
 }
 

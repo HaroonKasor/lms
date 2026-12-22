@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isBodyTooLarge, payloadTooLargeResponse, readJsonCapped } from '@/lib/server/request-validation';
 import { requireSession } from '@/lib/server/auth';
 import { createChatFeedback } from '@/lib/server/chat-feedback';
 
@@ -21,7 +22,13 @@ export async function POST(request) {
         const { session, response } = await requireSession(request);
         if (response) return response;
 
-        const rawBody = await request.json();
+        let rawBody;
+        try {
+            rawBody = await readJsonCapped(request);
+        } catch (error) {
+            if (isBodyTooLarge(error)) return payloadTooLargeResponse();
+            return NextResponse.json({ error: { code: 'INVALID_JSON', message: 'รูปแบบข้อมูลที่ส่งมาไม่ถูกต้อง' } }, { status: 400 });
+        }
         const payload = sanitizePayload(rawBody);
         if (!payload.rating || !payload.assistantMessage) {
             return NextResponse.json(

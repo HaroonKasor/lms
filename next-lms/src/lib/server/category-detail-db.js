@@ -1,143 +1,43 @@
 import prisma from '@/lib/prisma';
 import { ensureDefaultOrganization } from '@/lib/server/enterprise-context';
 
-const CATEGORY_DETAIL_MAP_PREFIX = '__map__/category-detail/';
-const CATEGORY_DETAIL_ASSET_TYPE = 'document';
-
-function parseMetadata(metadataJson) {
-    if (!metadataJson) return {};
-    if (typeof metadataJson === 'object') return metadataJson;
-    try {
-        return JSON.parse(metadataJson);
-    } catch {
-        return {};
-    }
-}
-
-function toStoragePath(categoryId) {
-    return `${CATEGORY_DETAIL_MAP_PREFIX}${Number(categoryId)}`;
-}
+// Category detail now lives on categories.description (4b item 5; migrated and
+// backfilled from the old __map__/category-detail learning_assets rows by
+// 20261114060000_admin_round_category_fields). Raw SQL keeps this working on a
+// Prisma client generated before the column existed.
 
 function normalizeDetail(value) {
     return String(value || '').trim();
 }
 
-async function findLatestDetailAsset(tx, { organizationId, categoryId }) {
-    return tx.learningAsset.findFirst({
-        where: {
-            organization_id: organizationId,
-            assetType: CATEGORY_DETAIL_ASSET_TYPE,
-            storagePath: toStoragePath(categoryId),
-        },
-        orderBy: { id: 'desc' },
-    });
-}
-
 export async function getCategoryDetailMapByIds(categoryIds = [], organizationIdInput = null) {
-    const normalizedIds = Array.from(
-        new Set(
-            (categoryIds || [])
-                .map((value) => Number(value))
-                .filter((value) => Number.isInteger(value) && value > 0)
-        )
-    );
-    if (normalizedIds.length === 0) return new Map();
-
+    const ids = Array.from(new Set((categoryIds || []).map(Number).filter((value) => Number.isInteger(value) && value > 0)));
+    if (ids.length === 0) return new Map();
     const organizationId = organizationIdInput || await ensureDefaultOrganization();
-    const rows = await prisma.learningAsset.findMany({
-        where: {
-            organization_id: organizationId,
-            assetType: CATEGORY_DETAIL_ASSET_TYPE,
-            storagePath: { in: normalizedIds.map((id) => toStoragePath(id)) },
-        },
-        orderBy: { id: 'desc' },
-    });
-
-    const map = new Map();
-    for (const row of rows) {
-        const metadata = parseMetadata(row?.metadataJson);
-        const categoryId = Number(
-            metadata?.categoryId || String(row?.storagePath || '').replace(CATEGORY_DETAIL_MAP_PREFIX, '')
-        );
-        if (!Number.isInteger(categoryId) || categoryId <= 0) continue;
-        if (map.has(categoryId)) continue;
-        map.set(categoryId, normalizeDetail(metadata?.detail));
-    }
-
-    for (const id of normalizedIds) {
-        if (!map.has(id)) map.set(id, '');
-    }
+    const rows = await prisma.$queryRaw`SELECT id, description, sort_order AS sortOrder FROM categories WHERE organization_id = ${organizationId} AND FIND_IN_SET(id, ${ids.join(',')})`;
+    const map = new Map(rows.map((row) => [Number(row.id), normalizeDetail(row.description)]));
+    for (const id of ids) if (!map.has(id)) map.set(id, '');
     return map;
 }
 
+/** { id → sortOrder } for the given categories. */
+export async function getCategorySortOrderMap(categoryIds = [], organizationId) {
+    const ids = Array.from(new Set((categoryIds || []).map(Number).filter((value) => Number.isInteger(value) && value > 0)));
+    if (ids.length === 0) return new Map();
+    const rows = await prisma.$queryRaw`SELECT id, sort_order AS sortOrder FROM categories WHERE organization_id = ${organizationId} AND FIND_IN_SET(id, ${ids.join(',')})`;
+    return new Map(rows.map((row) => [Number(row.id), Number(row.sortOrder) || 0]));
+}
+
 export async function setCategoryDetail(tx, { organizationId, categoryId, detail = '' }) {
-    const normalizedCategoryId = Number(categoryId || 0);
-    if (!Number.isInteger(normalizedCategoryId) || normalizedCategoryId <= 0) return;
-
-    const normalizedDetail = normalizeDetail(detail);
-    const storagePath = toStoragePath(normalizedCategoryId);
-
-    const existing = await findLatestDetailAsset(tx, {
-        organizationId,
-        categoryId: normalizedCategoryId,
-    });
-
-    if (!normalizedDetail) {
-        if (existing?.id) {
-            await tx.learningAsset.deleteMany({
-                where: {
-                    organization_id: organizationId,
-                    assetType: CATEGORY_DETAIL_ASSET_TYPE,
-                    storagePath,
-                },
-            });
-        }
-        return;
-    }
-
-    const payload = {
-        categoryId: normalizedCategoryId,
-        detail: normalizedDetail,
-        updatedAt: new Date().toISOString(),
-    };
-
-    if (existing?.id) {
-        await tx.learningAsset.update({
-            where: { id: existing.id },
-            data: {
-                title: `Category ${normalizedCategoryId} detail`,
-                metadataJson: payload,
-            },
-        });
-        await tx.learningAsset.deleteMany({
-            where: {
-                organization_id: organizationId,
-                assetType: CATEGORY_DETAIL_ASSET_TYPE,
-                storagePath,
-                id: { not: existing.id },
-            },
-        });
-    } else {
-        await tx.learningAsset.create({
-            data: {
-                organization_id: organizationId,
-                assetType: CATEGORY_DETAIL_ASSET_TYPE,
-                title: `Category ${normalizedCategoryId} detail`,
-                storagePath,
-                metadataJson: payload,
-            },
-        });
-    }
+    const id = Number(categoryId || 0);
+    if (!Number.isInteger(id) || id <= 0) return;
+    const value = normalizeDetail(detail) || null;
+    await tx.$executeRaw`UPDATE categories SET description = ${value} WHERE id = ${id} AND organization_id = ${organizationId}`;
 }
 
-export async function deleteCategoryDetail(tx, { organizationId, categoryId }) {
-    const normalizedCategoryId = Number(categoryId || 0);
-    if (!Number.isInteger(normalizedCategoryId) || normalizedCategoryId <= 0) return;
-    await tx.learningAsset.deleteMany({
-        where: {
-            organization_id: organizationId,
-            assetType: CATEGORY_DETAIL_ASSET_TYPE,
-            storagePath: toStoragePath(normalizedCategoryId),
-        },
-    });
+export async function setCategorySortOrder(tx, { organizationId, categoryId, sortOrder }) {
+    await tx.$executeRaw`UPDATE categories SET sort_order = ${Number(sortOrder)} WHERE id = ${Number(categoryId)} AND organization_id = ${organizationId}`;
 }
+
+/** Kept for callers of the old API: the detail is deleted with the category row. */
+export async function deleteCategoryDetail() {}

@@ -1,74 +1,18 @@
-'use client';
+import { notFound } from 'next/navigation';
+import { requireAdminPage } from '@/components/admin/permissions/adminPage';
+import ForbiddenPage from '@/components/admin/permissions/ForbiddenPage';
+import GroupForm from '@/components/admin/groups/GroupForm';
+import { ID_RE } from '@/components/admin/groups/rows';
+import { g } from '@/components/admin/groups/strings';
 
-import React, { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import GroupFormScreen from '@/components/admin/features/group/GroupFormScreen';
-import AdminShell from '@/components/admin/layout/AdminShell';
-import { AdminInlineAlert, AdminPageHeader } from '@/components/admin/ui/AdminPrimitives';
-import { setAdminFlash } from '@/lib/admin/flash';
-import { getGroupById, updateGroup } from '@/services/admin/groupService';
+// RBAC: edit a group and its permissions (Figma R2.1–R2.7). The matrix is for
+// the main admin only; the page itself follows the groups page guard.
+export const metadata = { title: g.metaTitle, robots: { index: false, follow: false } };
 
-export default function GroupEditPage() {
-    const params = useParams();
-    const router = useRouter();
-    const [group, setGroup] = useState(null);
-    const [ready, setReady] = useState(false);
-    const [loadError, setLoadError] = useState('');
-
-    useEffect(() => {
-        const loadGroup = async () => {
-            try {
-                setLoadError('');
-                const target = await getGroupById(params?.id);
-                if (!target) {
-                    router.replace('/admin-dashboard/group');
-                    return;
-                }
-                setGroup(target);
-                setReady(true);
-            } catch (error) {
-                console.error(error);
-                setLoadError(error?.message || 'Unable to load group');
-                setReady(true);
-            }
-        };
-
-        loadGroup();
-    }, [params?.id, router]);
-
-    if (!ready) return null;
-
-    if (loadError || !group) {
-        return (
-            <AdminShell>
-                <div className="mx-auto flex w-full max-w-[980px] flex-col gap-6 pb-8">
-                    <AdminPageHeader title="Group Edit" description="Update group details and assigned permissions." />
-                    <AdminInlineAlert>{loadError || 'Unable to load group'}</AdminInlineAlert>
-                </div>
-            </AdminShell>
-        );
-    }
-
-    return (
-        <GroupFormScreen
-            mode="edit"
-            initialValues={{
-                code: group.code,
-                name: group.name,
-                description: group.description,
-                roleCode: String(group.roleCode || 'LEARNER').toUpperCase(),
-                isActive: group.isActive,
-                isSystemDefault: Boolean(group.isSystemDefault),
-                roles: group.roles,
-            }}
-            onSubmit={async (form) => {
-                await updateGroup(params?.id, form);
-                setAdminFlash({
-                    tone: 'success',
-                    title: 'Updated',
-                    message: `Updated ${String(form?.name || 'group').trim()} successfully.`,
-                });
-            }}
-        />
-    );
+export default async function GroupEditPage({ params }) {
+    const { id } = await params;
+    const { user, allowed } = await requireAdminPage('/admin-dashboard/group');
+    if (!allowed) return <ForbiddenPage user={user} />;
+    if (!ID_RE.test(String(id))) notFound();
+    return <GroupForm user={user} mode="edit" groupId={String(id)} />;
 }

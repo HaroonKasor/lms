@@ -9,9 +9,15 @@ import {
 import { parseXapiResultSnapshot, hasPassingAssessmentScoreSnapshot } from '@/lib/xapi-result';
 import { requireSession } from '@/lib/server/auth';
 import { readJsonBody } from '@/lib/server/request-validation';
-import { getSectionCompatMaps } from '@/lib/server/compat-db';
-import { resolveEffectiveCertificateConfig } from '@/lib/server/section-runtime';
 import { createNotification } from '@/lib/server/notifications';
+import { COURSE_CERTIFICATE_SELECT, ROUND_CERTIFICATE_SELECT, issueCompletionCertificate, resolveCourseCertificatePolicy } from '@/lib/course-authoring/completion-certificate';
+import { isTinCanEnabled } from '@/lib/tincan/feature-flag';
+
+// QA round 2 F24: statements are self-reported by the TinCan player, so they
+// are only accepted (and read) while TinCan is enabled.
+function tinCanDisabled() {
+    return NextResponse.json({ error: { code: 'TINCAN_DISABLED', message: 'ระบบบทเรียน TinCan ปิดใช้งานอยู่' } }, { status: 404 });
+}
 
 const VERB_ID_MAP = {
     initialized: 'http://adlnet.gov/expapi/verbs/initialized',
@@ -237,11 +243,11 @@ function isAssessmentStatement(statement = {}) {
     return /quiz|test|exam|assessment|post[\s-_]?test|pre[\s-_]?test|แบบทดสอบ|ทดสอบ/i.test(raw);
 }
 
-async function updateProgressFromStatement(statement, contentId) {
+// userId is the session user (the statement actor is set from the session).
+async function updateProgressFromStatement(statement, contentId, userId) {
     const verbId = String(statement?.verb?.id || '').toLowerCase();
-    const userKey = normalizeUserKey(statement?.actor?.mbox || '');
 
-    if (!contentId || !userKey) return;
+    if (!contentId || !userId) return;
     if (shouldSkipProgressSync(statement)) return;
 
     const assessmentLikeStatement = isAssessmentStatement(statement);
@@ -285,7 +291,7 @@ async function updateProgressFromStatement(statement, contentId) {
             && (!shouldRequirePass || explicitSuccess === true || hasPassingScore);
         return upsertLearningProgress({
             contentId,
-            userKey,
+            userId,
             status: hasExplicitFailure ? 'FAILED' : (shouldMarkCompleted ? 'COMPLETED' : 'LEARNING'),
             progress: hasExplicitFailure ? 99 : (shouldMarkCompleted ? 100 : 99),
             currentTime: durationSeconds,
@@ -323,7 +329,7 @@ async function updateProgressFromStatement(statement, contentId) {
             (!(hasAssessmentEvidence || assessmentLikeStatement) || success === true || hasPassingScore);
         return upsertLearningProgress({
             contentId,
-            userKey,
+            userId,
             status: hasExplicitFailure ? 'FAILED' : (hasVerifiedCompletionSignal ? 'COMPLETED' : 'LEARNING'),
             progress: hasExplicitFailure ? Math.min(99, normalizedProgress) : normalizedProgress,
             currentTime,
@@ -338,6 +344,7 @@ async function updateProgressFromStatement(statement, contentId) {
 }
 
 export async function POST(request) {
+    if (!isTinCanEnabled()) return tinCanDisabled();
     try {
         const { session, response } = await requireSession(request);
         if (response) return response;
@@ -371,6 +378,7 @@ export async function POST(request) {
         const savedStatementResult = await createXapiStatement({
             statementId: normalized.id,
             actorKey: normalizeUserKey(normalized.actor?.mbox || ''),
+            userId: session.uid,
             verbId: normalized.verb?.id,
             objectId: normalized.object?.id,
             payloadJson: payload,
@@ -392,7 +400,7 @@ export async function POST(request) {
             );
         }
 
-        const progressResult = await updateProgressFromStatement(normalized, contentId);
+        const progressResult = await updateProgressFromStatement(normalized, contentId, session.uid);
 
         if (progressResult?.meta?.transitionedToCompleted) {
             const enrollmentId = Number(progressResult?.meta?.enrollmentId || 0);
@@ -401,14 +409,8 @@ export async function POST(request) {
                 const enrollment = await prisma.enrollment.findUnique({
                     where: { id: enrollmentId },
                     include: {
-                        courses: {
-                            select: {
-                                id: true,
-                                title: true,
-                                hasCertificate: true,
-                                certificateMode: true,
-                            },
-                        },
+                        courses: { select: { ...COURSE_CERTIFICATE_SELECT, title: true } },
+                        cohorts: { select: ROUND_CERTIFICATE_SELECT },
                         learning_progress: {
                             select: {
                                 sectionId: true,
@@ -438,30 +440,21 @@ export async function POST(request) {
                     });
 
                     const selectedSectionId = Number(enrollment?.learning_progress?.[0]?.sectionId || 0);
-                    const sectionCompatMaps = await getSectionCompatMaps(
-                        Number.isInteger(selectedSectionId) && selectedSectionId > 0 ? [selectedSectionId] : []
-                    );
-                    const effectiveCertificate = resolveEffectiveCertificateConfig({
-                        courseHasCertificate: enrollment?.courses?.hasCertificate,
-                        courseCertificateMode: enrollment?.courses?.certificateMode,
+                    // Same certificate decision as every completion path (P7-BUG-004).
+                    const effectiveCertificate = await resolveCourseCertificatePolicy({
+                        course: enrollment.courses,
+                        round: enrollment.cohorts,
                         sectionId: Number.isInteger(selectedSectionId) && selectedSectionId > 0 ? selectedSectionId : null,
-                        sectionSettingsBySectionId: sectionCompatMaps?.sectionSettingsBySectionId || {},
                     });
 
-                    if (effectiveCertificate.required && effectiveCertificate.mode === 'auto') {
-                        const verifyCode = `CERT-${Date.now().toString(36).toUpperCase()}`;
-                        await prisma.certificate.upsert({
-                            where: { enrollmentId: enrollment.id },
-                            update: {},
-                            create: {
-                                enrollmentId: enrollment.id,
-                                verifyCode,
-                                recipientName: String(session.user?.username || session.user?.email || `User ${session.uid}`),
-                                status: 'issued',
-                            },
+                    if (effectiveCertificate.required) {
+                        const certificateUser = await prisma.user.findUnique({
+                            where: { id: enrollment.userId },
+                            select: { id: true, username: true, email: true, profile: { select: { firstName: true, lastName: true } } },
                         });
+                        const outcome = await prisma.$transaction((tx) => issueCompletionCertificate(tx, { ...enrollment, organization_users: { users: certificateUser } }, effectiveCertificate));
 
-                        await createNotification({
+                        if (outcome.status === 'ISSUED' && outcome.issued) await createNotification({
                             organizationId,
                             type: 'CERTIFICATE_ISSUED',
                             title: 'Certificate Issued',
@@ -498,6 +491,7 @@ export async function POST(request) {
 }
 
 export async function GET(request) {
+    if (!isTinCanEnabled()) return tinCanDisabled();
     try {
         const { session, response } = await requireSession(request);
         if (response) return response;
@@ -510,7 +504,7 @@ export async function GET(request) {
         const verb = searchParams.get('verb') || '';
         const limit = parseInt(searchParams.get('limit') || '100', 10);
 
-        const statements = await listXapiStatements({ contentId, actor, verb, limit });
+        const statements = await listXapiStatements({ contentId, actor, verb, limit, actorUserId: session.isAdmin ? null : session.uid });
         return NextResponse.json(statements);
     } catch (err) {
         console.error('[xapi/statements][GET] failed', err);

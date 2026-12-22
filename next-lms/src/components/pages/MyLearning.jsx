@@ -729,7 +729,7 @@ export default function MyLearning() {
                                         value={reviewText}
                                         onChange={(event) => setReviewText(event.target.value.slice(0, 2000))}
                                         placeholder="Share what you liked or what should be improved..."
-                                        className="w-full min-h-[96px] rounded-[12px] border border-[#D7E0F0] px-3 py-2 text-[14px] text-[#052143] outline-none resize-y focus:border-[#687EFF] focus:ring-2 focus:ring-[#687EFF]/20"
+                                        className="w-full min-h-[96px] rounded-field-multi border border-[#D7E0F0] px-4 py-2.5 text-[14px] text-[#052143] outline-none resize-y focus:border-[#687EFF] focus:ring-2 focus:ring-[#687EFF]/20"
                                         disabled={reviewSubmitting}
                                     />
                                     <div className="mt-1 text-right text-[#94A3B8] text-[12px]">

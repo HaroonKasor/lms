@@ -32,6 +32,8 @@ export type SectionAvgAggregateOutputType = {
   assetId: number | null
   orderNo: number | null
   maxLearner: number | null
+  lessonPackageId: number | null
+  bookId: number | null
 }
 
 export type SectionSumAggregateOutputType = {
@@ -40,6 +42,8 @@ export type SectionSumAggregateOutputType = {
   assetId: bigint | null
   orderNo: number | null
   maxLearner: number | null
+  lessonPackageId: bigint | null
+  bookId: bigint | null
 }
 
 export type SectionMinAggregateOutputType = {
@@ -51,7 +55,10 @@ export type SectionMinAggregateOutputType = {
   sectionType: $Enums.sections_section_type | null
   isActive: boolean | null
   isPublic: boolean | null
+  isPreview: boolean | null
   maxLearner: number | null
+  lessonPackageId: bigint | null
+  bookId: bigint | null
 }
 
 export type SectionMaxAggregateOutputType = {
@@ -63,7 +70,10 @@ export type SectionMaxAggregateOutputType = {
   sectionType: $Enums.sections_section_type | null
   isActive: boolean | null
   isPublic: boolean | null
+  isPreview: boolean | null
   maxLearner: number | null
+  lessonPackageId: bigint | null
+  bookId: bigint | null
 }
 
 export type SectionCountAggregateOutputType = {
@@ -75,7 +85,11 @@ export type SectionCountAggregateOutputType = {
   sectionType: number
   isActive: number
   isPublic: number
+  isPreview: number
   maxLearner: number
+  lessonPackageId: number
+  bookId: number
+  compatSettings: number
   _all: number
 }
 
@@ -86,6 +100,8 @@ export type SectionAvgAggregateInputType = {
   assetId?: true
   orderNo?: true
   maxLearner?: true
+  lessonPackageId?: true
+  bookId?: true
 }
 
 export type SectionSumAggregateInputType = {
@@ -94,6 +110,8 @@ export type SectionSumAggregateInputType = {
   assetId?: true
   orderNo?: true
   maxLearner?: true
+  lessonPackageId?: true
+  bookId?: true
 }
 
 export type SectionMinAggregateInputType = {
@@ -105,7 +123,10 @@ export type SectionMinAggregateInputType = {
   sectionType?: true
   isActive?: true
   isPublic?: true
+  isPreview?: true
   maxLearner?: true
+  lessonPackageId?: true
+  bookId?: true
 }
 
 export type SectionMaxAggregateInputType = {
@@ -117,7 +138,10 @@ export type SectionMaxAggregateInputType = {
   sectionType?: true
   isActive?: true
   isPublic?: true
+  isPreview?: true
   maxLearner?: true
+  lessonPackageId?: true
+  bookId?: true
 }
 
 export type SectionCountAggregateInputType = {
@@ -129,7 +153,11 @@ export type SectionCountAggregateInputType = {
   sectionType?: true
   isActive?: true
   isPublic?: true
+  isPreview?: true
   maxLearner?: true
+  lessonPackageId?: true
+  bookId?: true
+  compatSettings?: true
   _all?: true
 }
 
@@ -228,7 +256,11 @@ export type SectionGroupByOutputType = {
   sectionType: $Enums.sections_section_type
   isActive: boolean
   isPublic: boolean
+  isPreview: boolean
   maxLearner: number | null
+  lessonPackageId: bigint | null
+  bookId: bigint | null
+  compatSettings: runtime.JsonValue | null
   _count: SectionCountAggregateOutputType | null
   _avg: SectionAvgAggregateOutputType | null
   _sum: SectionSumAggregateOutputType | null
@@ -236,7 +268,7 @@ export type SectionGroupByOutputType = {
   _max: SectionMaxAggregateOutputType | null
 }
 
-type GetSectionGroupByPayload<T extends SectionGroupByArgs> = Prisma.PrismaPromise<
+export type GetSectionGroupByPayload<T extends SectionGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<SectionGroupByOutputType, T['by']> &
       {
@@ -263,11 +295,18 @@ export type SectionWhereInput = {
   sectionType?: Prisma.Enumsections_section_typeFilter<"Section"> | $Enums.sections_section_type
   isActive?: Prisma.BoolFilter<"Section"> | boolean
   isPublic?: Prisma.BoolFilter<"Section"> | boolean
+  isPreview?: Prisma.BoolFilter<"Section"> | boolean
   maxLearner?: Prisma.IntNullableFilter<"Section"> | number | null
+  lessonPackageId?: Prisma.BigIntNullableFilter<"Section"> | bigint | number | null
+  bookId?: Prisma.BigIntNullableFilter<"Section"> | bigint | number | null
+  compatSettings?: Prisma.JsonNullableFilter<"Section">
   learning_progress?: Prisma.LearningProgressListRelationFilter
   quizzes?: Prisma.QuizListRelationFilter
   asset?: Prisma.XOR<Prisma.LearningAssetNullableScalarRelationFilter, Prisma.LearningAssetWhereInput> | null
   course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
+  learnerNotes?: Prisma.LearnerNoteListRelationFilter
+  lessonPackage?: Prisma.XOR<Prisma.LessonPackageNullableScalarRelationFilter, Prisma.LessonPackageWhereInput> | null
+  book?: Prisma.XOR<Prisma.BookNullableScalarRelationFilter, Prisma.BookWhereInput> | null
 }
 
 export type SectionOrderByWithRelationInput = {
@@ -279,11 +318,18 @@ export type SectionOrderByWithRelationInput = {
   sectionType?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isPublic?: Prisma.SortOrder
+  isPreview?: Prisma.SortOrder
   maxLearner?: Prisma.SortOrderInput | Prisma.SortOrder
+  lessonPackageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  bookId?: Prisma.SortOrderInput | Prisma.SortOrder
+  compatSettings?: Prisma.SortOrderInput | Prisma.SortOrder
   learning_progress?: Prisma.LearningProgressOrderByRelationAggregateInput
   quizzes?: Prisma.QuizOrderByRelationAggregateInput
   asset?: Prisma.LearningAssetOrderByWithRelationInput
   course?: Prisma.CourseOrderByWithRelationInput
+  learnerNotes?: Prisma.LearnerNoteOrderByRelationAggregateInput
+  lessonPackage?: Prisma.LessonPackageOrderByWithRelationInput
+  book?: Prisma.BookOrderByWithRelationInput
   _relevance?: Prisma.SectionOrderByRelevanceInput
 }
 
@@ -301,11 +347,18 @@ export type SectionWhereUniqueInput = Prisma.AtLeast<{
   sectionType?: Prisma.Enumsections_section_typeFilter<"Section"> | $Enums.sections_section_type
   isActive?: Prisma.BoolFilter<"Section"> | boolean
   isPublic?: Prisma.BoolFilter<"Section"> | boolean
+  isPreview?: Prisma.BoolFilter<"Section"> | boolean
   maxLearner?: Prisma.IntNullableFilter<"Section"> | number | null
+  lessonPackageId?: Prisma.BigIntNullableFilter<"Section"> | bigint | number | null
+  bookId?: Prisma.BigIntNullableFilter<"Section"> | bigint | number | null
+  compatSettings?: Prisma.JsonNullableFilter<"Section">
   learning_progress?: Prisma.LearningProgressListRelationFilter
   quizzes?: Prisma.QuizListRelationFilter
   asset?: Prisma.XOR<Prisma.LearningAssetNullableScalarRelationFilter, Prisma.LearningAssetWhereInput> | null
   course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
+  learnerNotes?: Prisma.LearnerNoteListRelationFilter
+  lessonPackage?: Prisma.XOR<Prisma.LessonPackageNullableScalarRelationFilter, Prisma.LessonPackageWhereInput> | null
+  book?: Prisma.XOR<Prisma.BookNullableScalarRelationFilter, Prisma.BookWhereInput> | null
 }, "id" | "courseId_orderNo" | "id_courseId">
 
 export type SectionOrderByWithAggregationInput = {
@@ -317,7 +370,11 @@ export type SectionOrderByWithAggregationInput = {
   sectionType?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isPublic?: Prisma.SortOrder
+  isPreview?: Prisma.SortOrder
   maxLearner?: Prisma.SortOrderInput | Prisma.SortOrder
+  lessonPackageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  bookId?: Prisma.SortOrderInput | Prisma.SortOrder
+  compatSettings?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SectionCountOrderByAggregateInput
   _avg?: Prisma.SectionAvgOrderByAggregateInput
   _max?: Prisma.SectionMaxOrderByAggregateInput
@@ -337,7 +394,11 @@ export type SectionScalarWhereWithAggregatesInput = {
   sectionType?: Prisma.Enumsections_section_typeWithAggregatesFilter<"Section"> | $Enums.sections_section_type
   isActive?: Prisma.BoolWithAggregatesFilter<"Section"> | boolean
   isPublic?: Prisma.BoolWithAggregatesFilter<"Section"> | boolean
+  isPreview?: Prisma.BoolWithAggregatesFilter<"Section"> | boolean
   maxLearner?: Prisma.IntNullableWithAggregatesFilter<"Section"> | number | null
+  lessonPackageId?: Prisma.BigIntNullableWithAggregatesFilter<"Section"> | bigint | number | null
+  bookId?: Prisma.BigIntNullableWithAggregatesFilter<"Section"> | bigint | number | null
+  compatSettings?: Prisma.JsonNullableWithAggregatesFilter<"Section">
 }
 
 export type SectionCreateInput = {
@@ -347,11 +408,16 @@ export type SectionCreateInput = {
   sectionType?: $Enums.sections_section_type
   isActive?: boolean
   isPublic?: boolean
+  isPreview?: boolean
   maxLearner?: number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   learning_progress?: Prisma.LearningProgressCreateNestedManyWithoutSectionsInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutSectionsInput
   asset?: Prisma.LearningAssetCreateNestedOneWithoutSectionsInput
   course: Prisma.CourseCreateNestedOneWithoutSectionsInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutSectionInput
+  lessonPackage?: Prisma.LessonPackageCreateNestedOneWithoutSectionsInput
+  book?: Prisma.BookCreateNestedOneWithoutSectionsInput
 }
 
 export type SectionUncheckedCreateInput = {
@@ -363,9 +429,14 @@ export type SectionUncheckedCreateInput = {
   sectionType?: $Enums.sections_section_type
   isActive?: boolean
   isPublic?: boolean
+  isPreview?: boolean
   maxLearner?: number | null
+  lessonPackageId?: bigint | number | null
+  bookId?: bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutSectionsInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutSectionsInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutSectionInput
 }
 
 export type SectionUpdateInput = {
@@ -375,11 +446,16 @@ export type SectionUpdateInput = {
   sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   learning_progress?: Prisma.LearningProgressUpdateManyWithoutSectionsNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutSectionsNestedInput
   asset?: Prisma.LearningAssetUpdateOneWithoutSectionsNestedInput
   course?: Prisma.CourseUpdateOneRequiredWithoutSectionsNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutSectionNestedInput
+  lessonPackage?: Prisma.LessonPackageUpdateOneWithoutSectionsNestedInput
+  book?: Prisma.BookUpdateOneWithoutSectionsNestedInput
 }
 
 export type SectionUncheckedUpdateInput = {
@@ -391,9 +467,14 @@ export type SectionUncheckedUpdateInput = {
   sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lessonPackageId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  bookId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutSectionsNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutSectionsNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutSectionNestedInput
 }
 
 export type SectionCreateManyInput = {
@@ -405,7 +486,11 @@ export type SectionCreateManyInput = {
   sectionType?: $Enums.sections_section_type
   isActive?: boolean
   isPublic?: boolean
+  isPreview?: boolean
   maxLearner?: number | null
+  lessonPackageId?: bigint | number | null
+  bookId?: bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type SectionUpdateManyMutationInput = {
@@ -415,7 +500,9 @@ export type SectionUpdateManyMutationInput = {
   sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type SectionUncheckedUpdateManyInput = {
@@ -427,7 +514,11 @@ export type SectionUncheckedUpdateManyInput = {
   sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lessonPackageId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  bookId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type SectionListRelationFilter = {
@@ -438,6 +529,11 @@ export type SectionListRelationFilter = {
 
 export type SectionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type SectionNullableScalarRelationFilter = {
+  is?: Prisma.SectionWhereInput | null
+  isNot?: Prisma.SectionWhereInput | null
 }
 
 export type SectionOrderByRelevanceInput = {
@@ -465,7 +561,11 @@ export type SectionCountOrderByAggregateInput = {
   sectionType?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isPublic?: Prisma.SortOrder
+  isPreview?: Prisma.SortOrder
   maxLearner?: Prisma.SortOrder
+  lessonPackageId?: Prisma.SortOrder
+  bookId?: Prisma.SortOrder
+  compatSettings?: Prisma.SortOrder
 }
 
 export type SectionAvgOrderByAggregateInput = {
@@ -474,6 +574,8 @@ export type SectionAvgOrderByAggregateInput = {
   assetId?: Prisma.SortOrder
   orderNo?: Prisma.SortOrder
   maxLearner?: Prisma.SortOrder
+  lessonPackageId?: Prisma.SortOrder
+  bookId?: Prisma.SortOrder
 }
 
 export type SectionMaxOrderByAggregateInput = {
@@ -485,7 +587,10 @@ export type SectionMaxOrderByAggregateInput = {
   sectionType?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isPublic?: Prisma.SortOrder
+  isPreview?: Prisma.SortOrder
   maxLearner?: Prisma.SortOrder
+  lessonPackageId?: Prisma.SortOrder
+  bookId?: Prisma.SortOrder
 }
 
 export type SectionMinOrderByAggregateInput = {
@@ -497,7 +602,10 @@ export type SectionMinOrderByAggregateInput = {
   sectionType?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isPublic?: Prisma.SortOrder
+  isPreview?: Prisma.SortOrder
   maxLearner?: Prisma.SortOrder
+  lessonPackageId?: Prisma.SortOrder
+  bookId?: Prisma.SortOrder
 }
 
 export type SectionSumOrderByAggregateInput = {
@@ -506,6 +614,8 @@ export type SectionSumOrderByAggregateInput = {
   assetId?: Prisma.SortOrder
   orderNo?: Prisma.SortOrder
   maxLearner?: Prisma.SortOrder
+  lessonPackageId?: Prisma.SortOrder
+  bookId?: Prisma.SortOrder
 }
 
 export type SectionScalarRelationFilter = {
@@ -555,6 +665,22 @@ export type SectionUncheckedUpdateManyWithoutCourseNestedInput = {
   deleteMany?: Prisma.SectionScalarWhereInput | Prisma.SectionScalarWhereInput[]
 }
 
+export type SectionCreateNestedOneWithoutLearnerNotesInput = {
+  create?: Prisma.XOR<Prisma.SectionCreateWithoutLearnerNotesInput, Prisma.SectionUncheckedCreateWithoutLearnerNotesInput>
+  connectOrCreate?: Prisma.SectionCreateOrConnectWithoutLearnerNotesInput
+  connect?: Prisma.SectionWhereUniqueInput
+}
+
+export type SectionUpdateOneWithoutLearnerNotesNestedInput = {
+  create?: Prisma.XOR<Prisma.SectionCreateWithoutLearnerNotesInput, Prisma.SectionUncheckedCreateWithoutLearnerNotesInput>
+  connectOrCreate?: Prisma.SectionCreateOrConnectWithoutLearnerNotesInput
+  upsert?: Prisma.SectionUpsertWithoutLearnerNotesInput
+  disconnect?: Prisma.SectionWhereInput | boolean
+  delete?: Prisma.SectionWhereInput | boolean
+  connect?: Prisma.SectionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SectionUpdateToOneWithWhereWithoutLearnerNotesInput, Prisma.SectionUpdateWithoutLearnerNotesInput>, Prisma.SectionUncheckedUpdateWithoutLearnerNotesInput>
+}
+
 export type SectionCreateNestedManyWithoutAssetInput = {
   create?: Prisma.XOR<Prisma.SectionCreateWithoutAssetInput, Prisma.SectionUncheckedCreateWithoutAssetInput> | Prisma.SectionCreateWithoutAssetInput[] | Prisma.SectionUncheckedCreateWithoutAssetInput[]
   connectOrCreate?: Prisma.SectionCreateOrConnectWithoutAssetInput | Prisma.SectionCreateOrConnectWithoutAssetInput[]
@@ -597,16 +723,92 @@ export type SectionUncheckedUpdateManyWithoutAssetNestedInput = {
   deleteMany?: Prisma.SectionScalarWhereInput | Prisma.SectionScalarWhereInput[]
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type Enumsections_section_typeFieldUpdateOperationsInput = {
   set?: $Enums.sections_section_type
+}
+
+export type SectionCreateNestedManyWithoutBookInput = {
+  create?: Prisma.XOR<Prisma.SectionCreateWithoutBookInput, Prisma.SectionUncheckedCreateWithoutBookInput> | Prisma.SectionCreateWithoutBookInput[] | Prisma.SectionUncheckedCreateWithoutBookInput[]
+  connectOrCreate?: Prisma.SectionCreateOrConnectWithoutBookInput | Prisma.SectionCreateOrConnectWithoutBookInput[]
+  createMany?: Prisma.SectionCreateManyBookInputEnvelope
+  connect?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+}
+
+export type SectionUncheckedCreateNestedManyWithoutBookInput = {
+  create?: Prisma.XOR<Prisma.SectionCreateWithoutBookInput, Prisma.SectionUncheckedCreateWithoutBookInput> | Prisma.SectionCreateWithoutBookInput[] | Prisma.SectionUncheckedCreateWithoutBookInput[]
+  connectOrCreate?: Prisma.SectionCreateOrConnectWithoutBookInput | Prisma.SectionCreateOrConnectWithoutBookInput[]
+  createMany?: Prisma.SectionCreateManyBookInputEnvelope
+  connect?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+}
+
+export type SectionUpdateManyWithoutBookNestedInput = {
+  create?: Prisma.XOR<Prisma.SectionCreateWithoutBookInput, Prisma.SectionUncheckedCreateWithoutBookInput> | Prisma.SectionCreateWithoutBookInput[] | Prisma.SectionUncheckedCreateWithoutBookInput[]
+  connectOrCreate?: Prisma.SectionCreateOrConnectWithoutBookInput | Prisma.SectionCreateOrConnectWithoutBookInput[]
+  upsert?: Prisma.SectionUpsertWithWhereUniqueWithoutBookInput | Prisma.SectionUpsertWithWhereUniqueWithoutBookInput[]
+  createMany?: Prisma.SectionCreateManyBookInputEnvelope
+  set?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+  disconnect?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+  delete?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+  connect?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+  update?: Prisma.SectionUpdateWithWhereUniqueWithoutBookInput | Prisma.SectionUpdateWithWhereUniqueWithoutBookInput[]
+  updateMany?: Prisma.SectionUpdateManyWithWhereWithoutBookInput | Prisma.SectionUpdateManyWithWhereWithoutBookInput[]
+  deleteMany?: Prisma.SectionScalarWhereInput | Prisma.SectionScalarWhereInput[]
+}
+
+export type SectionUncheckedUpdateManyWithoutBookNestedInput = {
+  create?: Prisma.XOR<Prisma.SectionCreateWithoutBookInput, Prisma.SectionUncheckedCreateWithoutBookInput> | Prisma.SectionCreateWithoutBookInput[] | Prisma.SectionUncheckedCreateWithoutBookInput[]
+  connectOrCreate?: Prisma.SectionCreateOrConnectWithoutBookInput | Prisma.SectionCreateOrConnectWithoutBookInput[]
+  upsert?: Prisma.SectionUpsertWithWhereUniqueWithoutBookInput | Prisma.SectionUpsertWithWhereUniqueWithoutBookInput[]
+  createMany?: Prisma.SectionCreateManyBookInputEnvelope
+  set?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+  disconnect?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+  delete?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+  connect?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+  update?: Prisma.SectionUpdateWithWhereUniqueWithoutBookInput | Prisma.SectionUpdateWithWhereUniqueWithoutBookInput[]
+  updateMany?: Prisma.SectionUpdateManyWithWhereWithoutBookInput | Prisma.SectionUpdateManyWithWhereWithoutBookInput[]
+  deleteMany?: Prisma.SectionScalarWhereInput | Prisma.SectionScalarWhereInput[]
+}
+
+export type SectionCreateNestedManyWithoutLessonPackageInput = {
+  create?: Prisma.XOR<Prisma.SectionCreateWithoutLessonPackageInput, Prisma.SectionUncheckedCreateWithoutLessonPackageInput> | Prisma.SectionCreateWithoutLessonPackageInput[] | Prisma.SectionUncheckedCreateWithoutLessonPackageInput[]
+  connectOrCreate?: Prisma.SectionCreateOrConnectWithoutLessonPackageInput | Prisma.SectionCreateOrConnectWithoutLessonPackageInput[]
+  createMany?: Prisma.SectionCreateManyLessonPackageInputEnvelope
+  connect?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+}
+
+export type SectionUncheckedCreateNestedManyWithoutLessonPackageInput = {
+  create?: Prisma.XOR<Prisma.SectionCreateWithoutLessonPackageInput, Prisma.SectionUncheckedCreateWithoutLessonPackageInput> | Prisma.SectionCreateWithoutLessonPackageInput[] | Prisma.SectionUncheckedCreateWithoutLessonPackageInput[]
+  connectOrCreate?: Prisma.SectionCreateOrConnectWithoutLessonPackageInput | Prisma.SectionCreateOrConnectWithoutLessonPackageInput[]
+  createMany?: Prisma.SectionCreateManyLessonPackageInputEnvelope
+  connect?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+}
+
+export type SectionUpdateManyWithoutLessonPackageNestedInput = {
+  create?: Prisma.XOR<Prisma.SectionCreateWithoutLessonPackageInput, Prisma.SectionUncheckedCreateWithoutLessonPackageInput> | Prisma.SectionCreateWithoutLessonPackageInput[] | Prisma.SectionUncheckedCreateWithoutLessonPackageInput[]
+  connectOrCreate?: Prisma.SectionCreateOrConnectWithoutLessonPackageInput | Prisma.SectionCreateOrConnectWithoutLessonPackageInput[]
+  upsert?: Prisma.SectionUpsertWithWhereUniqueWithoutLessonPackageInput | Prisma.SectionUpsertWithWhereUniqueWithoutLessonPackageInput[]
+  createMany?: Prisma.SectionCreateManyLessonPackageInputEnvelope
+  set?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+  disconnect?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+  delete?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+  connect?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+  update?: Prisma.SectionUpdateWithWhereUniqueWithoutLessonPackageInput | Prisma.SectionUpdateWithWhereUniqueWithoutLessonPackageInput[]
+  updateMany?: Prisma.SectionUpdateManyWithWhereWithoutLessonPackageInput | Prisma.SectionUpdateManyWithWhereWithoutLessonPackageInput[]
+  deleteMany?: Prisma.SectionScalarWhereInput | Prisma.SectionScalarWhereInput[]
+}
+
+export type SectionUncheckedUpdateManyWithoutLessonPackageNestedInput = {
+  create?: Prisma.XOR<Prisma.SectionCreateWithoutLessonPackageInput, Prisma.SectionUncheckedCreateWithoutLessonPackageInput> | Prisma.SectionCreateWithoutLessonPackageInput[] | Prisma.SectionUncheckedCreateWithoutLessonPackageInput[]
+  connectOrCreate?: Prisma.SectionCreateOrConnectWithoutLessonPackageInput | Prisma.SectionCreateOrConnectWithoutLessonPackageInput[]
+  upsert?: Prisma.SectionUpsertWithWhereUniqueWithoutLessonPackageInput | Prisma.SectionUpsertWithWhereUniqueWithoutLessonPackageInput[]
+  createMany?: Prisma.SectionCreateManyLessonPackageInputEnvelope
+  set?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+  disconnect?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+  delete?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+  connect?: Prisma.SectionWhereUniqueInput | Prisma.SectionWhereUniqueInput[]
+  update?: Prisma.SectionUpdateWithWhereUniqueWithoutLessonPackageInput | Prisma.SectionUpdateWithWhereUniqueWithoutLessonPackageInput[]
+  updateMany?: Prisma.SectionUpdateManyWithWhereWithoutLessonPackageInput | Prisma.SectionUpdateManyWithWhereWithoutLessonPackageInput[]
+  deleteMany?: Prisma.SectionScalarWhereInput | Prisma.SectionScalarWhereInput[]
 }
 
 export type SectionCreateNestedOneWithoutLearning_progressInput = {
@@ -644,10 +846,15 @@ export type SectionCreateWithoutCourseInput = {
   sectionType?: $Enums.sections_section_type
   isActive?: boolean
   isPublic?: boolean
+  isPreview?: boolean
   maxLearner?: number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   learning_progress?: Prisma.LearningProgressCreateNestedManyWithoutSectionsInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutSectionsInput
   asset?: Prisma.LearningAssetCreateNestedOneWithoutSectionsInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutSectionInput
+  lessonPackage?: Prisma.LessonPackageCreateNestedOneWithoutSectionsInput
+  book?: Prisma.BookCreateNestedOneWithoutSectionsInput
 }
 
 export type SectionUncheckedCreateWithoutCourseInput = {
@@ -658,9 +865,14 @@ export type SectionUncheckedCreateWithoutCourseInput = {
   sectionType?: $Enums.sections_section_type
   isActive?: boolean
   isPublic?: boolean
+  isPreview?: boolean
   maxLearner?: number | null
+  lessonPackageId?: bigint | number | null
+  bookId?: bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutSectionsInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutSectionsInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutSectionInput
 }
 
 export type SectionCreateOrConnectWithoutCourseInput = {
@@ -701,7 +913,99 @@ export type SectionScalarWhereInput = {
   sectionType?: Prisma.Enumsections_section_typeFilter<"Section"> | $Enums.sections_section_type
   isActive?: Prisma.BoolFilter<"Section"> | boolean
   isPublic?: Prisma.BoolFilter<"Section"> | boolean
+  isPreview?: Prisma.BoolFilter<"Section"> | boolean
   maxLearner?: Prisma.IntNullableFilter<"Section"> | number | null
+  lessonPackageId?: Prisma.BigIntNullableFilter<"Section"> | bigint | number | null
+  bookId?: Prisma.BigIntNullableFilter<"Section"> | bigint | number | null
+  compatSettings?: Prisma.JsonNullableFilter<"Section">
+}
+
+export type SectionCreateWithoutLearnerNotesInput = {
+  id?: bigint | number
+  title: string
+  orderNo?: number
+  sectionType?: $Enums.sections_section_type
+  isActive?: boolean
+  isPublic?: boolean
+  isPreview?: boolean
+  maxLearner?: number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  learning_progress?: Prisma.LearningProgressCreateNestedManyWithoutSectionsInput
+  quizzes?: Prisma.QuizCreateNestedManyWithoutSectionsInput
+  asset?: Prisma.LearningAssetCreateNestedOneWithoutSectionsInput
+  course: Prisma.CourseCreateNestedOneWithoutSectionsInput
+  lessonPackage?: Prisma.LessonPackageCreateNestedOneWithoutSectionsInput
+  book?: Prisma.BookCreateNestedOneWithoutSectionsInput
+}
+
+export type SectionUncheckedCreateWithoutLearnerNotesInput = {
+  id?: bigint | number
+  courseId: bigint | number
+  assetId?: bigint | number | null
+  title: string
+  orderNo?: number
+  sectionType?: $Enums.sections_section_type
+  isActive?: boolean
+  isPublic?: boolean
+  isPreview?: boolean
+  maxLearner?: number | null
+  lessonPackageId?: bigint | number | null
+  bookId?: bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutSectionsInput
+  quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutSectionsInput
+}
+
+export type SectionCreateOrConnectWithoutLearnerNotesInput = {
+  where: Prisma.SectionWhereUniqueInput
+  create: Prisma.XOR<Prisma.SectionCreateWithoutLearnerNotesInput, Prisma.SectionUncheckedCreateWithoutLearnerNotesInput>
+}
+
+export type SectionUpsertWithoutLearnerNotesInput = {
+  update: Prisma.XOR<Prisma.SectionUpdateWithoutLearnerNotesInput, Prisma.SectionUncheckedUpdateWithoutLearnerNotesInput>
+  create: Prisma.XOR<Prisma.SectionCreateWithoutLearnerNotesInput, Prisma.SectionUncheckedCreateWithoutLearnerNotesInput>
+  where?: Prisma.SectionWhereInput
+}
+
+export type SectionUpdateToOneWithWhereWithoutLearnerNotesInput = {
+  where?: Prisma.SectionWhereInput
+  data: Prisma.XOR<Prisma.SectionUpdateWithoutLearnerNotesInput, Prisma.SectionUncheckedUpdateWithoutLearnerNotesInput>
+}
+
+export type SectionUpdateWithoutLearnerNotesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNo?: Prisma.IntFieldUpdateOperationsInput | number
+  sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  learning_progress?: Prisma.LearningProgressUpdateManyWithoutSectionsNestedInput
+  quizzes?: Prisma.QuizUpdateManyWithoutSectionsNestedInput
+  asset?: Prisma.LearningAssetUpdateOneWithoutSectionsNestedInput
+  course?: Prisma.CourseUpdateOneRequiredWithoutSectionsNestedInput
+  lessonPackage?: Prisma.LessonPackageUpdateOneWithoutSectionsNestedInput
+  book?: Prisma.BookUpdateOneWithoutSectionsNestedInput
+}
+
+export type SectionUncheckedUpdateWithoutLearnerNotesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  courseId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  assetId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNo?: Prisma.IntFieldUpdateOperationsInput | number
+  sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lessonPackageId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  bookId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutSectionsNestedInput
+  quizzes?: Prisma.QuizUncheckedUpdateManyWithoutSectionsNestedInput
 }
 
 export type SectionCreateWithoutAssetInput = {
@@ -711,10 +1015,15 @@ export type SectionCreateWithoutAssetInput = {
   sectionType?: $Enums.sections_section_type
   isActive?: boolean
   isPublic?: boolean
+  isPreview?: boolean
   maxLearner?: number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   learning_progress?: Prisma.LearningProgressCreateNestedManyWithoutSectionsInput
   quizzes?: Prisma.QuizCreateNestedManyWithoutSectionsInput
   course: Prisma.CourseCreateNestedOneWithoutSectionsInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutSectionInput
+  lessonPackage?: Prisma.LessonPackageCreateNestedOneWithoutSectionsInput
+  book?: Prisma.BookCreateNestedOneWithoutSectionsInput
 }
 
 export type SectionUncheckedCreateWithoutAssetInput = {
@@ -725,9 +1034,14 @@ export type SectionUncheckedCreateWithoutAssetInput = {
   sectionType?: $Enums.sections_section_type
   isActive?: boolean
   isPublic?: boolean
+  isPreview?: boolean
   maxLearner?: number | null
+  lessonPackageId?: bigint | number | null
+  bookId?: bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutSectionsInput
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutSectionsInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutSectionInput
 }
 
 export type SectionCreateOrConnectWithoutAssetInput = {
@@ -756,6 +1070,130 @@ export type SectionUpdateManyWithWhereWithoutAssetInput = {
   data: Prisma.XOR<Prisma.SectionUpdateManyMutationInput, Prisma.SectionUncheckedUpdateManyWithoutAssetInput>
 }
 
+export type SectionCreateWithoutBookInput = {
+  id?: bigint | number
+  title: string
+  orderNo?: number
+  sectionType?: $Enums.sections_section_type
+  isActive?: boolean
+  isPublic?: boolean
+  isPreview?: boolean
+  maxLearner?: number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  learning_progress?: Prisma.LearningProgressCreateNestedManyWithoutSectionsInput
+  quizzes?: Prisma.QuizCreateNestedManyWithoutSectionsInput
+  asset?: Prisma.LearningAssetCreateNestedOneWithoutSectionsInput
+  course: Prisma.CourseCreateNestedOneWithoutSectionsInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutSectionInput
+  lessonPackage?: Prisma.LessonPackageCreateNestedOneWithoutSectionsInput
+}
+
+export type SectionUncheckedCreateWithoutBookInput = {
+  id?: bigint | number
+  courseId: bigint | number
+  assetId?: bigint | number | null
+  title: string
+  orderNo?: number
+  sectionType?: $Enums.sections_section_type
+  isActive?: boolean
+  isPublic?: boolean
+  isPreview?: boolean
+  maxLearner?: number | null
+  lessonPackageId?: bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutSectionsInput
+  quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutSectionsInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutSectionInput
+}
+
+export type SectionCreateOrConnectWithoutBookInput = {
+  where: Prisma.SectionWhereUniqueInput
+  create: Prisma.XOR<Prisma.SectionCreateWithoutBookInput, Prisma.SectionUncheckedCreateWithoutBookInput>
+}
+
+export type SectionCreateManyBookInputEnvelope = {
+  data: Prisma.SectionCreateManyBookInput | Prisma.SectionCreateManyBookInput[]
+  skipDuplicates?: boolean
+}
+
+export type SectionUpsertWithWhereUniqueWithoutBookInput = {
+  where: Prisma.SectionWhereUniqueInput
+  update: Prisma.XOR<Prisma.SectionUpdateWithoutBookInput, Prisma.SectionUncheckedUpdateWithoutBookInput>
+  create: Prisma.XOR<Prisma.SectionCreateWithoutBookInput, Prisma.SectionUncheckedCreateWithoutBookInput>
+}
+
+export type SectionUpdateWithWhereUniqueWithoutBookInput = {
+  where: Prisma.SectionWhereUniqueInput
+  data: Prisma.XOR<Prisma.SectionUpdateWithoutBookInput, Prisma.SectionUncheckedUpdateWithoutBookInput>
+}
+
+export type SectionUpdateManyWithWhereWithoutBookInput = {
+  where: Prisma.SectionScalarWhereInput
+  data: Prisma.XOR<Prisma.SectionUpdateManyMutationInput, Prisma.SectionUncheckedUpdateManyWithoutBookInput>
+}
+
+export type SectionCreateWithoutLessonPackageInput = {
+  id?: bigint | number
+  title: string
+  orderNo?: number
+  sectionType?: $Enums.sections_section_type
+  isActive?: boolean
+  isPublic?: boolean
+  isPreview?: boolean
+  maxLearner?: number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  learning_progress?: Prisma.LearningProgressCreateNestedManyWithoutSectionsInput
+  quizzes?: Prisma.QuizCreateNestedManyWithoutSectionsInput
+  asset?: Prisma.LearningAssetCreateNestedOneWithoutSectionsInput
+  course: Prisma.CourseCreateNestedOneWithoutSectionsInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutSectionInput
+  book?: Prisma.BookCreateNestedOneWithoutSectionsInput
+}
+
+export type SectionUncheckedCreateWithoutLessonPackageInput = {
+  id?: bigint | number
+  courseId: bigint | number
+  assetId?: bigint | number | null
+  title: string
+  orderNo?: number
+  sectionType?: $Enums.sections_section_type
+  isActive?: boolean
+  isPublic?: boolean
+  isPreview?: boolean
+  maxLearner?: number | null
+  bookId?: bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutSectionsInput
+  quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutSectionsInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutSectionInput
+}
+
+export type SectionCreateOrConnectWithoutLessonPackageInput = {
+  where: Prisma.SectionWhereUniqueInput
+  create: Prisma.XOR<Prisma.SectionCreateWithoutLessonPackageInput, Prisma.SectionUncheckedCreateWithoutLessonPackageInput>
+}
+
+export type SectionCreateManyLessonPackageInputEnvelope = {
+  data: Prisma.SectionCreateManyLessonPackageInput | Prisma.SectionCreateManyLessonPackageInput[]
+  skipDuplicates?: boolean
+}
+
+export type SectionUpsertWithWhereUniqueWithoutLessonPackageInput = {
+  where: Prisma.SectionWhereUniqueInput
+  update: Prisma.XOR<Prisma.SectionUpdateWithoutLessonPackageInput, Prisma.SectionUncheckedUpdateWithoutLessonPackageInput>
+  create: Prisma.XOR<Prisma.SectionCreateWithoutLessonPackageInput, Prisma.SectionUncheckedCreateWithoutLessonPackageInput>
+}
+
+export type SectionUpdateWithWhereUniqueWithoutLessonPackageInput = {
+  where: Prisma.SectionWhereUniqueInput
+  data: Prisma.XOR<Prisma.SectionUpdateWithoutLessonPackageInput, Prisma.SectionUncheckedUpdateWithoutLessonPackageInput>
+}
+
+export type SectionUpdateManyWithWhereWithoutLessonPackageInput = {
+  where: Prisma.SectionScalarWhereInput
+  data: Prisma.XOR<Prisma.SectionUpdateManyMutationInput, Prisma.SectionUncheckedUpdateManyWithoutLessonPackageInput>
+}
+
 export type SectionCreateWithoutLearning_progressInput = {
   id?: bigint | number
   title: string
@@ -763,10 +1201,15 @@ export type SectionCreateWithoutLearning_progressInput = {
   sectionType?: $Enums.sections_section_type
   isActive?: boolean
   isPublic?: boolean
+  isPreview?: boolean
   maxLearner?: number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   quizzes?: Prisma.QuizCreateNestedManyWithoutSectionsInput
   asset?: Prisma.LearningAssetCreateNestedOneWithoutSectionsInput
   course: Prisma.CourseCreateNestedOneWithoutSectionsInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutSectionInput
+  lessonPackage?: Prisma.LessonPackageCreateNestedOneWithoutSectionsInput
+  book?: Prisma.BookCreateNestedOneWithoutSectionsInput
 }
 
 export type SectionUncheckedCreateWithoutLearning_progressInput = {
@@ -778,8 +1221,13 @@ export type SectionUncheckedCreateWithoutLearning_progressInput = {
   sectionType?: $Enums.sections_section_type
   isActive?: boolean
   isPublic?: boolean
+  isPreview?: boolean
   maxLearner?: number | null
+  lessonPackageId?: bigint | number | null
+  bookId?: bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutSectionsInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutSectionInput
 }
 
 export type SectionCreateOrConnectWithoutLearning_progressInput = {
@@ -805,10 +1253,15 @@ export type SectionUpdateWithoutLearning_progressInput = {
   sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   quizzes?: Prisma.QuizUpdateManyWithoutSectionsNestedInput
   asset?: Prisma.LearningAssetUpdateOneWithoutSectionsNestedInput
   course?: Prisma.CourseUpdateOneRequiredWithoutSectionsNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutSectionNestedInput
+  lessonPackage?: Prisma.LessonPackageUpdateOneWithoutSectionsNestedInput
+  book?: Prisma.BookUpdateOneWithoutSectionsNestedInput
 }
 
 export type SectionUncheckedUpdateWithoutLearning_progressInput = {
@@ -820,8 +1273,13 @@ export type SectionUncheckedUpdateWithoutLearning_progressInput = {
   sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lessonPackageId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  bookId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutSectionsNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutSectionNestedInput
 }
 
 export type SectionCreateWithoutQuizzesInput = {
@@ -831,10 +1289,15 @@ export type SectionCreateWithoutQuizzesInput = {
   sectionType?: $Enums.sections_section_type
   isActive?: boolean
   isPublic?: boolean
+  isPreview?: boolean
   maxLearner?: number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   learning_progress?: Prisma.LearningProgressCreateNestedManyWithoutSectionsInput
   asset?: Prisma.LearningAssetCreateNestedOneWithoutSectionsInput
   course: Prisma.CourseCreateNestedOneWithoutSectionsInput
+  learnerNotes?: Prisma.LearnerNoteCreateNestedManyWithoutSectionInput
+  lessonPackage?: Prisma.LessonPackageCreateNestedOneWithoutSectionsInput
+  book?: Prisma.BookCreateNestedOneWithoutSectionsInput
 }
 
 export type SectionUncheckedCreateWithoutQuizzesInput = {
@@ -846,8 +1309,13 @@ export type SectionUncheckedCreateWithoutQuizzesInput = {
   sectionType?: $Enums.sections_section_type
   isActive?: boolean
   isPublic?: boolean
+  isPreview?: boolean
   maxLearner?: number | null
+  lessonPackageId?: bigint | number | null
+  bookId?: bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   learning_progress?: Prisma.LearningProgressUncheckedCreateNestedManyWithoutSectionsInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedCreateNestedManyWithoutSectionInput
 }
 
 export type SectionCreateOrConnectWithoutQuizzesInput = {
@@ -873,10 +1341,15 @@ export type SectionUpdateWithoutQuizzesInput = {
   sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   learning_progress?: Prisma.LearningProgressUpdateManyWithoutSectionsNestedInput
   asset?: Prisma.LearningAssetUpdateOneWithoutSectionsNestedInput
   course?: Prisma.CourseUpdateOneRequiredWithoutSectionsNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutSectionNestedInput
+  lessonPackage?: Prisma.LessonPackageUpdateOneWithoutSectionsNestedInput
+  book?: Prisma.BookUpdateOneWithoutSectionsNestedInput
 }
 
 export type SectionUncheckedUpdateWithoutQuizzesInput = {
@@ -888,8 +1361,13 @@ export type SectionUncheckedUpdateWithoutQuizzesInput = {
   sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lessonPackageId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  bookId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutSectionsNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutSectionNestedInput
 }
 
 export type SectionCreateManyCourseInput = {
@@ -900,7 +1378,11 @@ export type SectionCreateManyCourseInput = {
   sectionType?: $Enums.sections_section_type
   isActive?: boolean
   isPublic?: boolean
+  isPreview?: boolean
   maxLearner?: number | null
+  lessonPackageId?: bigint | number | null
+  bookId?: bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type SectionUpdateWithoutCourseInput = {
@@ -910,10 +1392,15 @@ export type SectionUpdateWithoutCourseInput = {
   sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   learning_progress?: Prisma.LearningProgressUpdateManyWithoutSectionsNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutSectionsNestedInput
   asset?: Prisma.LearningAssetUpdateOneWithoutSectionsNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutSectionNestedInput
+  lessonPackage?: Prisma.LessonPackageUpdateOneWithoutSectionsNestedInput
+  book?: Prisma.BookUpdateOneWithoutSectionsNestedInput
 }
 
 export type SectionUncheckedUpdateWithoutCourseInput = {
@@ -924,9 +1411,14 @@ export type SectionUncheckedUpdateWithoutCourseInput = {
   sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lessonPackageId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  bookId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutSectionsNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutSectionsNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutSectionNestedInput
 }
 
 export type SectionUncheckedUpdateManyWithoutCourseInput = {
@@ -937,7 +1429,11 @@ export type SectionUncheckedUpdateManyWithoutCourseInput = {
   sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lessonPackageId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  bookId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type SectionCreateManyAssetInput = {
@@ -948,7 +1444,11 @@ export type SectionCreateManyAssetInput = {
   sectionType?: $Enums.sections_section_type
   isActive?: boolean
   isPublic?: boolean
+  isPreview?: boolean
   maxLearner?: number | null
+  lessonPackageId?: bigint | number | null
+  bookId?: bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type SectionUpdateWithoutAssetInput = {
@@ -958,10 +1458,15 @@ export type SectionUpdateWithoutAssetInput = {
   sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   learning_progress?: Prisma.LearningProgressUpdateManyWithoutSectionsNestedInput
   quizzes?: Prisma.QuizUpdateManyWithoutSectionsNestedInput
   course?: Prisma.CourseUpdateOneRequiredWithoutSectionsNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutSectionNestedInput
+  lessonPackage?: Prisma.LessonPackageUpdateOneWithoutSectionsNestedInput
+  book?: Prisma.BookUpdateOneWithoutSectionsNestedInput
 }
 
 export type SectionUncheckedUpdateWithoutAssetInput = {
@@ -972,9 +1477,14 @@ export type SectionUncheckedUpdateWithoutAssetInput = {
   sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lessonPackageId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  bookId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutSectionsNestedInput
   quizzes?: Prisma.QuizUncheckedUpdateManyWithoutSectionsNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutSectionNestedInput
 }
 
 export type SectionUncheckedUpdateManyWithoutAssetInput = {
@@ -985,7 +1495,143 @@ export type SectionUncheckedUpdateManyWithoutAssetInput = {
   sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lessonPackageId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  bookId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+}
+
+export type SectionCreateManyBookInput = {
+  id?: bigint | number
+  courseId: bigint | number
+  assetId?: bigint | number | null
+  title: string
+  orderNo?: number
+  sectionType?: $Enums.sections_section_type
+  isActive?: boolean
+  isPublic?: boolean
+  isPreview?: boolean
+  maxLearner?: number | null
+  lessonPackageId?: bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+}
+
+export type SectionUpdateWithoutBookInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNo?: Prisma.IntFieldUpdateOperationsInput | number
+  sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  learning_progress?: Prisma.LearningProgressUpdateManyWithoutSectionsNestedInput
+  quizzes?: Prisma.QuizUpdateManyWithoutSectionsNestedInput
+  asset?: Prisma.LearningAssetUpdateOneWithoutSectionsNestedInput
+  course?: Prisma.CourseUpdateOneRequiredWithoutSectionsNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutSectionNestedInput
+  lessonPackage?: Prisma.LessonPackageUpdateOneWithoutSectionsNestedInput
+}
+
+export type SectionUncheckedUpdateWithoutBookInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  courseId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  assetId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNo?: Prisma.IntFieldUpdateOperationsInput | number
+  sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lessonPackageId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutSectionsNestedInput
+  quizzes?: Prisma.QuizUncheckedUpdateManyWithoutSectionsNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutSectionNestedInput
+}
+
+export type SectionUncheckedUpdateManyWithoutBookInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  courseId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  assetId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNo?: Prisma.IntFieldUpdateOperationsInput | number
+  sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lessonPackageId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+}
+
+export type SectionCreateManyLessonPackageInput = {
+  id?: bigint | number
+  courseId: bigint | number
+  assetId?: bigint | number | null
+  title: string
+  orderNo?: number
+  sectionType?: $Enums.sections_section_type
+  isActive?: boolean
+  isPublic?: boolean
+  isPreview?: boolean
+  maxLearner?: number | null
+  bookId?: bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+}
+
+export type SectionUpdateWithoutLessonPackageInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNo?: Prisma.IntFieldUpdateOperationsInput | number
+  sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  learning_progress?: Prisma.LearningProgressUpdateManyWithoutSectionsNestedInput
+  quizzes?: Prisma.QuizUpdateManyWithoutSectionsNestedInput
+  asset?: Prisma.LearningAssetUpdateOneWithoutSectionsNestedInput
+  course?: Prisma.CourseUpdateOneRequiredWithoutSectionsNestedInput
+  learnerNotes?: Prisma.LearnerNoteUpdateManyWithoutSectionNestedInput
+  book?: Prisma.BookUpdateOneWithoutSectionsNestedInput
+}
+
+export type SectionUncheckedUpdateWithoutLessonPackageInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  courseId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  assetId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNo?: Prisma.IntFieldUpdateOperationsInput | number
+  sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bookId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  learning_progress?: Prisma.LearningProgressUncheckedUpdateManyWithoutSectionsNestedInput
+  quizzes?: Prisma.QuizUncheckedUpdateManyWithoutSectionsNestedInput
+  learnerNotes?: Prisma.LearnerNoteUncheckedUpdateManyWithoutSectionNestedInput
+}
+
+export type SectionUncheckedUpdateManyWithoutLessonPackageInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  courseId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  assetId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNo?: Prisma.IntFieldUpdateOperationsInput | number
+  sectionType?: Prisma.Enumsections_section_typeFieldUpdateOperationsInput | $Enums.sections_section_type
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxLearner?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bookId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  compatSettings?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 
@@ -996,11 +1642,13 @@ export type SectionUncheckedUpdateManyWithoutAssetInput = {
 export type SectionCountOutputType = {
   learning_progress: number
   quizzes: number
+  learnerNotes: number
 }
 
 export type SectionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   learning_progress?: boolean | SectionCountOutputTypeCountLearning_progressArgs
   quizzes?: boolean | SectionCountOutputTypeCountQuizzesArgs
+  learnerNotes?: boolean | SectionCountOutputTypeCountLearnerNotesArgs
 }
 
 /**
@@ -1027,6 +1675,13 @@ export type SectionCountOutputTypeCountQuizzesArgs<ExtArgs extends runtime.Types
   where?: Prisma.QuizWhereInput
 }
 
+/**
+ * SectionCountOutputType without action
+ */
+export type SectionCountOutputTypeCountLearnerNotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LearnerNoteWhereInput
+}
+
 
 export type SectionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1037,11 +1692,18 @@ export type SectionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   sectionType?: boolean
   isActive?: boolean
   isPublic?: boolean
+  isPreview?: boolean
   maxLearner?: boolean
+  lessonPackageId?: boolean
+  bookId?: boolean
+  compatSettings?: boolean
   learning_progress?: boolean | Prisma.Section$learning_progressArgs<ExtArgs>
   quizzes?: boolean | Prisma.Section$quizzesArgs<ExtArgs>
   asset?: boolean | Prisma.Section$assetArgs<ExtArgs>
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
+  learnerNotes?: boolean | Prisma.Section$learnerNotesArgs<ExtArgs>
+  lessonPackage?: boolean | Prisma.Section$lessonPackageArgs<ExtArgs>
+  book?: boolean | Prisma.Section$bookArgs<ExtArgs>
   _count?: boolean | Prisma.SectionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["section"]>
 
@@ -1056,15 +1718,22 @@ export type SectionSelectScalar = {
   sectionType?: boolean
   isActive?: boolean
   isPublic?: boolean
+  isPreview?: boolean
   maxLearner?: boolean
+  lessonPackageId?: boolean
+  bookId?: boolean
+  compatSettings?: boolean
 }
 
-export type SectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courseId" | "assetId" | "title" | "orderNo" | "sectionType" | "isActive" | "isPublic" | "maxLearner", ExtArgs["result"]["section"]>
+export type SectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courseId" | "assetId" | "title" | "orderNo" | "sectionType" | "isActive" | "isPublic" | "isPreview" | "maxLearner" | "lessonPackageId" | "bookId" | "compatSettings", ExtArgs["result"]["section"]>
 export type SectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   learning_progress?: boolean | Prisma.Section$learning_progressArgs<ExtArgs>
   quizzes?: boolean | Prisma.Section$quizzesArgs<ExtArgs>
   asset?: boolean | Prisma.Section$assetArgs<ExtArgs>
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
+  learnerNotes?: boolean | Prisma.Section$learnerNotesArgs<ExtArgs>
+  lessonPackage?: boolean | Prisma.Section$lessonPackageArgs<ExtArgs>
+  book?: boolean | Prisma.Section$bookArgs<ExtArgs>
   _count?: boolean | Prisma.SectionCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1075,6 +1744,9 @@ export type $SectionPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     quizzes: Prisma.$QuizPayload<ExtArgs>[]
     asset: Prisma.$LearningAssetPayload<ExtArgs> | null
     course: Prisma.$CoursePayload<ExtArgs>
+    learnerNotes: Prisma.$LearnerNotePayload<ExtArgs>[]
+    lessonPackage: Prisma.$LessonPackagePayload<ExtArgs> | null
+    book: Prisma.$BookPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -1085,7 +1757,11 @@ export type $SectionPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     sectionType: $Enums.sections_section_type
     isActive: boolean
     isPublic: boolean
+    isPreview: boolean
     maxLearner: number | null
+    lessonPackageId: bigint | null
+    bookId: bigint | null
+    compatSettings: runtime.JsonValue | null
   }, ExtArgs["result"]["section"]>
   composites: {}
 }
@@ -1430,6 +2106,9 @@ export interface Prisma__SectionClient<T, Null = never, ExtArgs extends runtime.
   quizzes<T extends Prisma.Section$quizzesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Section$quizzesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuizPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   asset<T extends Prisma.Section$assetArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Section$assetArgs<ExtArgs>>): Prisma.Prisma__LearningAssetClient<runtime.Types.Result.GetResult<Prisma.$LearningAssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   course<T extends Prisma.CourseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseDefaultArgs<ExtArgs>>): Prisma.Prisma__CourseClient<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  learnerNotes<T extends Prisma.Section$learnerNotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Section$learnerNotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LearnerNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  lessonPackage<T extends Prisma.Section$lessonPackageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Section$lessonPackageArgs<ExtArgs>>): Prisma.Prisma__LessonPackageClient<runtime.Types.Result.GetResult<Prisma.$LessonPackagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  book<T extends Prisma.Section$bookArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Section$bookArgs<ExtArgs>>): Prisma.Prisma__BookClient<runtime.Types.Result.GetResult<Prisma.$BookPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1467,7 +2146,11 @@ export interface SectionFieldRefs {
   readonly sectionType: Prisma.FieldRef<"Section", 'sections_section_type'>
   readonly isActive: Prisma.FieldRef<"Section", 'Boolean'>
   readonly isPublic: Prisma.FieldRef<"Section", 'Boolean'>
+  readonly isPreview: Prisma.FieldRef<"Section", 'Boolean'>
   readonly maxLearner: Prisma.FieldRef<"Section", 'Int'>
+  readonly lessonPackageId: Prisma.FieldRef<"Section", 'BigInt'>
+  readonly bookId: Prisma.FieldRef<"Section", 'BigInt'>
+  readonly compatSettings: Prisma.FieldRef<"Section", 'Json'>
 }
     
 
@@ -1664,6 +2347,11 @@ export type SectionFindManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Skip the first `n` Sections.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Sections.
+   */
   distinct?: Prisma.SectionScalarFieldEnum | Prisma.SectionScalarFieldEnum[]
 }
 
@@ -1875,6 +2563,68 @@ export type Section$assetArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    */
   include?: Prisma.LearningAssetInclude<ExtArgs> | null
   where?: Prisma.LearningAssetWhereInput
+}
+
+/**
+ * Section.learnerNotes
+ */
+export type Section$learnerNotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LearnerNote
+   */
+  select?: Prisma.LearnerNoteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LearnerNote
+   */
+  omit?: Prisma.LearnerNoteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LearnerNoteInclude<ExtArgs> | null
+  where?: Prisma.LearnerNoteWhereInput
+  orderBy?: Prisma.LearnerNoteOrderByWithRelationInput | Prisma.LearnerNoteOrderByWithRelationInput[]
+  cursor?: Prisma.LearnerNoteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LearnerNoteScalarFieldEnum | Prisma.LearnerNoteScalarFieldEnum[]
+}
+
+/**
+ * Section.lessonPackage
+ */
+export type Section$lessonPackageArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonPackage
+   */
+  select?: Prisma.LessonPackageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LessonPackage
+   */
+  omit?: Prisma.LessonPackageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LessonPackageInclude<ExtArgs> | null
+  where?: Prisma.LessonPackageWhereInput
+}
+
+/**
+ * Section.book
+ */
+export type Section$bookArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Book
+   */
+  select?: Prisma.BookSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Book
+   */
+  omit?: Prisma.BookOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookInclude<ExtArgs> | null
+  where?: Prisma.BookWhereInput
 }
 
 /**

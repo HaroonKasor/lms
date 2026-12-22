@@ -55,12 +55,38 @@ Behavior:
 
 ## Security notes
 
+### Database migrations and Docker (security review M6)
+
+- The web image runs as the built-in non-root `node` user. Its Docker build context excludes local secrets and data (`private/`, `storage/`, `.local-media/`, CSV exports, `.env*`, E2E and test documentation).
+- Application startup never changes the schema. Run `npx prisma migrate deploy --schema prisma/schema.prisma` as an explicit, audited release step after the database is reachable and before deploying a new web image. Do not use `prisma db push` in production.
+- Both compose definitions use MySQL's `MYSQL_USER`/`MYSQL_PASSWORD` app account; `root` is reserved for initial database administration. Set `MYSQL_ROOT_PASSWORD` and `MYSQL_APP_PASSWORD` outside the repository.
+- The development compose maps MySQL and web only to `127.0.0.1`; the production compose does not map either database or web port and Caddy is the public TLS reverse proxy. Production deployments must keep it that way.
+
 - `CRON_SECRET` is required for `/api/cron/enrollment-expiry-reminders`.
   - If missing, endpoint returns `503` and will not run.
 - `ALLOW_AUTH_SEED=true` now requires both:
   - `AUTH_SEED_TOKEN` (send via `x-seed-token` header)
   - `AUTH_SEED_ADMIN_PASSWORD` (minimum 12 chars)
 - `POST /api/auth/forgot-password` always returns a generic success payload to reduce account enumeration risk.
+
+### Client address and rate limits (security review M1) — production requirement
+
+- **Production runs behind Caddy with `TRUSTED_PROXY_HOPS=1`, and the app port bound to `127.0.0.1`** (`127.0.0.1:${APP_PORT}:3000` in compose), so only Caddy can reach the app. Caddy's `reverse_proxy` replaces the `X-Forwarded-For` of an untrusted client with the connection address, so the right-most entry is the real client.
+- Without that setting (`TRUSTED_PROXY_HOPS` unset or `0`), the app trusts no forwarding header. Next.js route handlers cannot read the socket address (Next fills `X-Forwarded-For` with it only when the client sent none), so addresses are recorded as `untrusted:<value>`:
+  - a client that does not forge the header keeps its own per-IP bucket; there is never one global bucket that one attacker could exhaust for everyone;
+  - a client that forges it can evade per-IP limits, so the account-scoped limiters (`/api/auth/login`, `/api/auth/forgot-password`) then key by the account alone, and login has a per-account back-off (`src/lib/server/login-backoff.js`: 5 free failures, then 1 s doubling to 15 min, forgotten 30 min after the last failure, cleared by a successful sign-in; OWASP Authentication Cheat Sheet, "Account Lockout").
+- Local e2e sends a random `X-Forwarded-For` per test, so `.env.local` sets `TRUSTED_PROXY_HOPS=1` as if a proxy were in front.
+- Limiters are in memory per process. Running more than one instance needs a shared store.
+
+### Sessions (P7-BUG-001 / security review M2)
+
+- Logout ends **this sign-in** on the server: every session token carries a random `sid` (kept across `/api/auth/touch` renewals); logout stores it in `revoked_sessions` until the token could have expired, and every route and `touch` refuse it. Other devices stay signed in. A token minted before `sid` existed is ended by bumping `tokenVersion` (all devices). "Sign out everywhere" remains the `tokenVersion` bump (password change, role/status change).
+- Absolute lifetime from sign-in (`at` claim; `touch` can never move it): `SESSION_ABSOLUTE_TIMEOUT_SECONDS` (default 12 h) and `SESSION_REMEMBER_ABSOLUTE_TIMEOUT_SECONDS` (default 30 days). OWASP Session Management Cheat Sheet: "Manual Session Expiration" (invalidate on the server; revoke every ID of the logical session together) and "Absolute Timeout".
+
+### Uploaded images (security review H1)
+
+- `POST /api/uploads/image` accepts PNG, JPEG and WebP only, by magic bytes; the stored extension comes from the detected type. `GET /api/uploads/image` serves only bytes that sniff as those types, with `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox` and the sniffed `Content-Type`; anything else gets the static fallback image.
+- Files are still written to `public/uploads/courses` (the production volume), so they are also served statically at `/uploads/courses/<name>`. Planned move: write to `UPLOADS_DIR` (for example `/app/storage/uploads`) outside `public/`, add that path as a volume in compose and drop the `public/uploads` mount, then copy the existing files across (the GET route already reads `UPLOADS_DIR` first). That change belongs with the compose/Docker hardening (M6).
 
 ## 4) Backup/restore
 

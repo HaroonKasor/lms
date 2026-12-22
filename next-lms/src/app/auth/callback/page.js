@@ -2,14 +2,8 @@
 
 import React from 'react';
 import { beginChatSession, saveUser, setRememberMePreference } from '@/lib/auth';
-
-function normalizeNextPath(value) {
-    const next = String(value || '').trim();
-    if (!next) return '';
-    if (!next.startsWith('/')) return '';
-    if (next.startsWith('//')) return '';
-    return next;
-}
+// Shared `next` validation (rejects "/\evil.com", "//host", scheme URLs and auth pages).
+import { callbackNext, callbackTarget } from './target';
 
 export default function AuthCallbackPage() {
     const [message, setMessage] = React.useState('Signing you in...');
@@ -20,7 +14,7 @@ export default function AuthCallbackPage() {
         async function run() {
             try {
                 const params = new URLSearchParams(window.location.search);
-                const next = normalizeNextPath(params.get('next'));
+                const next = callbackNext(params.get('next'));
                 const remember = params.get('rm') === '1';
 
                 const res = await fetch('/api/auth/me', { cache: 'no-store' });
@@ -34,9 +28,7 @@ export default function AuthCallbackPage() {
                 beginChatSession({ remember });
                 setRememberMePreference(remember);
 
-                const role = String(data.user.role || '').toLowerCase();
-                const defaultPath = role === 'admin' || role === 'instructor' ? '/admin-dashboard' : '/dashboard';
-                window.location.assign(next || defaultPath);
+                window.location.assign(callbackTarget(next, data.user.role));
             } catch (err) {
                 console.error('[auth/callback] failed', err);
                 if (isMounted) setMessage('Sign-in failed. Redirecting...');

@@ -1,4 +1,5 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { isBodyTooLarge, payloadTooLargeResponse, readJsonCapped } from "@/lib/server/request-validation";
 import * as YoutubeTranscriptPkg from "youtube-transcript";
 import { getRequestIp, requireSession } from "@/lib/server/auth";
 import { createStructuredChatLog } from "@/lib/server/chat-logs";
@@ -9,6 +10,13 @@ import { buildAboutSkillupResponse, isAboutSkillupIntent } from "@/lib/server/sk
 import { ensureDefaultOrganization } from "@/lib/server/enterprise-context";
 import { buildKnowledgePromptBlock, retrieveKnowledgeContext } from "@/lib/server/chat-kb";
 import { buildSafetyReply, detectPromptInjection, evaluateRateLimit, evaluateSpam } from "@/lib/server/chat-safety";
+import { loadMediaTranscript, resolveChatProvider, STUB_SLOW_MS, stubChatAnswer, stubDirective, transcriptPromptText } from "@/lib/server/chat-media";
+
+function positiveIdOrNull(value) {
+    if (value === undefined || value === null || value === "") return null;
+    const text = String(value);
+    return /^\d{1,15}$/.test(text) && Number(text) > 0 ? Number(text) : NaN;
+}
 
 const SYSTEM_PROMPT = `คุณคือ "SkillBot" ผู้ช่วย AI ของแพลตฟอร์มการเรียนรู้ SkillUp LMS
 หน้าที่ของคุณคือ:
@@ -611,7 +619,16 @@ async function generateWithGroq({ config, messages, finalMessageForModel, system
 
 export async function POST(request) {
     try {
-        const body = await request.json();
+        let body;
+        try {
+            body = await readJsonCapped(request, 256 * 1024);
+        } catch (error) {
+            if (isBodyTooLarge(error)) return payloadTooLargeResponse();
+            return Response.json({ error: { code: "INVALID_JSON", message: "รูปแบบข้อมูลที่ส่งมาไม่ถูกต้อง" } }, { status: 400 });
+        }
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
+            return Response.json({ error: { code: "INVALID_JSON", message: "รูปแบบข้อมูลที่ส่งมาไม่ถูกต้อง" } }, { status: 400 });
+        }
         const { messages } = body;
         const context = body?.context && typeof body.context === "object" ? body.context : {};
         const streamRequested = body?.stream === true;
@@ -627,14 +644,16 @@ export async function POST(request) {
         if (!messages || !Array.isArray(messages) || messages.length === 0) {
             return Response.json({ error: "Messages are required" }, { status: 400 });
         }
-        if (!geminiApiKey && !openRouterConfig && !groqConfig) {
-            console.error("No AI provider configured (Gemini/OpenRouter/Groq)");
-            return Response.json(
-                { error: "AI ยังไม่ได้ตั้งค่า กรุณาติดต่อผู้ดูแลระบบ" },
-                { status: 503 }
-            );
+        const providerMode = resolveChatProvider();
+        // Media-player questions: our own stored transcript (with times),
+        // after the same enrolment rule as the player.
+        const mediaCourseId = positiveIdOrNull(body.mediaCourseId ?? context.mediaCourseId);
+        const mediaItemId = positiveIdOrNull(body.mediaItemId ?? context.mediaItemId);
+        // courseId only scopes a media question; other chat contexts may carry their own.
+        const mediaCourseScope = mediaCourseId ? positiveIdOrNull(body.courseId ?? context.courseId) : null;
+        if (Number.isNaN(mediaCourseId) || Number.isNaN(mediaItemId) || Number.isNaN(mediaCourseScope) || Boolean(mediaCourseId) !== Boolean(mediaItemId)) {
+            return Response.json({ error: { code: "INVALID_ID", message: "ต้องระบุ mediaCourseId และ mediaItemId เป็นรหัสที่ถูกต้องคู่กัน" } }, { status: 400 });
         }
-        const genAI = geminiApiKey ? new GoogleGenerativeAI(geminiApiKey) : null;
 
         const rawHistory = messages.slice(0, -1).map((msg) => ({
             role: msg.role === "assistant" ? "model" : "user",
@@ -722,7 +741,7 @@ export async function POST(request) {
             return Response.json({ content, meta });
         };
 
-        const respondWithError = async (errorMessage, statusCode = 500, provider = "system") => {
+        const respondWithError = async (errorMessage, statusCode = 500, provider = "system", headers = {}) => {
             const responseMs = Math.max(0, Date.now() - requestStartedAtMs);
             await writeChatLog({
                 assistantReply: "",
@@ -731,15 +750,43 @@ export async function POST(request) {
                 errorMessage,
                 responseMs,
             });
-            return Response.json({ error: errorMessage }, { status: statusCode });
+            return Response.json({ error: errorMessage }, { status: statusCode, headers });
         };
 
         const sessionForSafety = await getOptionalSession();
         const actorUserId = Number(sessionForSafety?.uid || 0);
         const requestIp = getRequestIp(request);
+        // Rate limit first: before any provider, transcript or database work.
         const rateResult = evaluateRateLimit({ userId: actorUserId, ip: requestIp });
         if (!rateResult.allowed) {
-            return respondWithError(buildSafetyReply("rate_limit"), 429, "rule:safety_rate_limit");
+            return respondWithError(buildSafetyReply("rate_limit"), 429, "rule:safety_rate_limit", {
+                "Retry-After": String(Math.max(1, Math.ceil(Number(rateResult.resetInMs || 0) / 1000))),
+            });
+        }
+        if (providerMode === "live" && !geminiApiKey && !openRouterConfig && !groqConfig) {
+            console.error("No AI provider configured (Gemini/OpenRouter/Groq)");
+            return Response.json(
+                { error: "AI ยังไม่ได้ตั้งค่า กรุณาติดต่อผู้ดูแลระบบ" },
+                { status: 503 }
+            );
+        }
+        const genAI = providerMode === "live" && geminiApiKey ? new GoogleGenerativeAI(geminiApiKey) : null;
+
+        let storedSegments = null;
+        let mediaLessonTitle = "";
+        if (mediaCourseId && mediaItemId) {
+            const media = await loadMediaTranscript({ session: sessionForSafety, mediaCourseId, mediaItemId, courseId: mediaCourseScope });
+            if (media.status === "unauthorized") {
+                return Response.json({ error: { code: "UNAUTHORIZED", message: "กรุณาเข้าสู่ระบบก่อนถาม AI เกี่ยวกับคลิปนี้" } }, { status: 401 });
+            }
+            if (media.status === "forbidden") {
+                return Response.json({ error: { code: "FORBIDDEN", message: "ต้องลงทะเบียนหลักสูตรนี้และอยู่ในช่วงเวลาเรียนก่อนถาม AI" } }, { status: 403 });
+            }
+            if (media.status === "not_found") {
+                return Response.json({ error: { code: "NOT_FOUND", message: "ไม่พบคลิปนี้ในหลักสูตร" } }, { status: 404 });
+            }
+            storedSegments = media.segments;
+            mediaLessonTitle = media.lessonTitle || "";
         }
         const spamResult = evaluateSpam({ userId: actorUserId, ip: requestIp, messageText: lastMessageText });
         if (spamResult.blocked) {
@@ -816,9 +863,24 @@ export async function POST(request) {
             );
         }
 
-        let transcriptText = null;
+        if (providerMode === "stub") {
+            // Deterministic local answers (AI_PROVIDER=stub). '#error' / '#slow'
+            // in the question simulate failure / delay outside production.
+            const directive = stubDirective(lastMessageText);
+            if (directive === "error") {
+                return respondWithError("ผู้ช่วย AI ขัดข้องชั่วคราว (จำลอง) กรุณาลองใหม่อีกครั้ง", 503, "stub:error");
+            }
+            if (directive === "slow") await new Promise((resolve) => setTimeout(resolve, STUB_SLOW_MS));
+            return respondWithContent(stubChatAnswer({
+                question: lastMessageText,
+                segments: storedSegments || [],
+                lessonTitle: mediaLessonTitle || String(context?.lessonTitle || "").trim(),
+            }), "stub");
+        }
+
+        let transcriptText = storedSegments && storedSegments.length ? transcriptPromptText(storedSegments) : null;
         const youtubeSource = resolveYouTubeSource(context);
-        const transcriptRequested = youtubeSource && shouldUseTranscript(context, lastMessageText);
+        const transcriptRequested = !transcriptText && youtubeSource && shouldUseTranscript(context, lastMessageText);
         if (transcriptRequested) {
             try {
                 transcriptText = await getYoutubeTranscriptText(youtubeSource);

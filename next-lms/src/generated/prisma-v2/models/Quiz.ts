@@ -32,6 +32,7 @@ export type QuizAvgAggregateOutputType = {
   sectionId: number | null
   passingScore: runtime.Decimal | null
   timeLimitMin: number | null
+  maxAttempts: number | null
 }
 
 export type QuizSumAggregateOutputType = {
@@ -40,6 +41,7 @@ export type QuizSumAggregateOutputType = {
   sectionId: bigint | null
   passingScore: runtime.Decimal | null
   timeLimitMin: number | null
+  maxAttempts: number | null
 }
 
 export type QuizMinAggregateOutputType = {
@@ -49,7 +51,11 @@ export type QuizMinAggregateOutputType = {
   title: string | null
   passingScore: runtime.Decimal | null
   timeLimitMin: number | null
+  maxAttempts: number | null
   status: $Enums.quizzes_status | null
+  shuffleQuestions: boolean | null
+  shuffleOptions: boolean | null
+  reviewMode: $Enums.quiz_review_mode | null
 }
 
 export type QuizMaxAggregateOutputType = {
@@ -59,7 +65,11 @@ export type QuizMaxAggregateOutputType = {
   title: string | null
   passingScore: runtime.Decimal | null
   timeLimitMin: number | null
+  maxAttempts: number | null
   status: $Enums.quizzes_status | null
+  shuffleQuestions: boolean | null
+  shuffleOptions: boolean | null
+  reviewMode: $Enums.quiz_review_mode | null
 }
 
 export type QuizCountAggregateOutputType = {
@@ -69,7 +79,11 @@ export type QuizCountAggregateOutputType = {
   title: number
   passingScore: number
   timeLimitMin: number
+  maxAttempts: number
   status: number
+  shuffleQuestions: number
+  shuffleOptions: number
+  reviewMode: number
   _all: number
 }
 
@@ -80,6 +94,7 @@ export type QuizAvgAggregateInputType = {
   sectionId?: true
   passingScore?: true
   timeLimitMin?: true
+  maxAttempts?: true
 }
 
 export type QuizSumAggregateInputType = {
@@ -88,6 +103,7 @@ export type QuizSumAggregateInputType = {
   sectionId?: true
   passingScore?: true
   timeLimitMin?: true
+  maxAttempts?: true
 }
 
 export type QuizMinAggregateInputType = {
@@ -97,7 +113,11 @@ export type QuizMinAggregateInputType = {
   title?: true
   passingScore?: true
   timeLimitMin?: true
+  maxAttempts?: true
   status?: true
+  shuffleQuestions?: true
+  shuffleOptions?: true
+  reviewMode?: true
 }
 
 export type QuizMaxAggregateInputType = {
@@ -107,7 +127,11 @@ export type QuizMaxAggregateInputType = {
   title?: true
   passingScore?: true
   timeLimitMin?: true
+  maxAttempts?: true
   status?: true
+  shuffleQuestions?: true
+  shuffleOptions?: true
+  reviewMode?: true
 }
 
 export type QuizCountAggregateInputType = {
@@ -117,7 +141,11 @@ export type QuizCountAggregateInputType = {
   title?: true
   passingScore?: true
   timeLimitMin?: true
+  maxAttempts?: true
   status?: true
+  shuffleQuestions?: true
+  shuffleOptions?: true
+  reviewMode?: true
   _all?: true
 }
 
@@ -214,7 +242,11 @@ export type QuizGroupByOutputType = {
   title: string
   passingScore: runtime.Decimal
   timeLimitMin: number | null
+  maxAttempts: number | null
   status: $Enums.quizzes_status
+  shuffleQuestions: boolean
+  shuffleOptions: boolean
+  reviewMode: $Enums.quiz_review_mode
   _count: QuizCountAggregateOutputType | null
   _avg: QuizAvgAggregateOutputType | null
   _sum: QuizSumAggregateOutputType | null
@@ -222,7 +254,7 @@ export type QuizGroupByOutputType = {
   _max: QuizMaxAggregateOutputType | null
 }
 
-type GetQuizGroupByPayload<T extends QuizGroupByArgs> = Prisma.PrismaPromise<
+export type GetQuizGroupByPayload<T extends QuizGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<QuizGroupByOutputType, T['by']> &
       {
@@ -247,7 +279,13 @@ export type QuizWhereInput = {
   title?: Prisma.StringFilter<"Quiz"> | string
   passingScore?: Prisma.DecimalFilter<"Quiz"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.IntNullableFilter<"Quiz"> | number | null
+  maxAttempts?: Prisma.IntNullableFilter<"Quiz"> | number | null
   status?: Prisma.Enumquizzes_statusFilter<"Quiz"> | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFilter<"Quiz"> | boolean
+  shuffleOptions?: Prisma.BoolFilter<"Quiz"> | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFilter<"Quiz"> | $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleListRelationFilter
+  fixedQuestions?: Prisma.QuizFixedQuestionListRelationFilter
   quiz_attempts?: Prisma.QuizAttemptListRelationFilter
   questions?: Prisma.QuizQuestionListRelationFilter
   course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
@@ -261,7 +299,13 @@ export type QuizOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   passingScore?: Prisma.SortOrder
   timeLimitMin?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxAttempts?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  shuffleQuestions?: Prisma.SortOrder
+  shuffleOptions?: Prisma.SortOrder
+  reviewMode?: Prisma.SortOrder
+  drawRules?: Prisma.QuizDrawRuleOrderByRelationAggregateInput
+  fixedQuestions?: Prisma.QuizFixedQuestionOrderByRelationAggregateInput
   quiz_attempts?: Prisma.QuizAttemptOrderByRelationAggregateInput
   questions?: Prisma.QuizQuestionOrderByRelationAggregateInput
   course?: Prisma.CourseOrderByWithRelationInput
@@ -280,7 +324,13 @@ export type QuizWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"Quiz"> | string
   passingScore?: Prisma.DecimalFilter<"Quiz"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.IntNullableFilter<"Quiz"> | number | null
+  maxAttempts?: Prisma.IntNullableFilter<"Quiz"> | number | null
   status?: Prisma.Enumquizzes_statusFilter<"Quiz"> | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFilter<"Quiz"> | boolean
+  shuffleOptions?: Prisma.BoolFilter<"Quiz"> | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFilter<"Quiz"> | $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleListRelationFilter
+  fixedQuestions?: Prisma.QuizFixedQuestionListRelationFilter
   quiz_attempts?: Prisma.QuizAttemptListRelationFilter
   questions?: Prisma.QuizQuestionListRelationFilter
   course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
@@ -294,7 +344,11 @@ export type QuizOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   passingScore?: Prisma.SortOrder
   timeLimitMin?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxAttempts?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  shuffleQuestions?: Prisma.SortOrder
+  shuffleOptions?: Prisma.SortOrder
+  reviewMode?: Prisma.SortOrder
   _count?: Prisma.QuizCountOrderByAggregateInput
   _avg?: Prisma.QuizAvgOrderByAggregateInput
   _max?: Prisma.QuizMaxOrderByAggregateInput
@@ -312,7 +366,11 @@ export type QuizScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"Quiz"> | string
   passingScore?: Prisma.DecimalWithAggregatesFilter<"Quiz"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.IntNullableWithAggregatesFilter<"Quiz"> | number | null
+  maxAttempts?: Prisma.IntNullableWithAggregatesFilter<"Quiz"> | number | null
   status?: Prisma.Enumquizzes_statusWithAggregatesFilter<"Quiz"> | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolWithAggregatesFilter<"Quiz"> | boolean
+  shuffleOptions?: Prisma.BoolWithAggregatesFilter<"Quiz"> | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeWithAggregatesFilter<"Quiz"> | $Enums.quiz_review_mode
 }
 
 export type QuizCreateInput = {
@@ -320,7 +378,13 @@ export type QuizCreateInput = {
   title: string
   passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: number | null
+  maxAttempts?: number | null
   status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleCreateNestedManyWithoutQuizInput
+  fixedQuestions?: Prisma.QuizFixedQuestionCreateNestedManyWithoutQuizInput
   quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutQuizzesInput
   questions?: Prisma.QuizQuestionCreateNestedManyWithoutQuizInput
   course: Prisma.CourseCreateNestedOneWithoutQuizzesInput
@@ -334,7 +398,13 @@ export type QuizUncheckedCreateInput = {
   title: string
   passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: number | null
+  maxAttempts?: number | null
   status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUncheckedCreateNestedManyWithoutQuizInput
+  fixedQuestions?: Prisma.QuizFixedQuestionUncheckedCreateNestedManyWithoutQuizInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutQuizzesInput
   questions?: Prisma.QuizQuestionUncheckedCreateNestedManyWithoutQuizInput
 }
@@ -344,7 +414,13 @@ export type QuizUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUpdateManyWithoutQuizNestedInput
+  fixedQuestions?: Prisma.QuizFixedQuestionUpdateManyWithoutQuizNestedInput
   quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutQuizzesNestedInput
   questions?: Prisma.QuizQuestionUpdateManyWithoutQuizNestedInput
   course?: Prisma.CourseUpdateOneRequiredWithoutQuizzesNestedInput
@@ -358,7 +434,13 @@ export type QuizUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUncheckedUpdateManyWithoutQuizNestedInput
+  fixedQuestions?: Prisma.QuizFixedQuestionUncheckedUpdateManyWithoutQuizNestedInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutQuizzesNestedInput
   questions?: Prisma.QuizQuestionUncheckedUpdateManyWithoutQuizNestedInput
 }
@@ -370,7 +452,11 @@ export type QuizCreateManyInput = {
   title: string
   passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: number | null
+  maxAttempts?: number | null
   status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
 }
 
 export type QuizUpdateManyMutationInput = {
@@ -378,7 +464,11 @@ export type QuizUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
 }
 
 export type QuizUncheckedUpdateManyInput = {
@@ -388,7 +478,11 @@ export type QuizUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
 }
 
 export type QuizListRelationFilter = {
@@ -419,7 +513,11 @@ export type QuizCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   passingScore?: Prisma.SortOrder
   timeLimitMin?: Prisma.SortOrder
+  maxAttempts?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  shuffleQuestions?: Prisma.SortOrder
+  shuffleOptions?: Prisma.SortOrder
+  reviewMode?: Prisma.SortOrder
 }
 
 export type QuizAvgOrderByAggregateInput = {
@@ -428,6 +526,7 @@ export type QuizAvgOrderByAggregateInput = {
   sectionId?: Prisma.SortOrder
   passingScore?: Prisma.SortOrder
   timeLimitMin?: Prisma.SortOrder
+  maxAttempts?: Prisma.SortOrder
 }
 
 export type QuizMaxOrderByAggregateInput = {
@@ -437,7 +536,11 @@ export type QuizMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   passingScore?: Prisma.SortOrder
   timeLimitMin?: Prisma.SortOrder
+  maxAttempts?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  shuffleQuestions?: Prisma.SortOrder
+  shuffleOptions?: Prisma.SortOrder
+  reviewMode?: Prisma.SortOrder
 }
 
 export type QuizMinOrderByAggregateInput = {
@@ -447,7 +550,11 @@ export type QuizMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   passingScore?: Prisma.SortOrder
   timeLimitMin?: Prisma.SortOrder
+  maxAttempts?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  shuffleQuestions?: Prisma.SortOrder
+  shuffleOptions?: Prisma.SortOrder
+  reviewMode?: Prisma.SortOrder
 }
 
 export type QuizSumOrderByAggregateInput = {
@@ -456,6 +563,7 @@ export type QuizSumOrderByAggregateInput = {
   sectionId?: Prisma.SortOrder
   passingScore?: Prisma.SortOrder
   timeLimitMin?: Prisma.SortOrder
+  maxAttempts?: Prisma.SortOrder
 }
 
 export type QuizScalarRelationFilter = {
@@ -551,6 +659,10 @@ export type Enumquizzes_statusFieldUpdateOperationsInput = {
   set?: $Enums.quizzes_status
 }
 
+export type Enumquiz_review_modeFieldUpdateOperationsInput = {
+  set?: $Enums.quiz_review_mode
+}
+
 export type QuizCreateNestedOneWithoutQuestionsInput = {
   create?: Prisma.XOR<Prisma.QuizCreateWithoutQuestionsInput, Prisma.QuizUncheckedCreateWithoutQuestionsInput>
   connectOrCreate?: Prisma.QuizCreateOrConnectWithoutQuestionsInput
@@ -579,12 +691,46 @@ export type QuizUpdateOneRequiredWithoutQuiz_attemptsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.QuizUpdateToOneWithWhereWithoutQuiz_attemptsInput, Prisma.QuizUpdateWithoutQuiz_attemptsInput>, Prisma.QuizUncheckedUpdateWithoutQuiz_attemptsInput>
 }
 
+export type QuizCreateNestedOneWithoutDrawRulesInput = {
+  create?: Prisma.XOR<Prisma.QuizCreateWithoutDrawRulesInput, Prisma.QuizUncheckedCreateWithoutDrawRulesInput>
+  connectOrCreate?: Prisma.QuizCreateOrConnectWithoutDrawRulesInput
+  connect?: Prisma.QuizWhereUniqueInput
+}
+
+export type QuizUpdateOneRequiredWithoutDrawRulesNestedInput = {
+  create?: Prisma.XOR<Prisma.QuizCreateWithoutDrawRulesInput, Prisma.QuizUncheckedCreateWithoutDrawRulesInput>
+  connectOrCreate?: Prisma.QuizCreateOrConnectWithoutDrawRulesInput
+  upsert?: Prisma.QuizUpsertWithoutDrawRulesInput
+  connect?: Prisma.QuizWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.QuizUpdateToOneWithWhereWithoutDrawRulesInput, Prisma.QuizUpdateWithoutDrawRulesInput>, Prisma.QuizUncheckedUpdateWithoutDrawRulesInput>
+}
+
+export type QuizCreateNestedOneWithoutFixedQuestionsInput = {
+  create?: Prisma.XOR<Prisma.QuizCreateWithoutFixedQuestionsInput, Prisma.QuizUncheckedCreateWithoutFixedQuestionsInput>
+  connectOrCreate?: Prisma.QuizCreateOrConnectWithoutFixedQuestionsInput
+  connect?: Prisma.QuizWhereUniqueInput
+}
+
+export type QuizUpdateOneRequiredWithoutFixedQuestionsNestedInput = {
+  create?: Prisma.XOR<Prisma.QuizCreateWithoutFixedQuestionsInput, Prisma.QuizUncheckedCreateWithoutFixedQuestionsInput>
+  connectOrCreate?: Prisma.QuizCreateOrConnectWithoutFixedQuestionsInput
+  upsert?: Prisma.QuizUpsertWithoutFixedQuestionsInput
+  connect?: Prisma.QuizWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.QuizUpdateToOneWithWhereWithoutFixedQuestionsInput, Prisma.QuizUpdateWithoutFixedQuestionsInput>, Prisma.QuizUncheckedUpdateWithoutFixedQuestionsInput>
+}
+
 export type QuizCreateWithoutCourseInput = {
   id?: bigint | number
   title: string
   passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: number | null
+  maxAttempts?: number | null
   status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleCreateNestedManyWithoutQuizInput
+  fixedQuestions?: Prisma.QuizFixedQuestionCreateNestedManyWithoutQuizInput
   quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutQuizzesInput
   questions?: Prisma.QuizQuestionCreateNestedManyWithoutQuizInput
   sections: Prisma.SectionCreateNestedOneWithoutQuizzesInput
@@ -596,7 +742,13 @@ export type QuizUncheckedCreateWithoutCourseInput = {
   title: string
   passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: number | null
+  maxAttempts?: number | null
   status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUncheckedCreateNestedManyWithoutQuizInput
+  fixedQuestions?: Prisma.QuizFixedQuestionUncheckedCreateNestedManyWithoutQuizInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutQuizzesInput
   questions?: Prisma.QuizQuestionUncheckedCreateNestedManyWithoutQuizInput
 }
@@ -637,7 +789,11 @@ export type QuizScalarWhereInput = {
   title?: Prisma.StringFilter<"Quiz"> | string
   passingScore?: Prisma.DecimalFilter<"Quiz"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.IntNullableFilter<"Quiz"> | number | null
+  maxAttempts?: Prisma.IntNullableFilter<"Quiz"> | number | null
   status?: Prisma.Enumquizzes_statusFilter<"Quiz"> | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFilter<"Quiz"> | boolean
+  shuffleOptions?: Prisma.BoolFilter<"Quiz"> | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFilter<"Quiz"> | $Enums.quiz_review_mode
 }
 
 export type QuizCreateWithoutSectionsInput = {
@@ -645,7 +801,13 @@ export type QuizCreateWithoutSectionsInput = {
   title: string
   passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: number | null
+  maxAttempts?: number | null
   status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleCreateNestedManyWithoutQuizInput
+  fixedQuestions?: Prisma.QuizFixedQuestionCreateNestedManyWithoutQuizInput
   quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutQuizzesInput
   questions?: Prisma.QuizQuestionCreateNestedManyWithoutQuizInput
   course: Prisma.CourseCreateNestedOneWithoutQuizzesInput
@@ -656,7 +818,13 @@ export type QuizUncheckedCreateWithoutSectionsInput = {
   title: string
   passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: number | null
+  maxAttempts?: number | null
   status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUncheckedCreateNestedManyWithoutQuizInput
+  fixedQuestions?: Prisma.QuizFixedQuestionUncheckedCreateNestedManyWithoutQuizInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutQuizzesInput
   questions?: Prisma.QuizQuestionUncheckedCreateNestedManyWithoutQuizInput
 }
@@ -692,7 +860,13 @@ export type QuizCreateWithoutQuestionsInput = {
   title: string
   passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: number | null
+  maxAttempts?: number | null
   status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleCreateNestedManyWithoutQuizInput
+  fixedQuestions?: Prisma.QuizFixedQuestionCreateNestedManyWithoutQuizInput
   quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutQuizzesInput
   course: Prisma.CourseCreateNestedOneWithoutQuizzesInput
   sections: Prisma.SectionCreateNestedOneWithoutQuizzesInput
@@ -705,7 +879,13 @@ export type QuizUncheckedCreateWithoutQuestionsInput = {
   title: string
   passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: number | null
+  maxAttempts?: number | null
   status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUncheckedCreateNestedManyWithoutQuizInput
+  fixedQuestions?: Prisma.QuizFixedQuestionUncheckedCreateNestedManyWithoutQuizInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutQuizzesInput
 }
 
@@ -730,7 +910,13 @@ export type QuizUpdateWithoutQuestionsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUpdateManyWithoutQuizNestedInput
+  fixedQuestions?: Prisma.QuizFixedQuestionUpdateManyWithoutQuizNestedInput
   quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutQuizzesNestedInput
   course?: Prisma.CourseUpdateOneRequiredWithoutQuizzesNestedInput
   sections?: Prisma.SectionUpdateOneRequiredWithoutQuizzesNestedInput
@@ -743,7 +929,13 @@ export type QuizUncheckedUpdateWithoutQuestionsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUncheckedUpdateManyWithoutQuizNestedInput
+  fixedQuestions?: Prisma.QuizFixedQuestionUncheckedUpdateManyWithoutQuizNestedInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutQuizzesNestedInput
 }
 
@@ -752,7 +944,13 @@ export type QuizCreateWithoutQuiz_attemptsInput = {
   title: string
   passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: number | null
+  maxAttempts?: number | null
   status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleCreateNestedManyWithoutQuizInput
+  fixedQuestions?: Prisma.QuizFixedQuestionCreateNestedManyWithoutQuizInput
   questions?: Prisma.QuizQuestionCreateNestedManyWithoutQuizInput
   course: Prisma.CourseCreateNestedOneWithoutQuizzesInput
   sections: Prisma.SectionCreateNestedOneWithoutQuizzesInput
@@ -765,7 +963,13 @@ export type QuizUncheckedCreateWithoutQuiz_attemptsInput = {
   title: string
   passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: number | null
+  maxAttempts?: number | null
   status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUncheckedCreateNestedManyWithoutQuizInput
+  fixedQuestions?: Prisma.QuizFixedQuestionUncheckedCreateNestedManyWithoutQuizInput
   questions?: Prisma.QuizQuestionUncheckedCreateNestedManyWithoutQuizInput
 }
 
@@ -790,7 +994,13 @@ export type QuizUpdateWithoutQuiz_attemptsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUpdateManyWithoutQuizNestedInput
+  fixedQuestions?: Prisma.QuizFixedQuestionUpdateManyWithoutQuizNestedInput
   questions?: Prisma.QuizQuestionUpdateManyWithoutQuizNestedInput
   course?: Prisma.CourseUpdateOneRequiredWithoutQuizzesNestedInput
   sections?: Prisma.SectionUpdateOneRequiredWithoutQuizzesNestedInput
@@ -803,7 +1013,181 @@ export type QuizUncheckedUpdateWithoutQuiz_attemptsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUncheckedUpdateManyWithoutQuizNestedInput
+  fixedQuestions?: Prisma.QuizFixedQuestionUncheckedUpdateManyWithoutQuizNestedInput
+  questions?: Prisma.QuizQuestionUncheckedUpdateManyWithoutQuizNestedInput
+}
+
+export type QuizCreateWithoutDrawRulesInput = {
+  id?: bigint | number
+  title: string
+  passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timeLimitMin?: number | null
+  maxAttempts?: number | null
+  status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
+  fixedQuestions?: Prisma.QuizFixedQuestionCreateNestedManyWithoutQuizInput
+  quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutQuizzesInput
+  questions?: Prisma.QuizQuestionCreateNestedManyWithoutQuizInput
+  course: Prisma.CourseCreateNestedOneWithoutQuizzesInput
+  sections: Prisma.SectionCreateNestedOneWithoutQuizzesInput
+}
+
+export type QuizUncheckedCreateWithoutDrawRulesInput = {
+  id?: bigint | number
+  courseId: bigint | number
+  sectionId: bigint | number
+  title: string
+  passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timeLimitMin?: number | null
+  maxAttempts?: number | null
+  status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
+  fixedQuestions?: Prisma.QuizFixedQuestionUncheckedCreateNestedManyWithoutQuizInput
+  quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutQuizzesInput
+  questions?: Prisma.QuizQuestionUncheckedCreateNestedManyWithoutQuizInput
+}
+
+export type QuizCreateOrConnectWithoutDrawRulesInput = {
+  where: Prisma.QuizWhereUniqueInput
+  create: Prisma.XOR<Prisma.QuizCreateWithoutDrawRulesInput, Prisma.QuizUncheckedCreateWithoutDrawRulesInput>
+}
+
+export type QuizUpsertWithoutDrawRulesInput = {
+  update: Prisma.XOR<Prisma.QuizUpdateWithoutDrawRulesInput, Prisma.QuizUncheckedUpdateWithoutDrawRulesInput>
+  create: Prisma.XOR<Prisma.QuizCreateWithoutDrawRulesInput, Prisma.QuizUncheckedCreateWithoutDrawRulesInput>
+  where?: Prisma.QuizWhereInput
+}
+
+export type QuizUpdateToOneWithWhereWithoutDrawRulesInput = {
+  where?: Prisma.QuizWhereInput
+  data: Prisma.XOR<Prisma.QuizUpdateWithoutDrawRulesInput, Prisma.QuizUncheckedUpdateWithoutDrawRulesInput>
+}
+
+export type QuizUpdateWithoutDrawRulesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
+  fixedQuestions?: Prisma.QuizFixedQuestionUpdateManyWithoutQuizNestedInput
+  quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutQuizzesNestedInput
+  questions?: Prisma.QuizQuestionUpdateManyWithoutQuizNestedInput
+  course?: Prisma.CourseUpdateOneRequiredWithoutQuizzesNestedInput
+  sections?: Prisma.SectionUpdateOneRequiredWithoutQuizzesNestedInput
+}
+
+export type QuizUncheckedUpdateWithoutDrawRulesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  courseId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  sectionId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
+  fixedQuestions?: Prisma.QuizFixedQuestionUncheckedUpdateManyWithoutQuizNestedInput
+  quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutQuizzesNestedInput
+  questions?: Prisma.QuizQuestionUncheckedUpdateManyWithoutQuizNestedInput
+}
+
+export type QuizCreateWithoutFixedQuestionsInput = {
+  id?: bigint | number
+  title: string
+  passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timeLimitMin?: number | null
+  maxAttempts?: number | null
+  status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleCreateNestedManyWithoutQuizInput
+  quiz_attempts?: Prisma.QuizAttemptCreateNestedManyWithoutQuizzesInput
+  questions?: Prisma.QuizQuestionCreateNestedManyWithoutQuizInput
+  course: Prisma.CourseCreateNestedOneWithoutQuizzesInput
+  sections: Prisma.SectionCreateNestedOneWithoutQuizzesInput
+}
+
+export type QuizUncheckedCreateWithoutFixedQuestionsInput = {
+  id?: bigint | number
+  courseId: bigint | number
+  sectionId: bigint | number
+  title: string
+  passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timeLimitMin?: number | null
+  maxAttempts?: number | null
+  status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUncheckedCreateNestedManyWithoutQuizInput
+  quiz_attempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutQuizzesInput
+  questions?: Prisma.QuizQuestionUncheckedCreateNestedManyWithoutQuizInput
+}
+
+export type QuizCreateOrConnectWithoutFixedQuestionsInput = {
+  where: Prisma.QuizWhereUniqueInput
+  create: Prisma.XOR<Prisma.QuizCreateWithoutFixedQuestionsInput, Prisma.QuizUncheckedCreateWithoutFixedQuestionsInput>
+}
+
+export type QuizUpsertWithoutFixedQuestionsInput = {
+  update: Prisma.XOR<Prisma.QuizUpdateWithoutFixedQuestionsInput, Prisma.QuizUncheckedUpdateWithoutFixedQuestionsInput>
+  create: Prisma.XOR<Prisma.QuizCreateWithoutFixedQuestionsInput, Prisma.QuizUncheckedCreateWithoutFixedQuestionsInput>
+  where?: Prisma.QuizWhereInput
+}
+
+export type QuizUpdateToOneWithWhereWithoutFixedQuestionsInput = {
+  where?: Prisma.QuizWhereInput
+  data: Prisma.XOR<Prisma.QuizUpdateWithoutFixedQuestionsInput, Prisma.QuizUncheckedUpdateWithoutFixedQuestionsInput>
+}
+
+export type QuizUpdateWithoutFixedQuestionsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUpdateManyWithoutQuizNestedInput
+  quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutQuizzesNestedInput
+  questions?: Prisma.QuizQuestionUpdateManyWithoutQuizNestedInput
+  course?: Prisma.CourseUpdateOneRequiredWithoutQuizzesNestedInput
+  sections?: Prisma.SectionUpdateOneRequiredWithoutQuizzesNestedInput
+}
+
+export type QuizUncheckedUpdateWithoutFixedQuestionsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  courseId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  sectionId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUncheckedUpdateManyWithoutQuizNestedInput
+  quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutQuizzesNestedInput
   questions?: Prisma.QuizQuestionUncheckedUpdateManyWithoutQuizNestedInput
 }
 
@@ -813,7 +1197,11 @@ export type QuizCreateManyCourseInput = {
   title: string
   passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: number | null
+  maxAttempts?: number | null
   status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
 }
 
 export type QuizUpdateWithoutCourseInput = {
@@ -821,7 +1209,13 @@ export type QuizUpdateWithoutCourseInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUpdateManyWithoutQuizNestedInput
+  fixedQuestions?: Prisma.QuizFixedQuestionUpdateManyWithoutQuizNestedInput
   quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutQuizzesNestedInput
   questions?: Prisma.QuizQuestionUpdateManyWithoutQuizNestedInput
   sections?: Prisma.SectionUpdateOneRequiredWithoutQuizzesNestedInput
@@ -833,7 +1227,13 @@ export type QuizUncheckedUpdateWithoutCourseInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUncheckedUpdateManyWithoutQuizNestedInput
+  fixedQuestions?: Prisma.QuizFixedQuestionUncheckedUpdateManyWithoutQuizNestedInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutQuizzesNestedInput
   questions?: Prisma.QuizQuestionUncheckedUpdateManyWithoutQuizNestedInput
 }
@@ -844,7 +1244,11 @@ export type QuizUncheckedUpdateManyWithoutCourseInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
 }
 
 export type QuizCreateManySectionsInput = {
@@ -852,7 +1256,11 @@ export type QuizCreateManySectionsInput = {
   title: string
   passingScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: number | null
+  maxAttempts?: number | null
   status?: $Enums.quizzes_status
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: $Enums.quiz_review_mode
 }
 
 export type QuizUpdateWithoutSectionsInput = {
@@ -860,7 +1268,13 @@ export type QuizUpdateWithoutSectionsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUpdateManyWithoutQuizNestedInput
+  fixedQuestions?: Prisma.QuizFixedQuestionUpdateManyWithoutQuizNestedInput
   quiz_attempts?: Prisma.QuizAttemptUpdateManyWithoutQuizzesNestedInput
   questions?: Prisma.QuizQuestionUpdateManyWithoutQuizNestedInput
   course?: Prisma.CourseUpdateOneRequiredWithoutQuizzesNestedInput
@@ -871,7 +1285,13 @@ export type QuizUncheckedUpdateWithoutSectionsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
+  drawRules?: Prisma.QuizDrawRuleUncheckedUpdateManyWithoutQuizNestedInput
+  fixedQuestions?: Prisma.QuizFixedQuestionUncheckedUpdateManyWithoutQuizNestedInput
   quiz_attempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutQuizzesNestedInput
   questions?: Prisma.QuizQuestionUncheckedUpdateManyWithoutQuizNestedInput
 }
@@ -881,7 +1301,11 @@ export type QuizUncheckedUpdateManyWithoutSectionsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   passingScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   timeLimitMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAttempts?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.Enumquizzes_statusFieldUpdateOperationsInput | $Enums.quizzes_status
+  shuffleQuestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shuffleOptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewMode?: Prisma.Enumquiz_review_modeFieldUpdateOperationsInput | $Enums.quiz_review_mode
 }
 
 
@@ -890,11 +1314,15 @@ export type QuizUncheckedUpdateManyWithoutSectionsInput = {
  */
 
 export type QuizCountOutputType = {
+  drawRules: number
+  fixedQuestions: number
   quiz_attempts: number
   questions: number
 }
 
 export type QuizCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  drawRules?: boolean | QuizCountOutputTypeCountDrawRulesArgs
+  fixedQuestions?: boolean | QuizCountOutputTypeCountFixedQuestionsArgs
   quiz_attempts?: boolean | QuizCountOutputTypeCountQuiz_attemptsArgs
   questions?: boolean | QuizCountOutputTypeCountQuestionsArgs
 }
@@ -907,6 +1335,20 @@ export type QuizCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
    * Select specific fields to fetch from the QuizCountOutputType
    */
   select?: Prisma.QuizCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * QuizCountOutputType without action
+ */
+export type QuizCountOutputTypeCountDrawRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuizDrawRuleWhereInput
+}
+
+/**
+ * QuizCountOutputType without action
+ */
+export type QuizCountOutputTypeCountFixedQuestionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuizFixedQuestionWhereInput
 }
 
 /**
@@ -931,7 +1373,13 @@ export type QuizSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   title?: boolean
   passingScore?: boolean
   timeLimitMin?: boolean
+  maxAttempts?: boolean
   status?: boolean
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: boolean
+  drawRules?: boolean | Prisma.Quiz$drawRulesArgs<ExtArgs>
+  fixedQuestions?: boolean | Prisma.Quiz$fixedQuestionsArgs<ExtArgs>
   quiz_attempts?: boolean | Prisma.Quiz$quiz_attemptsArgs<ExtArgs>
   questions?: boolean | Prisma.Quiz$questionsArgs<ExtArgs>
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
@@ -948,11 +1396,17 @@ export type QuizSelectScalar = {
   title?: boolean
   passingScore?: boolean
   timeLimitMin?: boolean
+  maxAttempts?: boolean
   status?: boolean
+  shuffleQuestions?: boolean
+  shuffleOptions?: boolean
+  reviewMode?: boolean
 }
 
-export type QuizOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courseId" | "sectionId" | "title" | "passingScore" | "timeLimitMin" | "status", ExtArgs["result"]["quiz"]>
+export type QuizOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courseId" | "sectionId" | "title" | "passingScore" | "timeLimitMin" | "maxAttempts" | "status" | "shuffleQuestions" | "shuffleOptions" | "reviewMode", ExtArgs["result"]["quiz"]>
 export type QuizInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  drawRules?: boolean | Prisma.Quiz$drawRulesArgs<ExtArgs>
+  fixedQuestions?: boolean | Prisma.Quiz$fixedQuestionsArgs<ExtArgs>
   quiz_attempts?: boolean | Prisma.Quiz$quiz_attemptsArgs<ExtArgs>
   questions?: boolean | Prisma.Quiz$questionsArgs<ExtArgs>
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
@@ -963,6 +1417,8 @@ export type QuizInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type $QuizPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Quiz"
   objects: {
+    drawRules: Prisma.$QuizDrawRulePayload<ExtArgs>[]
+    fixedQuestions: Prisma.$QuizFixedQuestionPayload<ExtArgs>[]
     quiz_attempts: Prisma.$QuizAttemptPayload<ExtArgs>[]
     questions: Prisma.$QuizQuestionPayload<ExtArgs>[]
     course: Prisma.$CoursePayload<ExtArgs>
@@ -975,7 +1431,14 @@ export type $QuizPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     title: string
     passingScore: runtime.Decimal
     timeLimitMin: number | null
+    maxAttempts: number | null
     status: $Enums.quizzes_status
+    /**
+     * Question-bank settings (phase4-question-bank.md). Defaults keep legacy quizzes unchanged.
+     */
+    shuffleQuestions: boolean
+    shuffleOptions: boolean
+    reviewMode: $Enums.quiz_review_mode
   }, ExtArgs["result"]["quiz"]>
   composites: {}
 }
@@ -1316,6 +1779,8 @@ readonly fields: QuizFieldRefs;
  */
 export interface Prisma__QuizClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  drawRules<T extends Prisma.Quiz$drawRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quiz$drawRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuizDrawRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  fixedQuestions<T extends Prisma.Quiz$fixedQuestionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quiz$fixedQuestionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuizFixedQuestionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   quiz_attempts<T extends Prisma.Quiz$quiz_attemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quiz$quiz_attemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuizAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   questions<T extends Prisma.Quiz$questionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quiz$questionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuizQuestionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   course<T extends Prisma.CourseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseDefaultArgs<ExtArgs>>): Prisma.Prisma__CourseClient<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
@@ -1355,7 +1820,11 @@ export interface QuizFieldRefs {
   readonly title: Prisma.FieldRef<"Quiz", 'String'>
   readonly passingScore: Prisma.FieldRef<"Quiz", 'Decimal'>
   readonly timeLimitMin: Prisma.FieldRef<"Quiz", 'Int'>
+  readonly maxAttempts: Prisma.FieldRef<"Quiz", 'Int'>
   readonly status: Prisma.FieldRef<"Quiz", 'quizzes_status'>
+  readonly shuffleQuestions: Prisma.FieldRef<"Quiz", 'Boolean'>
+  readonly shuffleOptions: Prisma.FieldRef<"Quiz", 'Boolean'>
+  readonly reviewMode: Prisma.FieldRef<"Quiz", 'quiz_review_mode'>
 }
     
 
@@ -1552,6 +2021,11 @@ export type QuizFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Skip the first `n` Quizzes.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Quizzes.
+   */
   distinct?: Prisma.QuizScalarFieldEnum | Prisma.QuizScalarFieldEnum[]
 }
 
@@ -1696,6 +2170,54 @@ export type QuizDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Quizzes to delete.
    */
   limit?: number
+}
+
+/**
+ * Quiz.drawRules
+ */
+export type Quiz$drawRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuizDrawRule
+   */
+  select?: Prisma.QuizDrawRuleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuizDrawRule
+   */
+  omit?: Prisma.QuizDrawRuleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuizDrawRuleInclude<ExtArgs> | null
+  where?: Prisma.QuizDrawRuleWhereInput
+  orderBy?: Prisma.QuizDrawRuleOrderByWithRelationInput | Prisma.QuizDrawRuleOrderByWithRelationInput[]
+  cursor?: Prisma.QuizDrawRuleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuizDrawRuleScalarFieldEnum | Prisma.QuizDrawRuleScalarFieldEnum[]
+}
+
+/**
+ * Quiz.fixedQuestions
+ */
+export type Quiz$fixedQuestionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuizFixedQuestion
+   */
+  select?: Prisma.QuizFixedQuestionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuizFixedQuestion
+   */
+  omit?: Prisma.QuizFixedQuestionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuizFixedQuestionInclude<ExtArgs> | null
+  where?: Prisma.QuizFixedQuestionWhereInput
+  orderBy?: Prisma.QuizFixedQuestionOrderByWithRelationInput | Prisma.QuizFixedQuestionOrderByWithRelationInput[]
+  cursor?: Prisma.QuizFixedQuestionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuizFixedQuestionScalarFieldEnum | Prisma.QuizFixedQuestionScalarFieldEnum[]
 }
 
 /**

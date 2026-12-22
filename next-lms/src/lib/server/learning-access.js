@@ -60,6 +60,14 @@ export async function evaluateEnrollmentLearningAccess({
         return { allowed: false, reason: 'ENROLLMENT_NOT_FOUND', message: 'Enrollment not found' };
     }
 
+    if (String(targetEnrollment.status || '').toLowerCase() === 'suspended') {
+        return {
+            allowed: false,
+            reason: 'ENROLLMENT_SUSPENDED',
+            message: 'Enrollment is suspended',
+        };
+    }
+
     const publishStatus = normalizePublishStatus(targetEnrollment?.courses?.publishStatus);
     if (publishStatus && publishStatus !== 'published') {
         return {

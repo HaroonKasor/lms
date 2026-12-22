@@ -1,0 +1,6012 @@
+{
+ "/api/admin/assessments": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/assessments/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/assessments/[id]/archive": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/assessments/[id]/level-rules": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/assessments/[id]/level-rules/[ruleId]": {
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/assessments/[id]/options": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/assessments/[id]/options/[optionId]": {
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/assessments/[id]/publish": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/assessments/[id]/questions": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/assessments/[id]/questions/[questionId]": {
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/assessments/[id]/recommendations": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/assessments/[id]/recommendations/[recommendationId]": {
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/assessments/[id]/reorder": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/assessments/[id]/results": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/assessments/[id]/skills": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/assessments/[id]/skills/[skillId]": {
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/audit": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "200"
+   }
+  }
+ },
+ "/api/admin/audit/access": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "200"
+   }
+  }
+ },
+ "/api/admin/books": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/books/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/books/[id]/courses": {
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/books/[id]/cover": {
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/books/[id]/hide": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/books/[id]/publish": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/books/[id]/upload": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/certificate-templates": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/certificate-templates/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/certificate-templates/[id]/images/[slot]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "404"
+   }
+  }
+ },
+ "/api/admin/certificate-templates/[id]/preview": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/contact-messages": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/contact-messages/[id]/handled": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/cookie-consent-logs": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/courses": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/courses/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/courses/[id]/certificate-template": {
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/courses/[id]/enrolment-candidates": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/courses/[id]/questionnaire": {
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/courses/[id]/rounds": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/courses/[id]/rounds/[roundId]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/courses/[id]/rounds/[roundId]/learners": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/courses/[id]/rounds/[roundId]/qr": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/courses/[id]/rounds/[roundId]/results/reset": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/courses/certificates": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/courses/cover": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/courses/draft": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/courses/instructor-options": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/dashboard": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/enrollments/status": {
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/groups/[id]/permissions": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/health": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/lesson-packages": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/lesson-packages/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/lesson-packages/[id]/images": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/lesson-packages/[id]/pages": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/lesson-packages/[id]/pages/[pageId]": {
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/lesson-packages/[id]/publish": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/lesson-packages/[id]/reorder": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/lesson-packages/[id]/unpublish": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/lrs/statements": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/media/categories": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/media/categories/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/media/categories/reorder": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/media/courses": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/media/courses/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/media/courses/[id]/items": {
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/media/courses/picker": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/media/items": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/media/items/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/media/items/[id]/toggle": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/media/items/upload": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/media/transcripts": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/media/transcripts/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/media/transcripts/[id]/retry": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/question-bank/banks": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/question-bank/banks/[bankId]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/question-bank/banks/[bankId]/analysis": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/question-bank/banks/[bankId]/categories": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/question-bank/banks/[bankId]/categories/[categoryId]": {
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/question-bank/banks/[bankId]/export": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/question-bank/banks/[bankId]/import": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/question-bank/banks/[bankId]/import/template": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/question-bank/banks/[bankId]/questions": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/question-bank/exam-sets": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/question-bank/questions/[questionId]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/question-bank/quizzes": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/question-bank/quizzes/[quizId]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/question-bank/quizzes/[quizId]/analysis": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/question-bank/quizzes/[quizId]/rules": {
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/questionnaires": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "401",
+    "pendingLearner": "401",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "401",
+    "pendingLearner": "401",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/questionnaires/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "401",
+    "pendingLearner": "401",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "401",
+    "pendingLearner": "401",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "401",
+    "pendingLearner": "401",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "401",
+    "pendingLearner": "401",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/questionnaires/[id]/duplicate": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "401",
+    "pendingLearner": "401",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/questionnaires/[id]/preview": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "401",
+    "pendingLearner": "401",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/questionnaires/[id]/results": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "401",
+    "pendingLearner": "401",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/rbac/modules": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "200"
+   }
+  }
+ },
+ "/api/admin/reports/[name]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   }
+  }
+ },
+ "/api/admin/reports/[name]/export": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/stats": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/users/[id]": {
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/users/[id]/logins": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/users/[id]/purge-now": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/users/[id]/reopen": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/users/[id]/restore": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/admin/users/import/[importId]/confirm": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "404"
+   }
+  }
+ },
+ "/api/admin/users/import/[importId]/errors.csv": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "404"
+   }
+  }
+ },
+ "/api/admin/users/import/preview": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/admin/users/import/template": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "200"
+   }
+  }
+ },
+ "/api/admin/users/trash": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/assessments/[slug]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "pass",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/assessments/[slug]/results": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/assessments/[slug]/score": {
+  "POST": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "pass",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/auth/forgot-password": {
+  "POST": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "400",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/auth/google/callback": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "307",
+    "learner": "307",
+    "pendingLearner": "307",
+    "instructorOwner": "307",
+    "otherInstructor": "307",
+    "admin": "307"
+   }
+  }
+ },
+ "/api/auth/google/start": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "307",
+    "learner": "307",
+    "pendingLearner": "307",
+    "instructorOwner": "307",
+    "otherInstructor": "307",
+    "admin": "307"
+   }
+  }
+ },
+ "/api/auth/login": {
+  "POST": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "400",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/auth/logout": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "200",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "200",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/auth/me": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/auth/register": {
+  "POST": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "400",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/auth/resend-verification": {
+  "POST": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "400",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/auth/reset-password": {
+  "POST": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "400",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/auth/touch": {
+  "POST": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/auth/verify-email": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "303",
+    "learner": "303",
+    "pendingLearner": "303",
+    "instructorOwner": "303",
+    "otherInstructor": "303",
+    "admin": "303"
+   }
+  }
+ },
+ "/api/books": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/books/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/books/[id]/bookmarks": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/books/[id]/bookmarks/[page]": {
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/books/[id]/cover": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/books/[id]/file": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/books/[id]/progress": {
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/catalog/courses": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "pass",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/categories": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  },
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/categories/reorder": {
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/certificates": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/certificates/[code]/pdf": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/certificates/[code]/render-data": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/certificates/verify/[code]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "404",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   }
+  }
+ },
+ "/api/chat": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "400",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/chat-feedback": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/contact": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "200",
+    "learner": "200",
+    "pendingLearner": "200",
+    "instructorOwner": "200",
+    "otherInstructor": "200",
+    "admin": "200"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "400",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/contact/topics": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "200",
+    "learner": "200",
+    "pendingLearner": "200",
+    "instructorOwner": "200",
+    "otherInstructor": "200",
+    "admin": "200"
+   }
+  }
+ },
+ "/api/content/progress": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/content/resolve": {
+  "GET": {
+   "proxy": {
+    "anonymous": "404",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   },
+   "handler": {
+    "anonymous": "404",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   }
+  }
+ },
+ "/api/content/upload": {
+  "GET": {
+   "proxy": {
+    "anonymous": "404",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   },
+   "handler": {
+    "anonymous": "404",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "404",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   },
+   "handler": {
+    "anonymous": "404",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   }
+  },
+  "PUT": {
+   "proxy": {
+    "anonymous": "404",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   },
+   "handler": {
+    "anonymous": "404",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "404",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   },
+   "handler": {
+    "anonymous": "404",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   }
+  }
+ },
+ "/api/cookie-consent": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "200",
+    "learner": "200",
+    "pendingLearner": "200",
+    "instructorOwner": "200",
+    "otherInstructor": "200",
+    "admin": "200"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "pass",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/course-covers/[org]/[file]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "404",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   }
+  }
+ },
+ "/api/course-finder": {
+  "POST": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "400",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/course-reviews": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/course-reviews/[id]": {
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/courses": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  },
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/courses/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "pass",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/courses/[id]/companions": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/courses/[id]/questionnaire": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "403"
+   }
+  }
+ },
+ "/api/courses/sections": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  },
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/cron/enrollment-expiry-reminders": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "503",
+    "learner": "503",
+    "pendingLearner": "503",
+    "instructorOwner": "503",
+    "otherInstructor": "503",
+    "admin": "503"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "503",
+    "learner": "503",
+    "pendingLearner": "503",
+    "instructorOwner": "503",
+    "otherInstructor": "503",
+    "admin": "503"
+   }
+  }
+ },
+ "/api/cron/purge-deleted-users": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "401",
+    "pendingLearner": "401",
+    "instructorOwner": "401",
+    "otherInstructor": "401",
+    "admin": "401"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "401",
+    "pendingLearner": "401",
+    "instructorOwner": "401",
+    "otherInstructor": "401",
+    "admin": "401"
+   }
+  }
+ },
+ "/api/cron/transcripts": {
+  "POST": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "503",
+    "learner": "503",
+    "pendingLearner": "503",
+    "instructorOwner": "503",
+    "otherInstructor": "503",
+    "admin": "503"
+   }
+  }
+ },
+ "/api/enroll/qr": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "403",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "403"
+   }
+  }
+ },
+ "/api/enrollments": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  },
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/enrollments/[id]/cancel": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/enrollments/batch": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/enrollments/qr-token": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/groups": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  },
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/groups/options": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/health": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "pass",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/help/articles/[slug]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "pass",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/help/categories": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "pass",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/help/categories/[slug]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "pass",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/help/popular": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "pass",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/help/search": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "400",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/instructors/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "pass",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/learning/sections/[sectionId]/progress": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/lesson-packages/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/lesson-packages/[id]/answer": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/lesson-packages/[id]/images/[image]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   }
+  }
+ },
+ "/api/lesson-packages/[id]/progress": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "403"
+   }
+  },
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/me/auth/google": {
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/me/avatar": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/me/close-account": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/me/data-export": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/me/learning-time": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/me/notification-prefs": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/me/password": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/me/paths": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/me/profile": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/me/results": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/me/sign-out-everywhere": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/me/upcoming": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/media-courses/[id]/player": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/media/progress": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/media/stream/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "pass",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/my-learning-summary": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/newsletter/subscribe": {
+  "POST": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "400",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/notes": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "403"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "403"
+   }
+  }
+ },
+ "/api/notes/[id]": {
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "403"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "403"
+   }
+  }
+ },
+ "/api/notifications": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/paths": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "pass",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/paths/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "pass",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/paths/[id]/start": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/quizzes": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/quizzes/[id]/attempts": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/quizzes/attempts/[attemptId]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/quizzes/attempts/[attemptId]/answers": {
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/quizzes/attempts/[attemptId]/submit": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/reports/ai-feedback": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/reports/ai-insight-weekly": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/reports/chat-analytics": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/reports/chat-kb": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/reports/my-course": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/search": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "400",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/uploads/image": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/users": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  },
+  "PUT": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  },
+  "PATCH": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  },
+  "DELETE": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/users/[id]": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/users/[id]/permissions": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "403",
+    "pendingLearner": "403",
+    "instructorOwner": "403",
+    "otherInstructor": "403",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/users/profile": {
+  "GET": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/users/profile/avatar": {
+  "POST": {
+   "proxy": {
+    "anonymous": "401",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "401",
+    "learner": "400",
+    "pendingLearner": "400",
+    "instructorOwner": "400",
+    "otherInstructor": "400",
+    "admin": "400"
+   }
+  }
+ },
+ "/api/xapi/statements": {
+  "GET": {
+   "proxy": {
+    "anonymous": "404",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   },
+   "handler": {
+    "anonymous": "404",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   }
+  },
+  "POST": {
+   "proxy": {
+    "anonymous": "404",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   },
+   "handler": {
+    "anonymous": "404",
+    "learner": "404",
+    "pendingLearner": "404",
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
+   }
+  }
+ }
+}

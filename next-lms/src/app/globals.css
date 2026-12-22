@@ -1,10 +1,237 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
+/* ------------------------------------------------------------
+   GoSkillUp design tokens (redesign, phase 0a)
+   Source: Figma h3vNvEekJ0IjQSkm6JDAhb, page "3 · คอมโพเนนต์" (393:2),
+   variables used by Admin v2/* and Learner/* components.
+   Names are new on purpose: none of them override Tailwind defaults
+   (blue-*, gray-*, rounded-md, shadow-md, text-sm ...), so the old pages
+   that rely on those keep rendering exactly as before.
+   `static` emits every variable even when no utility uses it yet, so
+   var(--color-*) also works in inline styles and charts.
+------------------------------------------------------------ */
+@theme static {
+  /* Brand: blue/600 · blue/700 · blue/50 · blue/100 · blue/300 */
+  --color-brand: #1570ef;
+  --color-brand-strong: #175cd3;
+  --color-brand-soft: #eff8ff;
+  --color-brand-tint: #d1e9ff;
+  --color-brand-line: #84caff;
+  /* blue/950: landing AI send button and the "ไม่รู้จะเริ่มตรงไหน" band (B0.1) */
+  --color-brand-deep: #102a56;
+  --color-on-brand: #ffffff;
+
+  /* Ink: color/text-primary · secondary · tertiary · disabled · icon-primary */
+  --color-ink: #0b0e14;
+  --color-ink-2: #525a6b;
+  --color-ink-3: #6a7284;
+  --color-ink-disabled: #9aa1b0;
+  --color-ink-icon: #3a4151;
+  --color-on-inverse: #ffffff;
+
+  /* Surfaces: color/bg-surface · canvas · subtle · muted · hover · inverse */
+  --color-surface: #ffffff;
+  --color-canvas: #f5f6f8;
+  --color-subtle: #fafbfc;
+  --color-muted: #eceef2;
+  --color-hover: #f5f6f8;
+  --color-inverse: #13171f;
+
+  /* Lines: color/border-default · subtle · strong · input (3:1 contrast) */
+  --color-line: #e1e4ea;
+  --color-line-subtle: #eceef2;
+  --color-line-strong: #cbd0d9;
+  --color-line-input: #8b93a3;
+
+  /* Status: solid/icon · text (ink) · soft background */
+  --color-success: #079455;
+  --color-success-ink: #067647;
+  --color-success-soft: #ecfdf3;
+  --color-warn: #f79009;
+  --color-warn-icon: #dc6803;
+  --color-warn-ink: #b54708;
+  --color-warn-soft: #fffaeb;
+  --color-danger: #d92d20;
+  --color-danger-line: #f04438;
+  --color-danger-ink: #b42318;
+  --color-danger-soft: #fef3f2;
+  --color-info: #1570ef;
+  --color-info-ink: #175cd3;
+  --color-info-soft: #eff8ff;
+
+  /* Focus ring colour (Figma Focus/Ring effect, recoloured to the current blue brand) */
+  --color-focus: #1570ef;
+
+  /* Radius: radius-v2/xs 6 · sm 8 · md 12 · lg 16 · xl 20 · full */
+  --radius-tag: 6px;
+  --radius-control-sm: 8px;
+  --radius-control: 12px;
+  --radius-panel: 16px;
+  --radius-card: 20px;
+  --radius-pill: 9999px;
+  /* Field shapes (owner, 2026-11-14): single-line controls are pills like the
+     Google sign-in button; multi-line fields share the 20px card corner;
+     menus, listboxes and popovers use 16px. One place to change them all. */
+  --radius-field: 9999px;
+  --radius-field-multi: 20px;
+  --radius-popover: 16px;
+
+  /* Overlay widths (phase 0b/0c). Named tokens instead of max-w-[...]:
+     the legacy rule [class*="w-["] { max-width: 100% !important } below
+     1024px would otherwise override any bracket width class. */
+  --container-dialog-sm: 440px;
+  --container-dialog-md: 560px;
+  --container-dialog-lg: 720px;
+  --container-drawer-sm: 400px;
+  --container-drawer-md: 480px;
+  --container-drawer-lg: 640px;
+  --container-tooltip: 240px;
+  --container-toast: 420px;
+  --container-state-box: 560px;
+  --container-screen-inset: calc(100vw - 16px);
+
+  /* Shadows: Shadow/XS · SM · MD · LG · XL · Focus/Ring */
+  --shadow-elev-xs: 0 1px 2px 0 rgb(11 14 20 / 0.05);
+  --shadow-elev-sm: 0 1px 3px 0 rgb(11 14 20 / 0.08), 0 1px 2px -1px rgb(11 14 20 / 0.06);
+  --shadow-elev-md: 0 4px 12px -2px rgb(11 14 20 / 0.08), 0 2px 4px -2px rgb(11 14 20 / 0.04);
+  --shadow-elev-lg: 0 12px 32px -6px rgb(11 14 20 / 0.12), 0 4px 8px -4px rgb(11 14 20 / 0.04);
+  --shadow-elev-xl: 0 24px 56px -12px rgb(11 14 20 / 0.2);
+  --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px var(--color-focus);
+
+  /* Type scale: Heading/H1–H4 · Body/Large · Body/Default · Body/Small · Caption · Number/Stat
+     Use with font-medium / font-semibold for the Medium / SemiBold styles. */
+  --text-h1: 2rem;
+  --text-h1--line-height: 3rem;
+  --text-h1--font-weight: 600;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 2.25rem;
+  --text-h2--font-weight: 600;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.875rem;
+  --text-h3--font-weight: 600;
+  --text-h4: 1.125rem;
+  --text-h4--line-height: 1.75rem;
+  --text-h4--font-weight: 600;
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.625rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-body-sm: 0.8125rem;
+  --text-body-sm--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.125rem;
+  --text-stat: 1.75rem;
+  --text-stat--line-height: 2.625rem;
+  --text-stat--font-weight: 600;
+}
+
+/* Fonts are loaded with next/font in src/app/layout.js (Anuphan, Geist Mono).
+   `inline` so the utility resolves the next/font variable where it is used. */
+@theme inline {
+  --font-brand: var(--font-anuphan), var(--font-noto-sans-thai), system-ui, sans-serif;
+  --font-code: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Overlay motion (phase 0b): short, opacity + small offset only.
+   Every user of these adds motion-reduce:animate-none. */
+@theme {
+  --animate-overlay-in: overlay-in 150ms ease-out;
+  --animate-dialog-in: dialog-in 180ms ease-out;
+  --animate-sheet-in: sheet-in 220ms ease-out;
+  --animate-drawer-in: drawer-in 220ms ease-out;
+  --animate-pop-in: pop-in 120ms ease-out;
+
+  @keyframes overlay-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes dialog-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes sheet-in {
+    from { transform: translateY(100%); }
+    to { transform: none; }
+  }
+  @keyframes drawer-in {
+    from { transform: translateX(100%); }
+    to { transform: none; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* State variants for the new primitives in src/components/ui.
+   They behave like hover: / focus-visible: / focus:, and also match
+   data-preview="hover|focus" so /dev/ui can show each state statically. */
+@custom-variant ui-hover {
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      @slot;
+    }
+  }
+  &[data-preview~="hover"] {
+    @slot;
+  }
+}
+
+@custom-variant ui-focus-visible {
+  &:focus-visible {
+    @slot;
+  }
+  &[data-preview~="focus"] {
+    @slot;
+  }
+}
+
+/* Inside the admin shell (AdminShell sets data-shell="admin"): portalled UI
+   such as toasts takes the admin look there and the learner look elsewhere. */
+@custom-variant in-admin (html:has([data-shell="admin"]) &);
+
+@custom-variant ui-focus {
+  &:focus {
+    @slot;
+  }
+  &[data-preview~="focus"] {
+    @slot;
+  }
+}
+
 :root {
   --font-outfit: "Outfit", "Inter", "Segoe UI", Arial, sans-serif;
   --font-noto-sans-thai: "Noto Sans Thai", "Noto Sans", "Segoe UI", Tahoma, Arial, sans-serif;
   --app-shell-padding-x: 16px;
+  /* Height the open cookie bar takes at the bottom (CookieBar.jsx sets it; 0 when closed). */
+  --cookie-bar-space: 0px;
+  /* Toasts (ui/Toast.jsx): top-centre under the 68px header (Figma Learner/Toast, y 88). */
+  --toast-top: 88px;
+  --toast-center: 50%;
+}
+
+/* Admin (Figma Admin/Toast, y 76): under the 64px header, centred on the
+   content column beside the sidebar (sidebar 248 / rail 76 + 32 gap). */
+html:has([data-shell="admin"]) {
+  --toast-top: 76px;
+}
+@media (min-width: 1024px) {
+  html:has([data-shell="admin"]) {
+    --toast-center: calc(50% + 140px);
+  }
+  html:has([data-shell="admin"][data-rail]) {
+    --toast-center: calc(50% + 54px);
+  }
+}
+
+/* While the cookie bar is open the page ends above it, so nothing can sit
+   underneath it: the body gets bottom room, and floating buttons lift. */
+html[data-cookie-bar] body {
+  padding-bottom: var(--cookie-bar-space);
+}
+.lift-over-cookie-bar {
+  margin-bottom: var(--cookie-bar-space);
 }
 
 @media (min-width: 768px) {
@@ -48,6 +275,10 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  /* `clip` still stops sideways scrolling but, unlike `hidden`, does not turn
+     <body> into a scroll container, which made position: sticky (table
+     headers, bars) silently stop working. Browsers without `clip` keep `hidden`. */
+  overflow-x: clip;
 }
 
 body > div,
@@ -85,10 +316,13 @@ article {
   min-width: 0;
 }
 
-/* Keep legacy selectors working, but unify on Noto Sans Thai stack */
-:lang(th),
-[lang="th"],
-[lang^="th-"] {
+/* Keep legacy selectors working, but unify on Noto Sans Thai stack.
+   `<html lang="th">` is now the default, so this rule only targets elements
+   that set lang="th" themselves. `:lang(th)` used to match nothing (html was
+   lang="en"); with lang="th" on <html> it would match every element and,
+   being unlayered, override every font-* utility on the old pages. */
+[lang="th"]:not(html),
+[lang^="th-"]:not(html) {
   font-family: var(--font-noto-sans-thai), var(--font-outfit), "Noto Sans", "Segoe UI", Tahoma, Arial, sans-serif;
 }
 

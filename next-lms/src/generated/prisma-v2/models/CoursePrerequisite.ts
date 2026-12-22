@@ -193,7 +193,7 @@ export type CoursePrerequisiteGroupByOutputType = {
   _max: CoursePrerequisiteMaxAggregateOutputType | null
 }
 
-type GetCoursePrerequisiteGroupByPayload<T extends CoursePrerequisiteGroupByArgs> = Prisma.PrismaPromise<
+export type GetCoursePrerequisiteGroupByPayload<T extends CoursePrerequisiteGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<CoursePrerequisiteGroupByOutputType, T['by']> &
       {
@@ -1170,6 +1170,11 @@ export type CoursePrerequisiteFindManyArgs<ExtArgs extends runtime.Types.Extensi
    * Skip the first `n` CoursePrerequisites.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of CoursePrerequisites.
+   */
   distinct?: Prisma.CoursePrerequisiteScalarFieldEnum | Prisma.CoursePrerequisiteScalarFieldEnum[]
 }
 

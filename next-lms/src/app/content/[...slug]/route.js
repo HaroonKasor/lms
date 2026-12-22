@@ -3,8 +3,24 @@ import path from 'path';
 import { Readable } from 'stream';
 import { NextResponse } from 'next/server';
 import { requireSession } from '@/lib/server/auth';
+import { isTinCanEnabled } from '@/lib/tincan/feature-flag';
+import { getTinCanStorageDir } from '@/lib/tincan/storage';
 
-const CONTENT_ROOT = path.join(process.cwd(), 'public', 'content');
+const CONTENT_ROOT = getTinCanStorageDir();
+const CONTENT_SECURITY_HEADERS = {
+    'Content-Security-Policy': "sandbox allow-scripts allow-forms allow-popups allow-downloads; frame-ancestors 'self'; object-src 'none'; base-uri 'none'",
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Cross-Origin-Resource-Policy': 'same-origin',
+};
+
+function withContentSecurityHeaders(response) {
+    for (const [name, value] of Object.entries(CONTENT_SECURITY_HEADERS)) {
+        response.headers.set(name, value);
+    }
+    return response;
+}
 
 function decodeSegment(segment = '') {
     try {
@@ -236,18 +252,18 @@ function createStreamResponse(filePath, stat, request) {
 
     if (!rangeHeader) {
         const stream = fs.createReadStream(filePath);
-        return new NextResponse(Readable.toWeb(stream), {
+        return withContentSecurityHeaders(new NextResponse(Readable.toWeb(stream), {
             status: 200,
             headers: {
                 ...commonHeaders,
                 'Content-Length': String(size),
             },
-        });
+        }));
     }
 
     const match = rangeHeader.match(/bytes=(\d*)-(\d*)/i);
     if (!match) {
-        return new NextResponse('Invalid Range', { status: 416 });
+        return withContentSecurityHeaders(new NextResponse('Invalid Range', { status: 416 }));
     }
 
     const rawStart = match[1];
@@ -258,31 +274,32 @@ function createStreamResponse(filePath, stat, request) {
     if (!Number.isFinite(start) || start < 0) start = 0;
     if (!Number.isFinite(end) || end >= size) end = size - 1;
     if (start > end || start >= size) {
-        return new NextResponse('Range Not Satisfiable', {
+        return withContentSecurityHeaders(new NextResponse('Range Not Satisfiable', {
             status: 416,
             headers: {
                 'Content-Range': `bytes */${size}`,
             },
-        });
+        }));
     }
 
     const chunkSize = end - start + 1;
     const stream = fs.createReadStream(filePath, { start, end });
 
-    return new NextResponse(Readable.toWeb(stream), {
+    return withContentSecurityHeaders(new NextResponse(Readable.toWeb(stream), {
         status: 206,
         headers: {
             ...commonHeaders,
             'Content-Length': String(chunkSize),
             'Content-Range': `bytes ${start}-${end}/${size}`,
         },
-    });
+    }));
 }
 
 export async function GET(request, { params }) {
     try {
+        if (!isTinCanEnabled()) return withContentSecurityHeaders(new NextResponse(null, { status: 404 }));
         const { response } = await requireSession(request);
-        if (response) return response;
+        if (response) return withContentSecurityHeaders(response);
 
         const requestUrl = new URL(request.url);
         const awaitedParams = await Promise.resolve(params);
@@ -296,7 +313,7 @@ export async function GET(request, { params }) {
 
         const resolved = resolveTargetFile(safeSlug);
         if (!resolved) {
-            return NextResponse.json({ error: 'File not found' }, { status: 404 });
+            return withContentSecurityHeaders(NextResponse.json({ error: 'File not found' }, { status: 404 }));
         }
 
         const requestedPath = normalizePathname(requestUrl.pathname);
@@ -304,12 +321,12 @@ export async function GET(request, { params }) {
         if (canonicalPath && canonicalPath !== requestedPath) {
             const redirectUrl = new URL(requestUrl.toString());
             redirectUrl.pathname = canonicalPath;
-            return NextResponse.redirect(redirectUrl, 307);
+            return withContentSecurityHeaders(NextResponse.redirect(redirectUrl, 307));
         }
 
         return createStreamResponse(resolved.targetPath, resolved.stat, request);
     } catch (err) {
         console.error('[content/[...slug]/GET] failed', err);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        return withContentSecurityHeaders(NextResponse.json({ error: 'Internal server error' }, { status: 500 }));
     }
 }

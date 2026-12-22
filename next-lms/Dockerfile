@@ -2,6 +2,9 @@ FROM node:20-alpine
 
 WORKDIR /app
 
+# System Chromium plus Thai fonts are required for server-side certificate PDFs.
+RUN apk add --no-cache chromium nss freetype harfbuzz ttf-freefont font-noto fonts-thai-tlwg
+
 COPY package*.json ./
 RUN npm config set fetch-retries 6 && \
     npm config set fetch-retry-factor 2 && \
@@ -14,6 +17,7 @@ COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_OPTIONS=--max-old-space-size=4096
+ENV CHROMIUM_PATH=/usr/bin/chromium-browser
 
 RUN if [ -d src/generated/prisma-v2 ]; then \
       echo "Using committed generated Prisma client from src/generated/prisma-v2"; \
@@ -27,6 +31,9 @@ RUN if [ -d src/generated/prisma-v2 ]; then \
       echo "Skipping prisma generate: schema file not found and no generated client directory exists"; \
     fi && npm run build
 
+RUN chown -R node:node /app
+USER node
+
 EXPOSE 3000
 
-CMD ["sh", "-c", "if [ -d src/generated/prisma-v2 ]; then echo 'Using committed generated Prisma client; skipping prisma db push'; elif [ -f prisma/schema.v2.prisma ]; then npx prisma db push --schema prisma/schema.v2.prisma; elif [ -f prisma/schema.prisma ]; then npx prisma db push --schema prisma/schema.prisma; elif [ -f schema.prisma ]; then npx prisma db push --schema schema.prisma; else echo 'Skipping prisma db push: schema file not found and no generated client directory exists'; fi && npm run start -- -H 0.0.0.0 -p 3000"]
+CMD ["npm", "run", "start", "--", "-H", "0.0.0.0", "-p", "3000"]

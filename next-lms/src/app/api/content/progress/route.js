@@ -21,8 +21,7 @@ export async function GET(request) {
         const sectionId = Number.isInteger(numericSectionId) && numericSectionId > 0
             ? numericSectionId
             : null;
-        const userId = session.user.username || session.user.email || String(session.uid);
-        const progressData = await listLearningProgress({ contentId, userKey: userId, sectionId });
+        const progressData = await listLearningProgress({ contentId, userId: session.uid, sectionId });
 
         return NextResponse.json(progressData);
     } catch (err) {
@@ -53,7 +52,7 @@ export async function POST(request) {
 
         const { row, reason } = await upsertLearningProgress({
             contentId,
-            userKey: session.user.username || session.user.email || String(session.uid),
+            userId: session.uid,
             sectionId,
             status,
             progress,
@@ -63,6 +62,10 @@ export async function POST(request) {
             scoreScaled,
             success,
             completion,
+            // Browser-reported: resume/in-progress only, never completion
+            // (QA round 2 F1 follow-up; legacy sections complete through
+            // POST /api/learning/sections/:id/progress).
+            clientReported: true,
         });
 
         if (!row) {

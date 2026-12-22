@@ -147,7 +147,7 @@ export default function HomeCoursesView() {
                                 placeholder="Search courses..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full bg-[#f6f8fb] border border-[#eaedf5] rounded-lg px-4 py-3 pb-[11px] text-[15px] outline-none placeholder:text-[#9BA5B7] focus:border-[#687EFF] transition-colors"
+                                className="w-full bg-[#f6f8fb] border border-[#eaedf5] rounded-field px-5 py-3 pb-[11px] text-[15px] outline-none placeholder:text-[#9BA5B7] focus:border-[#687EFF] transition-colors"
                             />
                             <button className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9BA5B7] hover:text-[#687EFF]">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>

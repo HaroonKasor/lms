@@ -19,6 +19,38 @@ export const SESSION_IDLE_TIMEOUT_SECONDS = parsePositiveInt(
     60 * 90 // 1h30m
 );
 
+// Absolute session lifetime (security review M2; OWASP Session Management
+// Cheat Sheet, "Absolute Timeout": the maximum time a session can be active,
+// whatever the activity). Counted from the sign-in (`at` claim), which
+// /api/auth/touch carries forward and can never move.
+export const SESSION_ABSOLUTE_TIMEOUT_SECONDS = parsePositiveInt(
+    process.env.SESSION_ABSOLUTE_TIMEOUT_SECONDS,
+    60 * 60 * 12 // 12 hours (no "remember me")
+);
+export const SESSION_REMEMBER_ABSOLUTE_TIMEOUT_SECONDS = parsePositiveInt(
+    process.env.SESSION_REMEMBER_ABSOLUTE_TIMEOUT_SECONDS,
+    60 * 60 * 24 * 30 // 30 days ("remember me")
+);
+
+/** The absolute cap for a session payload (`rm` = remember me). */
+export function sessionAbsoluteTimeoutSeconds(payload) {
+    return payload?.rm ? SESSION_REMEMBER_ABSOLUTE_TIMEOUT_SECONDS : SESSION_ABSOLUTE_TIMEOUT_SECONDS;
+}
+
+/** A random 128-bit session id (hex, 32 chars) naming one logical sign-in. */
+export function newSessionId() {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export const SESSION_ID_PATTERN = /^[0-9a-f]{32}$/;
+
+const isUserPayload = (payload) => {
+    const uid = Number(payload?.uid || 0);
+    return Number.isInteger(uid) && uid > 0;
+};
+
 function toBase64UrlFromBytes(bytes) {
     let base64;
     if (typeof btoa === 'function') {
@@ -88,7 +120,7 @@ export function getSessionSecret() {
 function shouldUseSecureCookie() {
     const explicit = String(process.env.SESSION_COOKIE_SECURE || '').trim().toLowerCase();
     if (explicit === 'true' || explicit === '1') return true;
-    if (explicit === 'false' || explicit === '0') return false;
+    if (process.env.NODE_ENV !== 'production' && (explicit === 'false' || explicit === '0')) return false;
 
     if (process.env.NODE_ENV !== 'production') return false;
     const appUrl = String(process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || '').trim();
@@ -147,13 +179,24 @@ export async function createSessionToken(payload, options = {}) {
     const now = Math.floor(Date.now() / 1000);
     const issuedAt = Number.isFinite(options.issuedAt) ? Math.floor(options.issuedAt) : now;
     const ttlSeconds = Number.isFinite(options.ttlSeconds) ? Math.floor(options.ttlSeconds) : SESSION_TTL_SECONDS;
-    const expiresAt = Number.isFinite(options.expiresAt) ? Math.floor(options.expiresAt) : issuedAt + ttlSeconds;
+    let expiresAt = Number.isFinite(options.expiresAt) ? Math.floor(options.expiresAt) : issuedAt + ttlSeconds;
+    // A user session names its sign-in: `sid` (revocable on logout) and `at`
+    // (sign-in time, for the absolute cap). A new sign-in gets fresh ones; a
+    // renewal passes the old ones through.
+    const sessionClaims = {};
+    if (isUserPayload(payload)) {
+        const authAt = Number(payload?.at);
+        sessionClaims.sid = SESSION_ID_PATTERN.test(String(payload?.sid || '')) ? payload.sid : newSessionId();
+        sessionClaims.at = Number.isFinite(authAt) && authAt > 0 ? Math.floor(authAt) : issuedAt;
+        expiresAt = Math.min(expiresAt, sessionClaims.at + sessionAbsoluteTimeoutSeconds(payload));
+    }
     const payloadLastActivity = Number(payload?.la);
     const lastActivityAt = Number.isFinite(options.lastActivityAt)
         ? Math.floor(options.lastActivityAt)
         : (Number.isFinite(payloadLastActivity) ? Math.floor(payloadLastActivity) : issuedAt);
     const body = {
         ...payload,
+        ...sessionClaims,
         iat: issuedAt,
         la: lastActivityAt,
         exp: expiresAt,
@@ -182,6 +225,9 @@ export async function verifySessionToken(token, options = {}) {
             const lastActivityAt = Number(payload?.la || payload?.iat || 0);
             if (!Number.isFinite(lastActivityAt) || lastActivityAt <= 0) return null;
             if (lastActivityAt + SESSION_IDLE_TIMEOUT_SECONDS < now) return null;
+            // Absolute cap from the sign-in; a pre-`at` token counts from its own iat.
+            const authAt = Number(payload?.at || payload?.iat || 0);
+            if (!Number.isFinite(authAt) || authAt <= 0 || authAt + sessionAbsoluteTimeoutSeconds(payload) < now) return null;
         }
         return payload;
     } catch {

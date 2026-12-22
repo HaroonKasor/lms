@@ -4,19 +4,8 @@ import prisma from '@/lib/prisma';
 const DEFAULT_TTL_MINUTES = 30;
 
 export async function ensurePasswordResetTable() {
-    await prisma.$executeRaw`
-        CREATE TABLE IF NOT EXISTS password_reset_tokens (
-            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-            user_id BIGINT UNSIGNED NOT NULL,
-            token_hash CHAR(64) NOT NULL UNIQUE,
-            expires_at DATETIME NOT NULL,
-            used_at DATETIME NULL,
-            requested_ip VARCHAR(64) NULL,
-            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            INDEX idx_password_reset_tokens_user_id (user_id),
-            INDEX idx_password_reset_tokens_expires_at (expires_at)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-    `;
+    // No runtime DDL: password_reset_tokens is created by the Prisma migrations (20261114001000_schema_managed_auth_tables).
+    return undefined;
 }
 
 function hashToken(rawToken) {

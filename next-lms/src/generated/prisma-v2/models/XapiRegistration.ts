@@ -196,7 +196,7 @@ export type XapiRegistrationGroupByOutputType = {
   _max: XapiRegistrationMaxAggregateOutputType | null
 }
 
-type GetXapiRegistrationGroupByPayload<T extends XapiRegistrationGroupByArgs> = Prisma.PrismaPromise<
+export type GetXapiRegistrationGroupByPayload<T extends XapiRegistrationGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<XapiRegistrationGroupByOutputType, T['by']> &
       {
@@ -1053,6 +1053,11 @@ export type XapiRegistrationFindManyArgs<ExtArgs extends runtime.Types.Extension
    * Skip the first `n` XapiRegistrations.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of XapiRegistrations.
+   */
   distinct?: Prisma.XapiRegistrationScalarFieldEnum | Prisma.XapiRegistrationScalarFieldEnum[]
 }
 

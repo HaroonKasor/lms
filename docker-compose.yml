@@ -4,10 +4,12 @@ services:
     container_name: lms-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-lms_enterprise}
+      MYSQL_USER: ${MYSQL_APP_USER:-lms_app}
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD}
     ports:
-      - "${MYSQL_PORT:-3307}:3306"
+      - "127.0.0.1:${MYSQL_PORT:-3307}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -57,13 +59,13 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       DEMO_PROTECTED_USERNAMES: ${DEMO_PROTECTED_USERNAMES:-demo_instructor}
       DEMO_PROTECTED_EMAILS: ${DEMO_PROTECTED_EMAILS:-demo.instructor@skillup.local}
-      DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD:-root}@db:3306/${MYSQL_DATABASE:-lms_enterprise}
+      DATABASE_URL: mysql://${MYSQL_APP_USER:-lms_app}:${MYSQL_APP_PASSWORD}@db:3306/${MYSQL_DATABASE:-lms_enterprise}
     volumes:
       - ./next-lms/data:/app/data
       - ./next-lms/public/content:/app/public/content
       - ./next-lms/public/uploads/courses:/app/public/uploads/courses
     ports:
-      - "${APP_PORT:-8080}:3000"
+      - "127.0.0.1:${APP_PORT:-8080}:3000"
 
   cron-reminder:
     image: curlimages/curl:8.8.0
@@ -82,6 +84,23 @@ services:
         sleep "$${ENROLLMENT_REMINDER_CRON_INTERVAL_SECONDS:-3600}";
       done'
 
+  cron-user-purge:
+    image: curlimages/curl:8.8.0
+    container_name: lms-cron-user-purge
+    restart: unless-stopped
+    depends_on:
+      - web
+    environment:
+      CRON_SECRET: ${CRON_SECRET:-}
+      USER_PURGE_CRON_INTERVAL_SECONDS: ${USER_PURGE_CRON_INTERVAL_SECONDS:-86400}
+    command: >
+      sh -c 'while true; do
+        if [ -n "$$CRON_SECRET" ]; then
+          curl -fsS -H "Authorization: Bearer $$CRON_SECRET" "http://web:3000/api/cron/purge-deleted-users" || true;
+        fi;
+        sleep "$${USER_PURGE_CRON_INTERVAL_SECONDS:-86400}";
+      done'
+
   phpmyadmin:
     image: phpmyadmin:5-apache
     container_name: lms-phpmyadmin
@@ -96,6 +115,13 @@ services:
       PMA_AUTH_TYPE: cookie
     ports:
       - "${PHPMYADMIN_PORT:-8083}:80"
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    profiles: ["dev"]
+    ports:
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "${MAILPIT_UI_PORT:-8025}:8025"
 
 volumes:
   mysql_data:

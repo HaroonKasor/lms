@@ -65,17 +65,9 @@ export async function POST(request) {
             });
         }
 
-        if (result.state === 'already_subscribed') {
-            return NextResponse.json({
-                success: true,
-                state: result.state,
-                message: 'Email is already subscribed.',
-            });
-        }
-
         return NextResponse.json({
             success: true,
-            state: result.state,
+            state: 'subscribed',
             message: 'Subscription successful.',
         });
     } catch (err) {

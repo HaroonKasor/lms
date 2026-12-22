@@ -1,0 +1,825 @@
+{
+ "/admin-dashboard": {
+  "guards": [
+   "requireStaff(admin|instructor) @ admin-dashboard/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "next",
+   "otherInstructor": "next",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "allow",
+   "otherInstructor": "allow",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/builder": {
+  "guards": [
+   "requireStaff(admin|instructor) @ admin-dashboard/builder/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "next",
+   "otherInstructor": "next",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "allow",
+   "otherInstructor": "allow",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/connection": {
+  "guards": [
+   "requireAdminOnlyAccess(admin) @ admin-dashboard/connection/layout.js",
+   "requireAdminPage(admin) @ admin-dashboard/connection/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "redirect",
+   "otherInstructor": "redirect",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/content": {
+  "guards": [],
+  "proxy": {
+   "anonymous": "404",
+   "learner": "404",
+   "pendingLearner": "404",
+   "instructorOwner": "404",
+   "otherInstructor": "404",
+   "admin": "404"
+  },
+  "guard": {
+   "anonymous": "unguarded",
+   "learner": "unguarded",
+   "pendingLearner": "unguarded",
+   "instructorOwner": "unguarded",
+   "otherInstructor": "unguarded",
+   "admin": "unguarded"
+  }
+ },
+ "/admin-dashboard/e-publication": {
+  "guards": [
+   "requireStaff(admin|instructor) @ admin-dashboard/e-publication/layout.js",
+   "requireStaff(admin|instructor) @ admin-dashboard/e-publication/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "next",
+   "otherInstructor": "next",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "allow",
+   "otherInstructor": "allow",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/group": {
+  "guards": [
+   "requireAdminPage(admin) @ admin-dashboard/group/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "forbidden",
+   "pendingLearner": "forbidden",
+   "instructorOwner": "forbidden",
+   "otherInstructor": "forbidden",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/group/[id]": {
+  "guards": [
+   "requireAdminPage(admin) @ admin-dashboard/group/[id]/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "forbidden",
+   "pendingLearner": "forbidden",
+   "instructorOwner": "forbidden",
+   "otherInstructor": "forbidden",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/group/create": {
+  "guards": [],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "unguarded",
+   "learner": "unguarded",
+   "pendingLearner": "unguarded",
+   "instructorOwner": "unguarded",
+   "otherInstructor": "unguarded",
+   "admin": "unguarded"
+  }
+ },
+ "/admin-dashboard/group/edit/[id]": {
+  "guards": [],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "unguarded",
+   "learner": "unguarded",
+   "pendingLearner": "unguarded",
+   "instructorOwner": "unguarded",
+   "otherInstructor": "unguarded",
+   "admin": "unguarded"
+  }
+ },
+ "/admin-dashboard/learn/batch-enrollment": {
+  "guards": [
+   "requireAdminOnlyAccess(admin) @ admin-dashboard/learn/batch-enrollment/layout.js",
+   "requireStaff(admin) @ admin-dashboard/learn/batch-enrollment/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "redirect",
+   "otherInstructor": "redirect",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/learn/category": {
+  "guards": [
+   "requireStaff(admin|instructor) @ admin-dashboard/learn/category/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "next",
+   "otherInstructor": "next",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "allow",
+   "otherInstructor": "allow",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/learn/certificate-request": {
+  "guards": [
+   "requireStaff(admin) @ admin-dashboard/learn/certificate-request/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "redirect",
+   "otherInstructor": "redirect",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/learn/certificate-template": {
+  "guards": [
+   "requireAdminPage(admin) @ admin-dashboard/learn/certificate-template/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "forbidden",
+   "pendingLearner": "forbidden",
+   "instructorOwner": "forbidden",
+   "otherInstructor": "forbidden",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/learn/course": {
+  "guards": [
+   "requireStaff(admin|instructor) @ admin-dashboard/learn/course/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "next",
+   "otherInstructor": "next",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "allow",
+   "otherInstructor": "allow",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/learn/course/[id]/rounds": {
+  "guards": [
+   "requireStaff(admin|instructor) @ admin-dashboard/learn/course/[id]/rounds/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "next",
+   "otherInstructor": "next",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "allow",
+   "otherInstructor": "allow",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/learn/enrollment": {
+  "guards": [
+   "requireAdminOnlyAccess(admin) @ admin-dashboard/learn/enrollment/layout.js",
+   "requireStaff(admin) @ admin-dashboard/learn/enrollment/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "redirect",
+   "otherInstructor": "redirect",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/learn/learner-status": {
+  "guards": [
+   "requireStaff(admin|instructor) @ admin-dashboard/learn/learner-status/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "next",
+   "otherInstructor": "next",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "allow",
+   "otherInstructor": "allow",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/learn/questionnaire": {
+  "guards": [
+   "requireAdminPage(admin) @ admin-dashboard/learn/questionnaire/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "forbidden",
+   "pendingLearner": "forbidden",
+   "instructorOwner": "forbidden",
+   "otherInstructor": "forbidden",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/manage-user/create": {
+  "guards": [
+   "requireAdminPage(admin) @ admin-dashboard/manage-user/create/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "forbidden",
+   "pendingLearner": "forbidden",
+   "instructorOwner": "forbidden",
+   "otherInstructor": "forbidden",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/manage-user/import": {
+  "guards": [
+   "requireAdminPage(admin) @ admin-dashboard/manage-user/import/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "forbidden",
+   "pendingLearner": "forbidden",
+   "instructorOwner": "forbidden",
+   "otherInstructor": "forbidden",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/manage-user/users": {
+  "guards": [
+   "requireAdminPage(admin) @ admin-dashboard/manage-user/users/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "forbidden",
+   "pendingLearner": "forbidden",
+   "instructorOwner": "forbidden",
+   "otherInstructor": "forbidden",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/manage-user/users/[id]": {
+  "guards": [
+   "requireAdminPage(admin) @ admin-dashboard/manage-user/users/[id]/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "forbidden",
+   "pendingLearner": "forbidden",
+   "instructorOwner": "forbidden",
+   "otherInstructor": "forbidden",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/manage-user/users/[id]/edit": {
+  "guards": [
+   "requireAdminPage(admin) @ admin-dashboard/manage-user/users/[id]/edit/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "forbidden",
+   "pendingLearner": "forbidden",
+   "instructorOwner": "forbidden",
+   "otherInstructor": "forbidden",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/media": {
+  "guards": [
+   "requireStaff(admin|instructor) @ admin-dashboard/media/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "next",
+   "otherInstructor": "next",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "allow",
+   "otherInstructor": "allow",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/media/categories": {
+  "guards": [
+   "requireStaff(admin) @ admin-dashboard/media/categories/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "next",
+   "otherInstructor": "next",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "redirect",
+   "otherInstructor": "redirect",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/media/courses": {
+  "guards": [
+   "requireStaff(admin|instructor) @ admin-dashboard/media/courses/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "next",
+   "otherInstructor": "next",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "allow",
+   "otherInstructor": "allow",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/media/transcripts": {
+  "guards": [
+   "requireStaff(admin|instructor) @ admin-dashboard/media/transcripts/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "next",
+   "otherInstructor": "next",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "allow",
+   "otherInstructor": "allow",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/question-bank": {
+  "guards": [
+   "requireStaff(admin|instructor) @ admin-dashboard/question-bank/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "next",
+   "otherInstructor": "next",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "allow",
+   "otherInstructor": "allow",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/report/ai-feedback": {
+  "guards": [
+   "requireAdminOnlyAccess(admin) @ admin-dashboard/report/ai-feedback/layout.js",
+   "requireAdminPage(admin) @ admin-dashboard/report/ai-feedback/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "redirect",
+   "otherInstructor": "redirect",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/report/ai-insight-weekly": {
+  "guards": [
+   "requireAdminOnlyAccess(admin) @ admin-dashboard/report/ai-insight-weekly/layout.js",
+   "requireAdminPage(admin) @ admin-dashboard/report/ai-insight-weekly/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "redirect",
+   "otherInstructor": "redirect",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/report/attempt-report": {
+  "guards": [
+   "requireStaff(admin|instructor) @ admin-dashboard/report/attempt-report/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "next",
+   "otherInstructor": "next",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "allow",
+   "otherInstructor": "allow",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/report/audit-log": {
+  "guards": [
+   "requireAdminOnlyAccess(admin) @ admin-dashboard/report/audit-log/layout.js",
+   "requireAdminPage(admin) @ admin-dashboard/report/audit-log/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "redirect",
+   "otherInstructor": "redirect",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/report/certificate-report": {
+  "guards": [
+   "requireStaff(admin|instructor) @ admin-dashboard/report/certificate-report/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "next",
+   "otherInstructor": "next",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "allow",
+   "otherInstructor": "allow",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/report/chat-analytics": {
+  "guards": [
+   "requireAdminOnlyAccess(admin) @ admin-dashboard/report/chat-analytics/layout.js",
+   "requireAdminPage(admin) @ admin-dashboard/report/chat-analytics/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "redirect",
+   "otherInstructor": "redirect",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/report/chat-kb": {
+  "guards": [
+   "requireAdminOnlyAccess(admin) @ admin-dashboard/report/chat-kb/layout.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "redirect",
+   "otherInstructor": "redirect",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/report/cookie-consent": {
+  "guards": [
+   "requireAdminOnlyAccess(admin) @ admin-dashboard/report/cookie-consent/layout.js",
+   "requireAdminPage(admin) @ admin-dashboard/report/cookie-consent/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "redirect",
+   "otherInstructor": "redirect",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/report/examination-score": {
+  "guards": [
+   "requireStaff(admin|instructor) @ admin-dashboard/report/examination-score/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "next",
+   "otherInstructor": "next",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "allow",
+   "otherInstructor": "allow",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/report/learner-status": {
+  "guards": [
+   "requireStaff(admin|instructor) @ admin-dashboard/report/learner-status/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "next",
+   "otherInstructor": "next",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "allow",
+   "otherInstructor": "allow",
+   "admin": "allow"
+  }
+ },
+ "/admin-dashboard/report/lrs-viewer": {
+  "guards": [
+   "requireAdminOnlyAccess(admin) @ admin-dashboard/report/lrs-viewer/layout.js",
+   "requireAdminPage(admin) @ admin-dashboard/report/lrs-viewer/page.js"
+  ],
+  "proxy": {
+   "anonymous": "redirect:/login",
+   "learner": "redirect:/dashboard",
+   "pendingLearner": "redirect:/dashboard",
+   "instructorOwner": "redirect:/dashboard",
+   "otherInstructor": "redirect:/dashboard",
+   "admin": "next"
+  },
+  "guard": {
+   "anonymous": "login",
+   "learner": "redirect",
+   "pendingLearner": "redirect",
+   "instructorOwner": "redirect",
+   "otherInstructor": "redirect",
+   "admin": "allow"
+  }
+ }
+}

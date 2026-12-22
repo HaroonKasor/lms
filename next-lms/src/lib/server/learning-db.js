@@ -89,41 +89,16 @@ function serializeProgressRow(row, contentIdOverride = null, userMap = new Map()
     };
 }
 
-async function resolveUser(userKey = '') {
-    const normalized = normalizeUserKey(userKey);
-    if (!normalized || normalized.toLowerCase() === 'anonymous') return null;
-
-    const numeric = Number(normalized);
-    if (Number.isInteger(numeric) && numeric > 0) {
-        const byId = await prisma.user.findUnique({
-            where: { id: numeric },
-            select: { id: true, username: true, email: true },
-        });
-        if (byId) return byId;
-    }
-
-    const exact = await prisma.user.findFirst({
-        where: {
-            OR: [
-                { username: normalized },
-                { email: normalized },
-            ],
-        },
+// Exact match on the session user id only. The old username/email lookup
+// fell back to a `contains` match and could resolve a different learner
+// (e.g. a stale or partial key) and write progress into their enrolment.
+async function resolveUser(userId) {
+    const id = Number(userId);
+    if (!Number.isSafeInteger(id) || id <= 0) return null;
+    return prisma.user.findUnique({
+        where: { id },
         select: { id: true, username: true, email: true },
     });
-    if (exact) return exact;
-
-    const lower = normalized.toLowerCase();
-    const contains = await prisma.user.findFirst({
-        where: {
-            OR: [
-                { username: { contains: lower } },
-                { email: { contains: lower } },
-            ],
-        },
-        select: { id: true, username: true, email: true },
-    });
-    return contains || null;
 }
 
 async function resolveCourseId(contentId, sectionId = null) {
@@ -264,7 +239,7 @@ async function loadUsersMapByIds(userIds = []) {
 
 async function upsertLearningProgress({
     contentId,
-    userKey,
+    userId,
     sectionId,
     status,
     progress,
@@ -274,8 +249,14 @@ async function upsertLearningProgress({
     scoreScaled,
     success,
     completion,
+    // true for POST /api/content/progress: the learner's own browser reports
+    // these values, so they may move resume position and in-progress state
+    // only. They never complete (or un-complete) a section or the enrolment;
+    // legacy sections complete through /api/learning/sections/:id/progress,
+    // TinCan through gated xAPI statements, quizzes through the quiz pass.
+    clientReported = false,
 }) {
-    const user = await resolveUser(userKey);
+    const user = await resolveUser(userId);
     const courseId = await resolveCourseId(contentId, sectionId);
     if (!user || !courseId) {
         return { row: null, reason: !user ? 'USER_NOT_FOUND' : 'COURSE_NOT_FOUND', meta: null };
@@ -307,7 +288,10 @@ async function upsertLearningProgress({
 
     const prevStatus = String(existing?.status || '').toLowerCase();
     const prevProgress = clampPercent(existing?.progressPercent);
-    const incomingStatus = mapIncomingStatusToProgressStatus(status || existing?.status);
+    const mappedIncomingStatus = mapIncomingStatusToProgressStatus(status || existing?.status);
+    const incomingStatus = clientReported && ['completed', 'failed'].includes(mappedIncomingStatus)
+        ? 'in_progress'
+        : mappedIncomingStatus;
     const safeProgress = clampPercent(progress, prevProgress);
     
     // Only update currentTime/duration if explicitly provided (not undefined/null)
@@ -342,7 +326,7 @@ async function upsertLearningProgress({
     const hasExplicitCompletionSignal = incomingStatus === 'completed';
     const shouldCompleteByInput = !hasExplicitFailureSignal && hasExplicitCompletionSignal;
     const isAlreadyCompleted = prevStatus === 'completed';
-    const shouldKeepCompleted = isAlreadyCompleted && !hasExplicitFailureSignal && !incomingIndicatesInProgress;
+    const shouldKeepCompleted = isAlreadyCompleted && (clientReported || (!hasExplicitFailureSignal && !incomingIndicatesInProgress));
     const nextStatus = shouldKeepCompleted
         ? 'completed'
         : hasExplicitFailureSignal
@@ -357,7 +341,9 @@ async function upsertLearningProgress({
     const nextDuration = Math.max(clampNonNegative(existing?.duration), safeDuration);
     const resolvedCompletion = nextStatus === 'completed'
         ? true
-        : explicitCompletion === false
+        : clientReported
+            ? (typeof existing?.completion === 'boolean' ? existing.completion : null)
+            : explicitCompletion === false
             ? false
             : (typeof existing?.completion === 'boolean' ? existing.completion : null);
 
@@ -371,8 +357,10 @@ async function upsertLearningProgress({
         duration: nextDuration,
         scoreRaw: safeScoreRaw,
         scoreScaled: safeScoreScaled,
-        success: resolvedSuccess,
-        completion: resolvedCompletion,
+        // NOT NULL columns: a missing flag is false, never null (a null made
+        // Prisma reject the create of a first progress row).
+        success: resolvedSuccess ?? false,
+        completion: resolvedCompletion ?? false,
     };
 
     const row = existing
@@ -455,9 +443,15 @@ async function upsertLearningProgress({
         && !hasExplicitFailureSignal
         && !incomingIndicatesInProgress;
     const shouldBeCompletedAfterUpdate = nextStatus === 'completed' || shouldPreserveEnrollmentCompleted;
-    const transitionedToCompleted = !wasEnrollmentCompleted && shouldBeCompletedAfterUpdate;
+    const transitionedToCompleted = !clientReported && !wasEnrollmentCompleted && shouldBeCompletedAfterUpdate;
 
-    if (shouldBeCompletedAfterUpdate) {
+    if (clientReported) {
+        // Activity only: no enrolment progress, completion or downgrade.
+        if (String(enrollment.status || '').toLowerCase() === 'enrolled') {
+            enrollmentUpdate.status = 'in_progress';
+            if (!enrollment.startedAt) enrollmentUpdate.startedAt = now;
+        }
+    } else if (shouldBeCompletedAfterUpdate) {
         enrollmentUpdate.status = 'completed';
         enrollmentUpdate.progressPercent = 100;
         if (!enrollment.completedAt) enrollmentUpdate.completedAt = now;
@@ -500,12 +494,13 @@ async function upsertLearningProgress({
     };
 }
 
-async function listLearningProgress({ contentId, userKey, sectionId = null }) {
+async function listLearningProgress({ contentId, userId, sectionId = null }) {
     const where = {};
     const numericSectionId = Number(sectionId);
     const hasSectionFilter = Number.isInteger(numericSectionId) && numericSectionId > 0;
-    const user = await resolveUser(userKey);
-    if (userKey && !user) return [];
+    // Always one learner: no user id means nothing, never "everyone".
+    const user = await resolveUser(userId);
+    if (!user) return [];
 
     if (user) {
         const courseId = await resolveCourseId(contentId, sectionId);
@@ -566,6 +561,7 @@ async function listLearningProgress({ contentId, userKey, sectionId = null }) {
 async function createXapiStatement({
     statementId,
     actorKey,
+    userId,
     verbId,
     objectId,
     payloadJson,
@@ -573,7 +569,7 @@ async function createXapiStatement({
     sectionId,
     timestamp,
 }) {
-    const user = await resolveUser(actorKey);
+    const user = await resolveUser(userId);
     const courseId = await resolveCourseId(contentId, sectionId);
     const enrollment = user && courseId ? await resolveEnrollment(user.id, courseId) : null;
     if (!user || !courseId || !enrollment?.id) {
@@ -699,9 +695,12 @@ function matchesActor(statement, actorFilter = '') {
     return mbox.includes(filter) || name.includes(filter);
 }
 
-async function listXapiStatements({ contentId, actor, verb, limit = 100 }) {
+async function listXapiStatements({ contentId, actor, actorUserId = null, verb, limit = 100 }) {
     const safeLimit = Math.max(1, Number(limit) || 100);
     const where = {};
+    // Learners: their own statements by actor id (the text filter below is a
+    // substring match and an empty one matched everyone).
+    if (actorUserId !== null) where.actorId = BigInt(actorUserId);
 
     if (contentId) {
         where.objectId = { contains: String(contentId) };

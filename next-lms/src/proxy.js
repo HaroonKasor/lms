@@ -5,24 +5,37 @@ import {
     verifySessionToken,
 } from './lib/session';
 import { takeRateLimitToken } from './lib/server/rate-limit';
+import { shadowCompare } from './lib/rbac/shadow';
+import { getTrustedRequestIp } from './lib/request-ip';
+import { isTinCanEnabled } from './lib/tincan/feature-flag';
+import {
+    isMaintenanceExemptPath,
+    isMaintenanceModeEnabled,
+    maintenanceRetryAfterSeconds,
+} from './lib/maintenance';
 
 const AUTH_PAGES = ['/login', '/register'];
 const PUBLIC_API_PATHS = new Set([
     '/api/auth/login',
     '/api/auth/register',
-    '/api/auth/seed',
     '/api/auth/logout',
     '/api/auth/google/start',
     '/api/auth/google/callback',
     '/api/auth/forgot-password',
     '/api/auth/reset-password',
+    '/api/auth/verify-email',
+    '/api/auth/resend-verification',
     '/api/contact',
+    '/api/contact/topics',
+    '/api/course-finder',
     '/api/cookie-consent',
     '/api/newsletter/subscribe',
     '/api/health',
     '/api/auth/touch',
     // Protected by its own CRON_SECRET check inside the route.
     '/api/cron/enrollment-expiry-reminders',
+    '/api/cron/transcripts',
+    '/api/cron/purge-deleted-users',
 ]);
 const USER_PROTECTED_PREFIXES = [
     '/dashboard',
@@ -31,11 +44,14 @@ const USER_PROTECTED_PREFIXES = [
     '/my-notes',
     '/training-results',
     '/profile',
+    '/notifications',
+    '/certificates',
     '/learner-dashboard',
-    '/courses',
 ];
 const ADMIN_PREFIX = '/admin-dashboard';
 const API_ADMIN_PREFIX = '/api/admin';
+const MUST_CHANGE_PASSWORD_PAGE = '/profile/change-password';
+const MUST_CHANGE_PASSWORD_API = '/api/me/password';
 const INSTRUCTOR_ADMIN_ALLOW_PREFIXES = [
     '/admin-dashboard',
     '/admin-dashboard/learn/category',
@@ -46,10 +62,35 @@ const INSTRUCTOR_ADMIN_ALLOW_PREFIXES = [
     '/admin-dashboard/report/attempt-report',
     '/admin-dashboard/report/examination-score',
     '/admin-dashboard/report/certificate-report',
+    '/admin-dashboard/media',
+    '/admin-dashboard/builder',
+    '/admin-dashboard/e-publication',
+    '/admin-dashboard/question-bank',
 ];
 const INSTRUCTOR_ADMIN_ALLOW_API_PATHS = new Set([
     '/api/admin/stats',
+    // Read-only template list for instructors; the route keeps writes admin-only.
+    '/api/admin/certificate-templates',
 ]);
+// This non-admin endpoint is deliberately explicit: instructors may read
+// enrolments only because its handler scopes the query to courses they own.
+const INSTRUCTOR_OWN_ENROLLMENT_API_PATHS = new Set(['/api/enrollments']);
+const INSTRUCTOR_ADMIN_ALLOW_API_PREFIXES = [
+    '/api/admin/courses',
+    '/api/admin/media',
+    '/api/admin/questionnaires',
+    // Question bank: instructors manage only their own banks (checked in the routes).
+    '/api/admin/question-bank',
+    // Books and lesson packages (Phase 6): own-only checks live in the routes.
+    '/api/admin/books',
+    '/api/admin/lesson-packages',
+    // Phase 5 reports and dashboard: the handlers scope instructors to their own courses.
+    // /api/admin/health is NOT listed: it stays admin-only.
+    '/api/admin/reports',
+    '/api/admin/dashboard',
+    // Approve/reject in the instructor's own rounds; the route scopes by course owner.
+    '/api/admin/enrollments',
+];
 
 const API_RATE_LIMIT_AUTH = {
     windowMs: 10 * 60 * 1000,
@@ -60,27 +101,60 @@ const API_RATE_LIMIT_AUTH = {
 // cf-connecting-ip is client-settable unless the app is only reachable via Cloudflare,
 // so it is honoured only when TRUST_CF_CONNECTING_IP=true.
 function getRequestIp(request) {
-    if (String(process.env.TRUST_CF_CONNECTING_IP || '').trim().toLowerCase() === 'true') {
-        const cfIp = request.headers.get('cf-connecting-ip');
-        if (cfIp && cfIp.trim()) return cfIp.trim();
+    return getTrustedRequestIp(request);
+}
+
+// Normalize only for access-control comparisons.  Routing still receives the
+// original URL, but encoded separators/case/repeated slashes cannot evade the
+// parked TinCan feature gate.
+export function normalizeTinCanPath(pathname) {
+    let normalized = String(pathname || '');
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+            const decoded = decodeURIComponent(normalized);
+            if (decoded === normalized) break;
+            normalized = decoded;
+        } catch {
+            break;
+        }
     }
-    const forwarded = request.headers.get('x-forwarded-for');
-    if (forwarded) {
-        const first = forwarded.split(',')[0]?.trim();
-        if (first) return first;
-    }
-    const realIp = request.headers.get('x-real-ip');
-    if (realIp) return realIp.trim();
-    return 'unknown';
+    normalized = normalized.replace(/\\/g, '/').replace(/\/{2,}/g, '/');
+    if (!normalized.startsWith('/')) normalized = `/${normalized}`;
+    if (normalized.length > 1) normalized = normalized.replace(/\/+$/, '');
+    return normalized.toLowerCase();
+}
+
+function isTinCanPath(pathname) {
+    const normalized = normalizeTinCanPath(pathname);
+    const prefixes = [
+        '/launch',
+        '/content',
+        '/admin-dashboard/content',
+        '/api/content/upload',
+        '/api/content/resolve',
+        '/api/xapi',
+    ];
+    return prefixes.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`));
 }
 
 // Anonymous read-only endpoints used by public pages.
 function isPublicApiRequest(request, pathname) {
     if (PUBLIC_API_PATHS.has(pathname)) return true;
+    if (/^\/api\/assessments\/[^/]+\/score$/.test(pathname)) return request.method === 'POST';
+    const isGetOrHead = request.method === 'GET' || request.method === 'HEAD';
+    if (isGetOrHead && (pathname === '/api/catalog/courses' || pathname === '/api/search'
+        || pathname === '/api/help/categories' || pathname === '/api/help/popular' || pathname === '/api/help/search'
+        || /^\/api\/help\/(?:categories|articles)\/[^/]+$/.test(pathname))) return true;
     if (request.method !== 'GET') return false;
     const params = request.nextUrl.searchParams;
     if (pathname === '/api/courses') return params.get('public') === 'true';
     if (pathname === '/api/course-reviews') return params.has('courseId');
+    if (/^\/api\/courses\/\d+$/.test(pathname)) return true;
+    if (pathname === '/api/paths' || /^\/api\/paths\/\d+$/.test(pathname)) return true;
+    if (/^\/api\/instructors\/\d+$/.test(pathname)) return true;
+    if (/^\/api\/assessments\/[^/]+$/.test(pathname)) return true;
+    if (/^\/api\/certificates\/verify\/[^/]+$/.test(pathname)) return true;
+    if (/^\/api\/media\/stream\/\d+$/.test(pathname)) return true;
     return false;
 }
 
@@ -92,11 +166,17 @@ function jsonError(status, message, extraHeaders = {}) {
     return response;
 }
 
+function maintenanceApiResponse(retryAfterSeconds) {
+    return NextResponse.json(
+        { error: { code: 'MAINTENANCE', message: 'The service is temporarily unavailable for maintenance.' } },
+        { status: 503, headers: { 'Retry-After': String(retryAfterSeconds) } },
+    );
+}
+
 function getApiRateLimitConfig(pathname) {
     if (
         pathname === '/api/auth/login'
         || pathname === '/api/auth/register'
-        || pathname === '/api/auth/seed'
         || pathname === '/api/auth/forgot-password'
         || pathname === '/api/auth/reset-password'
     ) {
@@ -109,9 +189,16 @@ function isProtectedUserPath(pathname) {
     return USER_PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
+function isProtectedCourseLearningPath(pathname) {
+    return /^\/courses\/[^/]+\/(?:learn|play|quiz|report|questionnaire|complete)(?:\/|$)/.test(pathname);
+}
+
 function loginRedirect(request) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
+    // Only `next` carries the original path + query; the original query
+    // must not leak onto /login itself (e.g. /login?tab=pending&next=…).
+    url.search = '';
     const nextPath = `${request.nextUrl.pathname}${request.nextUrl.search || ''}`;
     url.searchParams.set('next', nextPath);
     return NextResponse.redirect(url);
@@ -128,12 +215,34 @@ function isInstructorAllowedAdminPath(pathname) {
     });
 }
 
+function isInstructorAllowedAdminApiPath(pathname) {
+    return INSTRUCTOR_ADMIN_ALLOW_API_PATHS.has(pathname)
+        || INSTRUCTOR_ADMIN_ALLOW_API_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
 function noStoreResponse() {
     const response = NextResponse.next();
     response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
     response.headers.set('Pragma', 'no-cache');
     response.headers.set('Expires', '0');
     return response;
+}
+
+function mustChangePasswordResponse(request) {
+    return NextResponse.json(
+        { error: { code: 'MUST_CHANGE_PASSWORD', message: 'กรุณาเปลี่ยนรหัสผ่านก่อนใช้งานระบบ' } },
+        { status: 403 },
+    );
+}
+
+function mustChangePasswordRedirect(request) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = MUST_CHANGE_PASSWORD_PAGE;
+    destination.search = '';
+    // Preserve the complete same-origin destination for post-change return.
+    // The destination page applies postAuthNext validation before following it.
+    destination.searchParams.set('next', `${request.nextUrl.pathname}${request.nextUrl.search || ''}`);
+    return NextResponse.redirect(destination);
 }
 
 function resolveLegacyPhpRoute(request) {
@@ -183,8 +292,25 @@ function resolveLegacyPhpRoute(request) {
 }
 
 export async function proxy(request) {
-    const { pathname } = request.nextUrl;
+    const requestPathname = request.nextUrl.pathname;
+    const pathname = requestPathname.length > 1 ? requestPathname.replace(/\/+$/, '') : requestPathname;
     const isApiRequest = pathname === '/api' || pathname.startsWith('/api/');
+
+    // Query redirects from a server component can arrive after a streamed
+    // loading boundary. Normalize the old verification link before rendering.
+    if (pathname === '/verify' && request.method === 'GET') {
+        const code = String(request.nextUrl.searchParams.get('code') || '').trim();
+        if (/^[A-Za-z0-9_-]{16,128}$/.test(code)) {
+            const destination = request.nextUrl.clone();
+            destination.pathname = `/verify/${encodeURIComponent(code)}`;
+            destination.search = '';
+            return NextResponse.redirect(destination, 307);
+        }
+    }
+
+    if (!isTinCanEnabled() && isTinCanPath(pathname)) {
+        return new NextResponse(null, { status: 404 });
+    }
 
     const legacyRoute = resolveLegacyPhpRoute(request);
     if (legacyRoute !== null) {
@@ -212,6 +338,28 @@ export async function proxy(request) {
     const isAuthenticated = Boolean(session);
     const isAdmin = session?.role === 'admin';
 
+    // A token claim (rather than a database lookup in the proxy) makes the
+    // forced-change gate work consistently at the edge.  Password change
+    // reissues the token without this claim.
+    if (isAuthenticated && session?.mcp === 1) {
+        const passwordChangePage = pathname === MUST_CHANGE_PASSWORD_PAGE;
+        const permittedApi = pathname === MUST_CHANGE_PASSWORD_API || pathname === '/api/auth/logout' || pathname === '/api/auth/touch';
+        if (isApiRequest && !permittedApi) return mustChangePasswordResponse(request);
+        if (!isApiRequest && !passwordChangePage && pathname !== '/login') return mustChangePasswordRedirect(request);
+    }
+
+    if (isMaintenanceModeEnabled() && !isAdmin && !isMaintenanceExemptPath(pathname)) {
+        const retryAfterSeconds = maintenanceRetryAfterSeconds();
+        if (isApiRequest) return maintenanceApiResponse(retryAfterSeconds);
+        const destination = request.nextUrl.clone();
+        destination.pathname = '/maintenance';
+        destination.search = '';
+        return NextResponse.rewrite(destination, {
+            status: 503,
+            headers: { 'Retry-After': String(retryAfterSeconds) },
+        });
+    }
+
     if (isApiRequest) {
         if (request.method !== 'OPTIONS') {
             const rateConfig = getApiRateLimitConfig(pathname);
@@ -228,18 +376,27 @@ export async function proxy(request) {
             }
         }
 
+        // RBAC shadow mode (RBAC_SHADOW=1): log-only comparison, never a decision.
+        const shadow = (allowed) => shadowCompare({ layer: 'proxy', path: pathname, method: request.method, role: isAuthenticated ? session?.role : null, legacyAllowed: allowed });
         const isPublicApi = isPublicApiRequest(request, pathname);
         if (!isPublicApi && !isAuthenticated) {
+            shadow(false);
             return jsonError(401, 'Unauthorized');
         }
         if (pathname.startsWith(API_ADMIN_PREFIX) && !isAdmin) {
             const isInstructor = session?.role === 'instructor';
-            const instructorAllowedApi = isInstructor && INSTRUCTOR_ADMIN_ALLOW_API_PATHS.has(pathname);
+            const instructorAllowedApi = isInstructor && isInstructorAllowedAdminApiPath(pathname);
             if (!instructorAllowedApi) {
+                shadow(false);
                 return jsonError(403, 'Forbidden');
             }
         }
+        if (session?.role === 'instructor' && INSTRUCTOR_OWN_ENROLLMENT_API_PATHS.has(pathname) && request.method !== 'GET') {
+            shadow(false);
+            return jsonError(403, 'Forbidden');
+        }
 
+        shadow(true);
         return NextResponse.next();
     }
 
@@ -260,20 +417,25 @@ export async function proxy(request) {
     }
 
     if (pathname === ADMIN_PREFIX || pathname.startsWith(`${ADMIN_PREFIX}/`)) {
+        // RBAC shadow mode (RBAC_SHADOW=1): log-only comparison, never a decision.
+        const shadowPage = (allowed) => shadowCompare({ layer: 'page-proxy', path: pathname, method: 'GET', role: isAuthenticated ? session?.role : null, legacyAllowed: allowed });
         if (!isAuthenticated) {
+            shadowPage(false);
             return loginRedirect(request);
         }
         const isInstructor = session?.role === 'instructor';
         if (!isAdmin && !(isInstructor && isInstructorAllowedAdminPath(pathname))) {
+            shadowPage(false);
             const url = request.nextUrl.clone();
             url.pathname = '/dashboard';
             url.search = '';
             return NextResponse.redirect(url);
         }
+        shadowPage(true);
         return NextResponse.next();
     }
 
-    if (isProtectedUserPath(pathname) && !isAuthenticated) {
+    if ((isProtectedUserPath(pathname) || isProtectedCourseLearningPath(pathname)) && !isAuthenticated) {
         return loginRedirect(request);
     }
 
@@ -286,27 +448,6 @@ export async function proxy(request) {
 
 export const config = {
     matcher: [
-        '/api/:path*',
-        '/login',
-        '/register',
-        '/dashboard',
-        '/dashboard/:path*',
-        '/my-learning',
-        '/my-learning/:path*',
-        '/my-courses',
-        '/my-courses/:path*',
-        '/my-notes',
-        '/my-notes/:path*',
-        '/training-results',
-        '/training-results/:path*',
-        '/profile',
-        '/profile/:path*',
-        '/learner-dashboard',
-        '/learner-dashboard/:path*',
-        '/courses',
-        '/courses/:path*',
-        '/index.php',
-        '/admin-dashboard',
-        '/admin-dashboard/:path*',
+        '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|css|js|mjs|map|woff2?|ttf|eot|txt|xml|webmanifest)$).*)',
     ],
 };

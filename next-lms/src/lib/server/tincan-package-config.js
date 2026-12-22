@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { getTinCanContentPath, getTinCanStorageDir } from '@/lib/tincan/storage';
 
 const ASSESSMENT_NAME_REGEX = /quiz|test|exam|assessment|post[\s-_]?test|pre[\s-_]?test|แบบทดสอบ|ทดสอบ/i;
 
@@ -48,7 +49,7 @@ function resolveLaunchAbsolutePath(baseDir, launch) {
     const cleanPath = String(pathPart || '').replace(/^\/+/, '').replace(/^\.\//, '').trim();
     if (!cleanPath || /^https?:\/\//i.test(cleanPath)) return '';
     if (/^content\//i.test(cleanPath)) {
-        return path.resolve(path.join(process.cwd(), 'public'), cleanPath.replace(/^content\//i, 'content/'));
+        return path.resolve(getTinCanStorageDir(), cleanPath.replace(/^content\//i, ''));
     }
     return path.resolve(baseDir, cleanPath);
 }
@@ -446,8 +447,7 @@ function resolveSafeConfigLaunch(contentDir, launchValue) {
     const launchPath = resolveLaunchAbsolutePath(contentDir, normalizedLaunch);
     if (!launchPath || !fs.existsSync(launchPath)) return '';
 
-    const publicDir = path.join(process.cwd(), 'public');
-    const launchRel = path.relative(publicDir, launchPath).replace(/\\/g, '/');
+    const launchRel = getTinCanContentPath(launchPath);
     const { suffix } = splitLaunchTarget(normalizedLaunch);
     return `${launchRel}${suffix}`;
 }
@@ -505,7 +505,7 @@ export function hydrateContentWithConfig(content) {
     const contentId = String(content.id || '').trim();
     if (!contentId) return { content, changed: false };
 
-    const contentDir = path.join(process.cwd(), 'public', 'content', contentId);
+    const contentDir = path.join(getTinCanStorageDir(), contentId);
     if (!fs.existsSync(contentDir) || !fs.statSync(contentDir).isDirectory()) {
         return { content, changed: false };
     }

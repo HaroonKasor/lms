@@ -193,7 +193,7 @@ export type Course_departmentsGroupByOutputType = {
   _max: Course_departmentsMaxAggregateOutputType | null
 }
 
-type GetCourse_departmentsGroupByPayload<T extends course_departmentsGroupByArgs> = Prisma.PrismaPromise<
+export type GetCourse_departmentsGroupByPayload<T extends course_departmentsGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<Course_departmentsGroupByOutputType, T['by']> &
       {
@@ -1170,6 +1170,11 @@ export type course_departmentsFindManyArgs<ExtArgs extends runtime.Types.Extensi
    * Skip the first `n` course_departments.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of course_departments.
+   */
   distinct?: Prisma.Course_departmentsScalarFieldEnum | Prisma.Course_departmentsScalarFieldEnum[]
 }
 

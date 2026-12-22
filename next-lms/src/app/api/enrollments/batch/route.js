@@ -4,6 +4,9 @@ import { requireSession } from '@/lib/server/auth';
 import { readJsonBody } from '@/lib/server/request-validation';
 import { ensureDefaultOrganization, resolveUserId } from '@/lib/server/enterprise-context';
 import { getCourseCompatMaps, getSectionCompatMaps } from '@/lib/server/compat-db';
+import { batchEnrollRound } from '@/lib/server/batch-enroll';
+import { codedError } from '@/lib/server/api-errors';
+import { writeAdminAudit } from '@/lib/server/admin-audit';
 import {
     buildPrerequisiteBlockedMessage,
     resolvePrerequisiteCourses,
@@ -121,12 +124,43 @@ function getDisplayName(user) {
 
 export async function POST(request) {
     try {
-        const { response } = await requireSession(request, { requireAdmin: true });
+        const { session, response } = await requireSession(request, { requireAdmin: true, allowInstructor: true });
         if (response) return response;
 
         const organizationId = await ensureDefaultOrganization();
         const { data: body, response: invalidBodyResponse } = await readJsonBody(request);
         if (invalidBodyResponse) return invalidBodyResponse;
+
+        // Round batch (4c item 5): { courseId, cohortId, userKeys, dryRun } through the round rules.
+        if (body.cohortId !== undefined) {
+            try {
+                const result = await batchEnrollRound({
+                    session,
+                    organizationId,
+                    courseId: body.courseId,
+                    cohortId: body.cohortId,
+                    userKeys: body.userKeys,
+                    dryRun: body.dryRun ?? false,
+                });
+                if (!result.dryRun) {
+                    await writeAdminAudit({
+                        organizationId,
+                        actorUserId: session.uid,
+                        action: 'BATCH_ENROLL',
+                        entity: 'ENROLLMENT',
+                        entityId: result.cohortId,
+                        message: 'Batch enrolment into a round',
+                        details: { courseId: result.courseId, cohortId: result.cohortId, total: result.total, summary: result.summary },
+                    }).catch(() => console.error('[enrollments/batch] audit write failed'));
+                }
+                return NextResponse.json(result);
+            } catch (error) {
+                if (error?.status && error?.code) return codedError(error.status, error.code, error.message, error.field);
+                throw error;
+            }
+        }
+        // The legacy status batch below stays admin-only.
+        if (!session.isAdmin) return codedError(403, 'FORBIDDEN', 'เฉพาะผู้ดูแลระบบ');
 
         const courseId = Number(body?.courseId || 0);
         const rawKeys = Array.isArray(body?.userKeys) ? body.userKeys : [];

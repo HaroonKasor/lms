@@ -4,20 +4,8 @@ import { Prisma } from '@/generated/prisma-v2/client';
 export const AUTH_PROVIDER_GOOGLE = 'google';
 
 export async function ensureUserAuthIdentitiesTable() {
-    await prisma.$executeRaw`
-        CREATE TABLE IF NOT EXISTS user_auth_identities (
-            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-            user_id BIGINT UNSIGNED NOT NULL,
-            provider VARCHAR(32) NOT NULL,
-            provider_user_id VARCHAR(191) NOT NULL,
-            email_at_link VARCHAR(255) NULL,
-            linked_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            last_login_at DATETIME NULL,
-            UNIQUE KEY uq_user_auth_provider_user (provider, provider_user_id),
-            UNIQUE KEY uq_user_auth_user_provider (user_id, provider),
-            INDEX idx_user_auth_user_id (user_id)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-    `;
+    // No runtime DDL: user_auth_identities is created by the Prisma migrations (20261114001000_schema_managed_auth_tables).
+    return undefined;
 }
 
 function normalizeProvider(value) {
@@ -117,4 +105,12 @@ export async function getUserAuthProviderMapByUserIds(userIds = []) {
     }
 
     return map;
+}
+
+/** Removes one sign-in provider link for a user. Returns the number of rows removed. */
+export async function removeUserAuthIdentity({ userId, provider }) {
+    const id = Number(userId);
+    const normalizedProvider = normalizeProvider(provider);
+    if (!Number.isSafeInteger(id) || id <= 0 || !normalizedProvider) return 0;
+    return prisma.$executeRaw`DELETE FROM user_auth_identities WHERE user_id = ${id} AND provider = ${normalizedProvider}`;
 }

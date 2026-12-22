@@ -25,3 +25,9 @@ temp_update.js
 # Prevent leaking local env files into image context
 .env
 .env.*
+private/
+storage/
+.local-media/
+*.csv
+e2e/
+docs/testing/

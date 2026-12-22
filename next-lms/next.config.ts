@@ -3,7 +3,21 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
+  // Do not advertise the framework (P7-BUG-005, OWASP Secure Headers Project).
+  poweredByHeader: false,
+  env: {
+    NEXT_PUBLIC_TINCAN_ENABLED: (
+      ['1', 'true', 'yes', 'on'].includes(String(process.env.TINCAN_ENABLED || '').trim().toLowerCase())
+      && Boolean(String(process.env.TINCAN_CONTENT_ORIGIN || '').trim())
+    ) ? 'true' : 'false',
+  },
   async headers() {
+    // HSTS is meaningful only behind the production TLS terminator.  Keeping
+    // it out of local HTTP avoids a browser remembering an unusable policy.
+    const hsts = process.env.NODE_ENV === 'production'
+      ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]
+      : [];
+    const appCsp = "default-src 'self'; base-uri 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; img-src 'self' data: https:; connect-src 'self'; form-action 'self'; frame-src 'self' https://www.youtube.com https: blob:";
     return [
       // สำหรับหน้า launch (เล่น content/video)
       {
@@ -13,7 +27,8 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=*, microphone=*, gyroscope=*, accelerometer=*' },
           // ยอมให้ embed จากทุกแหล่ง
-          { key: 'Content-Security-Policy', value: "base-uri 'self'; frame-ancestors *; object-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://s.ytimg.com; frame-src 'self' https: blob:" },
+          { key: 'Content-Security-Policy', value: appCsp },
+          ...hsts,
         ],
       },
       // สำหรับหน้า learn (แบบฝึก/exercise)
@@ -23,7 +38,8 @@ const nextConfig: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=*, microphone=*, gyroscope=*, accelerometer=*' },
-          { key: 'Content-Security-Policy', value: "base-uri 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; frame-src 'self' https: blob:" },
+          { key: 'Content-Security-Policy', value: appCsp },
+          ...hsts,
         ],
       },
       // สำหรับ API
@@ -32,19 +48,40 @@ const nextConfig: NextConfig = {
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          ...hsts,
+        ],
+      },
+      // Uploaded TinCan packages must not share the application origin.
+      {
+        source: '/content/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: "sandbox allow-scripts allow-forms allow-popups allow-downloads; frame-ancestors 'self'; object-src 'none'; base-uri 'none'" },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
+          ...hsts,
         ],
       },
       // สำหรับ routes อื่น ๆ (default)
       {
-        source: '/(.*)',
+        source: '/:path((?!content(?:/|$)).*)',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-          { key: 'Content-Security-Policy', value: "base-uri 'self'; frame-ancestors 'self'; object-src 'none'" },
+          { key: 'Content-Security-Policy', value: appCsp },
+          ...hsts,
         ],
       },
+    ];
+  },
+  // Phase 7 clean-up: superseded routes answer a permanent (308) redirect.
+  async redirects() {
+    return [
+      // The old course list (no page guard) — replaced by the new course admin.
+      { source: '/admin-dashboard/learn/course/legacy', destination: '/admin-dashboard/learn/course', permanent: true },
     ];
   },
   turbopack: {
@@ -57,7 +94,7 @@ const nextConfig: NextConfig = {
     // Large LMS packages are uploaded via multipart/form-data on API routes.
     // Next.js proxies request bodies through middleware and defaults to ~10MB.
     // Raise this limit so TinCan/iSpring zip uploads do not fail at 10MB.
-    proxyClientMaxBodySize: '100mb',
+    proxyClientMaxBodySize: '210mb',
   },
 };
 

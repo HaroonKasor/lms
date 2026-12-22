@@ -4,22 +4,39 @@ import { ensureDefaultOrganization } from '@/lib/server/enterprise-context';
 import { readJsonBody } from '@/lib/server/request-validation';
 import { listAdminAuditLogs, writeAdminAudit } from '@/lib/server/admin-audit';
 import { canAccessAdminAudit } from '@/lib/server/admin-audit-access';
+import { codedError, parsePositiveInt } from '@/lib/server/api-errors';
 
 export async function GET(request) {
     try {
         const { session, response } = await requireSession(request, { requireAdmin: true });
         if (response) return response;
         if (!canAccessAdminAudit(session)) {
-            return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+            return codedError(403, 'FORBIDDEN', 'ไม่มีสิทธิ์เข้าถึงบันทึกการใช้งาน');
         }
 
         const organizationId = await ensureDefaultOrganization();
         const { searchParams } = new URL(request.url);
-        const limit = Number(searchParams.get('limit') || 50);
-        const page = Number(searchParams.get('page') || 1);
+        // Same paging contract as the other admin lists (QA round 5 R5-5): integers
+        // only, page 1–10000, page size 1–200 as `limit` or `pageSize`; else 400.
+        const sizeRaw = searchParams.get('pageSize') ?? searchParams.get('limit');
+        const sizeParam = parsePositiveInt(sizeRaw, { fallback: 50, max: 200, field: searchParams.has('pageSize') ? 'pageSize' : 'limit' });
+        const pageParam = parsePositiveInt(searchParams.get('page'), { fallback: 1, max: 10000 });
+        if (sizeParam.error || pageParam.error) return codedError(400, 'INVALID_PAGINATION', 'รูปแบบหน้าข้อมูลไม่ถูกต้อง', sizeParam.error || pageParam.error);
+        const limit = sizeParam.value;
+        const page = pageParam.value;
         const action = String(searchParams.get('action') || '');
         const entity = String(searchParams.get('entity') || '');
         const search = String(searchParams.get('search') || '');
+        const fromRaw = String(searchParams.get('from') || '');
+        const untilRaw = String(searchParams.get('until') || '');
+        const parseDay = (value, end = false) => {
+            if (!value) return null;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+            const date = new Date(`${value}T${end ? '23:59:59.999' : '00:00:00.000'}Z`);
+            return Number.isNaN(date.getTime()) ? undefined : date;
+        };
+        const from = parseDay(fromRaw); const until = parseDay(untilRaw, true);
+        if (from === undefined || until === undefined || (from && until && from > until) || (from && until && until - from > 366 * 24 * 60 * 60 * 1000)) return codedError(400, 'INVALID_DATE_RANGE', 'ช่วงวันที่ไม่ถูกต้อง');
 
         const result = await listAdminAuditLogs({
             organizationId,
@@ -28,11 +45,22 @@ export async function GET(request) {
             action,
             entity,
             search,
+            from,
+            until,
         });
-        return NextResponse.json(result);
+        return NextResponse.json({
+            items: result.items,
+            total: result.totalCount,
+            page: result.page,
+            pageSize: result.limit,
+            facets: {},
+            // Compatibility aliases for the existing operations screen.
+            totalCount: result.totalCount,
+            limit: result.limit,
+        });
     } catch (err) {
         console.error('[admin/audit/GET] failed', err);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        return codedError(500, 'AUDIT_READ_FAILED', 'ไม่สามารถอ่านบันทึกการใช้งานได้');
     }
 }
 

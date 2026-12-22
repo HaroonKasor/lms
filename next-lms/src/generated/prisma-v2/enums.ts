@@ -9,6 +9,15 @@
 * 🟢 You can import this file directly.
 */
 
+export const CookieConsentChoice = {
+  all: 'all',
+  essential: 'essential',
+  custom: 'custom'
+} as const
+
+export type CookieConsentChoice = (typeof CookieConsentChoice)[keyof typeof CookieConsentChoice]
+
+
 export const learning_assets_asset_type = {
   video: 'video',
   audio: 'audio',
@@ -77,7 +86,8 @@ export const users_status = {
   active: 'active',
   inactive: 'inactive',
   suspended: 'suspended',
-  pending: 'pending'
+  pending: 'pending',
+  closed: 'closed'
 } as const
 
 export type users_status = (typeof users_status)[keyof typeof users_status]
@@ -97,7 +107,10 @@ export const enrollments_status = {
   in_progress: 'in_progress',
   completed: 'completed',
   dropped: 'dropped',
-  cancelled: 'cancelled'
+  cancelled: 'cancelled',
+  pending: 'pending',
+  rejected: 'rejected',
+  suspended: 'suspended'
 } as const
 
 export type enrollments_status = (typeof enrollments_status)[keyof typeof enrollments_status]
@@ -134,6 +147,25 @@ export const learning_paths_status = {
 export type learning_paths_status = (typeof learning_paths_status)[keyof typeof learning_paths_status]
 
 
+export const contact_message_topic = {
+  general: 'general',
+  organization: 'organization',
+  technical: 'technical',
+  certificate: 'certificate',
+  pdpa: 'pdpa'
+} as const
+
+export type contact_message_topic = (typeof contact_message_topic)[keyof typeof contact_message_topic]
+
+
+export const contact_message_status = {
+  new: 'new',
+  handled: 'handled'
+} as const
+
+export type contact_message_status = (typeof contact_message_status)[keyof typeof contact_message_status]
+
+
 export const quizzes_status = {
   draft: 'draft',
   published: 'published',
@@ -162,6 +194,22 @@ export const courses_level = {
 export type courses_level = (typeof courses_level)[keyof typeof courses_level]
 
 
+export const assessment_status = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED',
+  ARCHIVED: 'ARCHIVED'
+} as const
+
+export type assessment_status = (typeof assessment_status)[keyof typeof assessment_status]
+
+
+export const assessment_question_type = {
+  SINGLE_CHOICE: 'SINGLE_CHOICE'
+} as const
+
+export type assessment_question_type = (typeof assessment_question_type)[keyof typeof assessment_question_type]
+
+
 export const courses_publish_status = {
   draft: 'draft',
   review: 'review',
@@ -188,3 +236,202 @@ export const courses_certificate_mode = {
 } as const
 
 export type courses_certificate_mode = (typeof courses_certificate_mode)[keyof typeof courses_certificate_mode]
+
+
+export const media_item_type = {
+  YOUTUBE: 'YOUTUBE',
+  MP4: 'MP4'
+} as const
+
+export type media_item_type = (typeof media_item_type)[keyof typeof media_item_type]
+
+
+export const transcript_source = {
+  YOUTUBE: 'YOUTUBE',
+  AI: 'AI'
+} as const
+
+export type transcript_source = (typeof transcript_source)[keyof typeof transcript_source]
+
+
+export const transcript_status = {
+  QUEUED: 'QUEUED',
+  PROCESSING: 'PROCESSING',
+  DONE: 'DONE',
+  FAILED: 'FAILED'
+} as const
+
+export type transcript_status = (typeof transcript_status)[keyof typeof transcript_status]
+
+
+export const media_course_seek_policy = {
+  FREE: 'FREE',
+  NO_SKIP_UNWATCHED: 'NO_SKIP_UNWATCHED'
+} as const
+
+export type media_course_seek_policy = (typeof media_course_seek_policy)[keyof typeof media_course_seek_policy]
+
+
+export const media_course_completion_mode = {
+  ALL_ITEMS: 'ALL_ITEMS',
+  PERCENT: 'PERCENT'
+} as const
+
+export type media_course_completion_mode = (typeof media_course_completion_mode)[keyof typeof media_course_completion_mode]
+
+
+export const course_authoring_type = {
+  MEDIA: 'MEDIA',
+  EXAM: 'EXAM',
+  CLASSROOM: 'CLASSROOM',
+  TINCAN: 'TINCAN'
+} as const
+
+export type course_authoring_type = (typeof course_authoring_type)[keyof typeof course_authoring_type]
+
+
+export const course_authoring_status = {
+  active: 'active',
+  inactive: 'inactive'
+} as const
+
+export type course_authoring_status = (typeof course_authoring_status)[keyof typeof course_authoring_status]
+
+
+export const course_authoring_visibility = {
+  public: 'public',
+  hidden: 'hidden'
+} as const
+
+export type course_authoring_visibility = (typeof course_authoring_visibility)[keyof typeof course_authoring_visibility]
+
+
+export const course_authoring_approval = {
+  auto: 'auto',
+  admin: 'admin'
+} as const
+
+export type course_authoring_approval = (typeof course_authoring_approval)[keyof typeof course_authoring_approval]
+
+
+export const course_authoring_certificate = {
+  issue: 'issue',
+  none: 'none'
+} as const
+
+export type course_authoring_certificate = (typeof course_authoring_certificate)[keyof typeof course_authoring_certificate]
+
+
+export const certificate_request_status = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected'
+} as const
+
+export type certificate_request_status = (typeof certificate_request_status)[keyof typeof certificate_request_status]
+
+
+export const questionnaire_question_type = {
+  SCALE: 'SCALE',
+  CHOICE: 'CHOICE',
+  TEXT: 'TEXT'
+} as const
+
+export type questionnaire_question_type = (typeof questionnaire_question_type)[keyof typeof questionnaire_question_type]
+
+
+export const book_visibility = {
+  public_learners: 'public_learners',
+  course_only: 'course_only',
+  hidden: 'hidden'
+} as const
+
+export type book_visibility = (typeof book_visibility)[keyof typeof book_visibility]
+
+
+export const book_status = {
+  draft: 'draft',
+  published: 'published'
+} as const
+
+export type book_status = (typeof book_status)[keyof typeof book_status]
+
+
+export const lesson_package_status = {
+  draft: 'draft',
+  published: 'published'
+} as const
+
+export type lesson_package_status = (typeof lesson_package_status)[keyof typeof lesson_package_status]
+
+
+export const lesson_page_type = {
+  content: 'content',
+  quiz: 'quiz'
+} as const
+
+export type lesson_page_type = (typeof lesson_page_type)[keyof typeof lesson_page_type]
+
+
+export const lesson_quiz_type = {
+  single: 'single',
+  multi: 'multi',
+  truefalse: 'truefalse'
+} as const
+
+export type lesson_quiz_type = (typeof lesson_quiz_type)[keyof typeof lesson_quiz_type]
+
+
+export const bank_question_type = {
+  single_choice: 'single_choice',
+  multiple_choice: 'multiple_choice',
+  true_false: 'true_false',
+  fill_blank: 'fill_blank',
+  matching: 'matching'
+} as const
+
+export type bank_question_type = (typeof bank_question_type)[keyof typeof bank_question_type]
+
+
+export const bank_question_difficulty = {
+  easy: 'easy',
+  medium: 'medium',
+  hard: 'hard'
+} as const
+
+export type bank_question_difficulty = (typeof bank_question_difficulty)[keyof typeof bank_question_difficulty]
+
+
+export const bank_status = {
+  active: 'active',
+  archived: 'archived'
+} as const
+
+export type bank_status = (typeof bank_status)[keyof typeof bank_status]
+
+
+export const quiz_review_mode = {
+  none: 'none',
+  score: 'score',
+  answers: 'answers'
+} as const
+
+export type quiz_review_mode = (typeof quiz_review_mode)[keyof typeof quiz_review_mode]
+
+
+export const newsletter_subscribers_status = {
+  active: 'active',
+  unsubscribed: 'unsubscribed'
+} as const
+
+export type newsletter_subscribers_status = (typeof newsletter_subscribers_status)[keyof typeof newsletter_subscribers_status]
+
+
+export const rbac_level = {
+  off: 'off',
+  view: 'view',
+  manage_own: 'manage_own',
+  manage_all: 'manage_all'
+} as const
+
+export type rbac_level = (typeof rbac_level)[keyof typeof rbac_level]
