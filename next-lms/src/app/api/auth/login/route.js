@@ -3,7 +3,7 @@ import prisma from '@/lib/prisma';
 import { verifyPassword } from '@/lib/password';
 import {
     createSessionToken,
-    getCandidateCookieDomains,
+    appendScopedCookie,
     getLogoutMarkerCookieOptions,
     getSessionCookieOptions,
     LOGOUT_MARKER_COOKIE_NAME,
@@ -12,8 +12,8 @@ import {
     SESSION_TTL_SECONDS,
 } from '@/lib/session';
 import { getRequestIp } from '@/lib/server/auth';
-import { accountLimiterIp } from '@/lib/request-ip';
-import { clearRateLimitKey, takeRateLimitToken } from '@/lib/server/rate-limit';
+import { accountLimiterIp, loginLimiterIp } from '@/lib/request-ip';
+import { takeRateLimitToken } from '@/lib/server/rate-limit';
 import { readJsonBody } from '@/lib/server/request-validation';
 import {
     ensureDefaultOrganization,
@@ -23,94 +23,143 @@ import {
 } from '@/lib/server/enterprise-context';
 import { codedError } from '@/lib/server/api-errors';
 import { recordLoginEvent } from '@/lib/server/login-events';
-import { checkLoginBackoff, clearLoginFailures, recordLoginFailure } from '@/lib/server/login-backoff';
+import { clearLoginFailures, clearLoginRateLimitKey, loginAccountKey, reserveLoginAttempt, trackLoginRateLimitKey } from '@/lib/server/login-backoff';
 
 const LOGIN_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const LOGIN_MAX_ATTEMPTS = 10;
-const INVALID_CREDENTIALS_MESSAGE = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+const CLIENT_LOGIN_RATE = { windowMs: 60_000, maxAttempts: 30, refundable: true };
+const MAX_PASSWORD_CHECKS_IN_FLIGHT = 8;
+const PASSWORD_CHECK_WAIT_MS = 1500;
+const MAX_WAITING_PASSWORD_CHECKS = 128;
+let passwordChecksInFlight = 0;
+const passwordCheckWaiters = new Set();
+const INVALID_CREDENTIALS_MESSAGE = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง หากลองหลายครั้งแล้ว กรุณารอสักครู่ หรือใช้ “ลืมรหัสผ่าน”';
+
+function acquirePasswordCheck() {
+    if (passwordChecksInFlight < MAX_PASSWORD_CHECKS_IN_FLIGHT) {
+        passwordChecksInFlight += 1;
+        return true;
+    }
+    if (passwordCheckWaiters.size >= MAX_WAITING_PASSWORD_CHECKS) return false;
+    return new Promise((resolve) => {
+        const enter = () => {
+            clearTimeout(timeout);
+            resolve(true);
+        };
+        const timeout = setTimeout(() => {
+            passwordCheckWaiters.delete(enter);
+            resolve(false);
+        }, PASSWORD_CHECK_WAIT_MS);
+        passwordCheckWaiters.add(enter);
+    });
+}
+
+function releasePasswordCheck() {
+    const next = passwordCheckWaiters.values().next().value;
+    if (next) {
+        passwordCheckWaiters.delete(next);
+        next();
+    } else {
+        passwordChecksInFlight -= 1;
+    }
+}
 
 function invalidCredentials() {
     return codedError(401, 'INVALID_CREDENTIALS', INVALID_CREDENTIALS_MESSAGE);
 }
 
-function clearLogoutMarkerCookie(response, request) {
-    const base = {
-        ...getLogoutMarkerCookieOptions(0),
-        maxAge: 0,
-        expires: new Date(0),
-    };
-
-    response.cookies.set(LOGOUT_MARKER_COOKIE_NAME, '', {
-        ...base,
-        domain: undefined,
+function rateLimited(retryAfterSeconds) {
+    return codedError(429, 'RATE_LIMITED', 'มีการเข้าสู่ระบบจากเครือข่ายนี้จำนวนมาก กรุณารอสักครู่', null, {
+        'Retry-After': String(retryAfterSeconds),
     });
-
-    const domains = getCandidateCookieDomains(request);
-    for (const domain of domains) {
-        response.cookies.set(LOGOUT_MARKER_COOKIE_NAME, '', {
-            ...base,
-            domain,
-        });
-    }
 }
 
 /**
  * POST /api/auth/login - Login a user
  */
 export async function POST(request) {
+    let finishAttempt;
+    let refundClientAttempt;
+    let failed = false;
     try {
         const { data: body, response: invalidBodyResponse } = await readJsonBody(request);
         if (invalidBodyResponse) return invalidBodyResponse.status === 413 ? invalidBodyResponse : codedError(invalidBodyResponse.status, 'INVALID_JSON', 'รูปแบบข้อมูลที่ส่งมาไม่ถูกต้อง');
         const { rememberMe } = body;
         const username = typeof body.username === 'string' ? body.username.trim() : '';
         const password = typeof body.password === 'string' ? body.password : '';
-        const normalizedUsername = String(username || '').trim().toLowerCase();
-        const ip = getRequestIp(request);
-        // An unvouched address keys by the account alone (security review M1).
-        const limiterKey = `login:${accountLimiterIp(ip)}:${normalizedUsername || 'unknown'}`;
-
-        const rate = takeRateLimitToken({
-            key: limiterKey,
-            windowMs: LOGIN_WINDOW_MS,
-            maxAttempts: LOGIN_MAX_ATTEMPTS,
-        });
-        if (!rate.allowed) {
-            return codedError(429, 'RATE_LIMITED', 'เข้าสู่ระบบผิดหลายครั้งเกินไป กรุณาลองใหม่ภายหลัง', null, { 'Retry-After': String(rate.retryAfterSeconds) });
-        }
-
         if (!username || !password || username.length > 255 || password.length > 1024) {
             return codedError(400, 'CREDENTIALS_REQUIRED', 'กรอกชื่อผู้ใช้หรืออีเมล และรหัสผ่าน');
         }
-        // Per-account back-off, whatever the client address (security review M1).
-        const backoff = checkLoginBackoff(normalizedUsername);
-        if (!backoff.allowed) {
-            return codedError(429, 'LOGIN_BACKOFF', 'เข้าสู่ระบบผิดหลายครั้ง กรุณารอสักครู่แล้วลองใหม่', null, { 'Retry-After': String(backoff.retryAfterSeconds) });
-        }
 
-        const organizationId = await ensureDefaultOrganization();
-        const user = await prisma.user.findFirst({
+        const clientIp = getRequestIp(request);
+        const clientRate = takeRateLimitToken({ key: 'login-ip:' + loginLimiterIp(clientIp), ...CLIENT_LOGIN_RATE });
+        if (!clientRate.allowed) return rateLimited(clientRate.retryAfterSeconds);
+        refundClientAttempt = clientRate.refund;
+
+        const account = await prisma.user.findFirst({
             where: {
                 OR: [{ username }, { email: username }],
-                status: 'active',
+                AND: [{
+                    OR: [
+                        { status: 'active' },
+                        { status: { in: ['closed', 'suspended', 'inactive'] }, deletedAt: null },
+                    ],
+                }],
             },
-            include: { profile: true },
+            // Prefer an active match if one account's username is another's
+            // email. The MySQL status enum orders active first.
+            orderBy: { status: 'asc' },
+            select: {
+                id: true,
+                username: true,
+                email: true,
+                passwordHash: true,
+                status: true,
+                purgedAt: true,
+                emailVerified: true,
+                tokenVersion: true,
+                mustChangePassword: true,
+                profile: { select: { firstName: true, lastName: true, avatarUrl: true } },
+            },
         });
+        const user = account?.status === 'active' ? account : null;
+        const closed = user ? null : account;
 
-        if (!user) {
-            // A closed account is only named as closed to someone who knows
-            // its password; anyone else gets the generic answer, so the
-            // status of an account cannot be probed with a guessed password.
-            const closed = await prisma.user.findFirst({ where: { OR: [{ username }, { email: username }], status: { in: ['closed', 'suspended', 'inactive'] }, deletedAt: null }, select: { purgedAt: true, passwordHash: true } });
-            if (closed && !closed.purgedAt && closed.passwordHash && await verifyPassword(password, closed.passwordHash)) {
-                return codedError(403, 'ACCOUNT_CLOSED', 'บัญชีนี้ถูกปิดแล้ว หากต้องการเปิดใช้อีกครั้ง กรุณาติดต่อผู้ดูแลระบบ');
+
+        const accountKey = loginAccountKey(username, account?.id);
+        const limiterKey = ['login', loginLimiterIp(accountLimiterIp(clientIp)), accountKey].join(':');
+        const closedHash = closed && !closed.purgedAt ? closed.passwordHash : null;
+        // Real and dummy comparisons share the same process-wide queue.
+        if (!await acquirePasswordCheck()) return rateLimited(1);
+        let matches;
+        try {
+            const rate = takeRateLimitToken({
+                key: limiterKey,
+                windowMs: LOGIN_WINDOW_MS,
+                maxAttempts: LOGIN_MAX_ATTEMPTS,
+            });
+            trackLoginRateLimitKey(accountKey, limiterKey);
+            const backoff = rate.allowed && reserveLoginAttempt(accountKey);
+            finishAttempt = backoff?.finish;
+
+            // Blocked, unknown and purged accounts do one dummy comparison.
+            matches = await verifyPassword(password, backoff?.allowed ? user?.passwordHash ?? closedHash : null);
+            if (!backoff?.allowed) {
+                failed = true;
+                return invalidCredentials();
             }
-            recordLoginFailure(normalizedUsername);
-            return invalidCredentials();
+        } finally {
+            releasePasswordCheck();
         }
-
-        const isValidPassword = await verifyPassword(password, user.passwordHash);
-        if (!isValidPassword) {
-            recordLoginFailure(normalizedUsername);
+        if (matches && (user || closedHash)) {
+            refundClientAttempt?.();
+            refundClientAttempt = undefined;
+        }
+        if (closedHash && matches) {
+            return codedError(403, 'ACCOUNT_CLOSED', 'บัญชีนี้ถูกปิดแล้ว หากต้องการเปิดใช้อีกครั้ง กรุณาติดต่อผู้ดูแลระบบ');
+        }
+        if (!user || !matches) {
+            failed = true;
             return invalidCredentials();
         }
 
@@ -118,6 +167,7 @@ export async function POST(request) {
             return codedError(403, 'EMAIL_NOT_VERIFIED', 'กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ');
         }
 
+        const organizationId = await ensureDefaultOrganization();
         await prisma.user.update({
             where: { id: user.id },
             data: { lastLoginAt: new Date() },
@@ -157,12 +207,18 @@ export async function POST(request) {
             sessionToken,
             shouldRemember ? getSessionCookieOptions(ttlSeconds) : getSessionCookieOptions(null)
         );
-        clearLogoutMarkerCookie(response, request);
-        clearRateLimitKey(limiterKey);
-        clearLoginFailures(normalizedUsername);
+        appendScopedCookie(response.headers, request, LOGOUT_MARKER_COOKIE_NAME, '', {
+            ...getLogoutMarkerCookieOptions(0),
+            expires: new Date(0),
+        });
+        clearLoginRateLimitKey(limiterKey);
+        clearLoginFailures(accountKey);
         return response;
-    } catch (err) {
+    } catch {
         console.error('[auth/login] failed');
         return codedError(500, 'INTERNAL_ERROR', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง');
+    } finally {
+        finishAttempt?.(failed);
+        if (!failed) refundClientAttempt?.();
     }
 }

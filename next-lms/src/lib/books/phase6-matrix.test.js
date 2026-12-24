@@ -1,3 +1,5 @@
+/** @jest-environment node */
+
 jest.mock('@/lib/prisma', () => ({ __esModule: true, default: {} }));
 jest.mock('@/generated/prisma-v2/client', () => ({ Prisma: { DbNull: 'DbNull' } }));
 jest.mock('@/lib/server/compat-db', () => ({ getCourseCompatMaps: jest.fn(async () => ({ autoApproveByCourseId: {} })), getSectionCompatMaps: jest.fn(async () => ({ sectionSettingsBySectionId: {} })) }));
@@ -19,6 +21,7 @@ const people = {
 };
 const bookDb = (enrolled) => ({
   bookCourse: { findMany: jest.fn(async () => [{ courseId: 2 }]) },
+  section: { findMany: jest.fn(async () => []) },
   enrollment: { findFirst: jest.fn(async () => enrolled ? { id: 1, userId: 2, courseId: 2, status: 'in_progress', learningStartAt: null, learningEndAt: null, cohorts: null } : null) },
 });
 const expectedBook = (who, visibility) => who === 'admin' || who === 'owner_instructor' || (visibility === 'public_learners' && ['learner_not_enrolled', 'enrolled'].includes(who)) || (who === 'enrolled' && visibility === 'course_only');
@@ -84,4 +87,13 @@ test('publishing increments the version while progress is preserved and clamped 
 test('every Phase 6 admin mutation writes exactly one audit record', () => {
   const routes = ['src/app/api/admin/books/route.js', 'src/app/api/admin/books/[id]/route.js', 'src/app/api/admin/books/[id]/courses/route.js', 'src/app/api/admin/books/[id]/hide/route.js', 'src/app/api/admin/books/[id]/publish/route.js', 'src/app/api/admin/books/[id]/upload/route.js', 'src/app/api/admin/lesson-packages/route.js', 'src/app/api/admin/lesson-packages/[id]/route.js', 'src/app/api/admin/lesson-packages/[id]/images/route.js', 'src/app/api/admin/lesson-packages/[id]/pages/route.js', 'src/app/api/admin/lesson-packages/[id]/pages/[pageId]/route.js', 'src/app/api/admin/lesson-packages/[id]/publish/route.js', 'src/app/api/admin/lesson-packages/[id]/reorder/route.js'];
   for (const route of routes) expect(fs.readFileSync(path.join(process.cwd(), route), 'utf8')).toMatch(/auditBook|writeAdminAudit/);
+});
+
+test('a course-only book bound through an active section is readable by that enrolled learner', async () => {
+  const db = bookDb(true);
+  db.bookCourse.findMany.mockResolvedValueOnce([]);
+  db.section.findMany.mockResolvedValueOnce([{ courseId: 2 }]);
+  const book = { id: 1, createdById: owner, status: 'published', visibility: 'course_only', deletedAt: null };
+  await expect(canReadBook({ book, userId: 2, session: people.enrolled, db })).resolves.toBe(true);
+  expect(db.section.findMany).toHaveBeenCalledWith({ where: { bookId: 1, isActive: true, course: { deletedAt: null } }, select: { courseId: true }, distinct: ['courseId'] });
 });

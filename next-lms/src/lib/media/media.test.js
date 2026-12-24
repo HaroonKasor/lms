@@ -1,3 +1,5 @@
+jest.mock('@/lib/prisma', () => ({ __esModule: true, default: {} }));
+
 import {
   parseYouTubeId,
   isMp4MagicBytes,
@@ -10,7 +12,7 @@ import {
 } from "./progress";
 import { parseRangeHeader } from "./range";
 import { processTranscriptQueue } from "./transcript-queue";
-import { deleteMediaItem, mediaCourseProgressPercent, updateProgress } from "./service";
+import { createMediaItem, deleteMediaItem, mediaCourseProgressPercent, syncBoundCourseProgress, updateProgress } from "./service";
 import { completeBoundCourse } from './completion';
 
 describe("media validators", () => {
@@ -96,6 +98,16 @@ test("parses valid byte ranges and rejects invalid ranges", () => {
   expect(parseRangeHeader("bytes=100-101", 100)).toBeNull();
 });
 
+test("creates the media and transcript together while selecting only display fields", async () => {
+  const db = { mediaItem: { create: jest.fn().mockResolvedValue({ id: 3, type: "MP4" }) } };
+  await expect(createMediaItem({ type: "MP4", filePath: "private.mp4" }, db)).resolves.toEqual({ id: 3, type: "MP4" });
+  const query = db.mediaItem.create.mock.calls[0][0];
+  expect(query.data.transcript.create).toEqual({ source: "AI", status: "QUEUED" });
+  expect(query.select.id).toBe(true);
+  expect(query.select).not.toHaveProperty("filePath");
+  expect(query.select).not.toHaveProperty("createdById");
+});
+
 test("delete refuses media used by a course and returns its course list", async () => {
   const db = {
     mediaCourseItem: {
@@ -120,7 +132,7 @@ test('a partial media save projects its percentage once into learning_progress',
     mediaItem: { findUnique: jest.fn().mockResolvedValue({ id: 4, durationSec: 100 }) },
     mediaProgress: { findUnique: jest.fn().mockResolvedValue(null), upsert: jest.fn().mockResolvedValue(progress), findMany: jest.fn().mockResolvedValue([progress]) },
     course: { findFirst: jest.fn().mockResolvedValue({ id: 9, sections: [{ id: 11 }] }) },
-    enrollment: { findFirst: jest.fn().mockResolvedValue({ id: 12, status: 'enrolled', progressPercent: 0, startedAt: null }), update: jest.fn() },
+    enrollment: { findFirst: jest.fn().mockResolvedValue({ id: 12, courseId: 9, status: 'enrolled', progressPercent: 0, startedAt: null }), update: jest.fn() },
     learningProgress: { upsert: jest.fn() },
   };
   const result = await updateProgress({ userId: 5, mediaCourseId: 2, mediaItemId: 4, position: 30, watchedDelta: 30, durationSec: 100 }, db);
@@ -138,7 +150,9 @@ test('media completion retains the normal certificate/questionnaire gate', async
     organization_users: { users: { username: 'learner', profile: {} } },
   };
   const tx = {
-    enrollment: { findMany: jest.fn().mockResolvedValue([enrollment]), update: jest.fn().mockResolvedValue(enrollment) },
+    $queryRaw: jest.fn().mockResolvedValue([enrollment]),
+    enrollment: { findFirst: jest.fn().mockResolvedValue(enrollment), findUnique: jest.fn().mockResolvedValue(enrollment), update: jest.fn().mockResolvedValue({ status: 'completed' }) },
+    notifications: { create: jest.fn() },
     section: { findMany: jest.fn().mockResolvedValue([{ id: 11, sectionType: 'lesson', lessonPackageId: null, bookId: null }]) },
     quiz: { count: jest.fn().mockResolvedValue(0) },
     learningProgress: { count: jest.fn() },
@@ -146,6 +160,7 @@ test('media completion retains the normal certificate/questionnaire gate', async
     certificate: { findUnique: jest.fn(), create: jest.fn() }, certificateRequest: { findUnique: jest.fn() },
   };
   await completeBoundCourse({ userId: 5, mediaCourseId: 2 }, tx);
+  expect(tx.$queryRaw.mock.calls[0][0].join('?')).toContain('FOR UPDATE');
   expect(tx.enrollment.update).toHaveBeenCalled();
   expect(tx.questionnaireResponse.findUnique).toHaveBeenCalled();
   expect(tx.certificate.create).not.toHaveBeenCalled();
@@ -178,4 +193,31 @@ test("queue worker uses injected adapter and persists success", async () => {
       data: expect.objectContaining({ status: "DONE" }),
     }),
   );
+});
+
+test.each([
+  { status: 'pending' },
+  { status: 'enrolled', courses: { compatAutoApprove: false } },
+  { status: 'in_progress', learningEndAt: new Date(0) },
+  { status: 'in_progress', learningStartAt: new Date('2099-01-01') },
+])('an ineligible enrollment never receives media projection credit (%j)', async (state) => {
+  const db = {
+    course: { findFirst: jest.fn().mockResolvedValue({ id: 9, sections: [{ id: 11 }] }) },
+    enrollment: { findFirst: jest.fn().mockResolvedValue({ id: 12, courseId: 9, ...state }), update: jest.fn() },
+    learningProgress: { upsert: jest.fn() },
+  };
+  await expect(syncBoundCourseProgress({ db, userId: 5, mediaCourseId: 2, courseCompleted: true })).resolves.toBeNull();
+  expect(db.learningProgress.upsert).not.toHaveBeenCalled();
+  expect(db.enrollment.update).not.toHaveBeenCalled();
+});
+
+test('an uncredited media preview returns playback state without writing clip progress', async () => {
+  const db = {
+    mediaCourse: { findUnique: jest.fn().mockResolvedValue({ items: [{ mediaItemId: 4 }] }) },
+    mediaItem: { findUnique: jest.fn().mockResolvedValue({ durationSec: 100 }) },
+    mediaProgress: { findUnique: jest.fn().mockResolvedValue(null), upsert: jest.fn() },
+  };
+  const result = await updateProgress({ userId: 5, mediaCourseId: 2, mediaItemId: 4, position: 90, watchedDelta: 90, lockedEnrollment: null }, db);
+  expect(result).toMatchObject({ creditedSeconds: 0, courseCompleted: false, progress: { mediaItemId: 4, watchedSeconds: 0 } });
+  expect(db.mediaProgress.upsert).not.toHaveBeenCalled();
 });

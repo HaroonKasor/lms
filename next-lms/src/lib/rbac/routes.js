@@ -60,6 +60,7 @@ export const ROUTE_CATALOGUE = Object.freeze([
     { p: '/api/course-covers/**', tag: 'session', handlerPublic: true },
     { p: '/api/chat-feedback', tag: 'session' },
     { p: '/api/content/progress', tag: 'session' },
+    { p: '/api/course-reviews/public', m: GET, tag: 'public' },
     { p: '/api/course-reviews/**', tag: 'session' },
     { p: '/api/course-reviews', tag: 'session' },
     { p: '/api/books/**', tag: 'session' },

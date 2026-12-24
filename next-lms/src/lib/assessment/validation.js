@@ -48,17 +48,20 @@ export function validateAssessmentForPublish(assessment) {
     const warnings = [];
     const activeQuestions = (assessment?.questions || []).filter((question) => question.isActive !== false);
 
-    for (const skill of assessment?.skills || []) {
+    const skills = assessment?.skills || [];
+    if (skills.length === 0) errors.push('แบบประเมินต้องมีอย่างน้อย 1 ทักษะ');
+
+    for (const skill of skills) {
         const questions = activeQuestions.filter((question) => String(question.skillId) === String(skill.id));
         if (questions.length < 3) {
-            errors.push(`Skill "${skill.name}" must have at least 3 active questions.`);
+            errors.push(`ทักษะ "${skill.name}" ต้องมีคำถามที่เปิดใช้งานอย่างน้อย 3 ข้อ`);
         }
 
         const hasZeroRule = (assessment?.levelRules || []).some((rule) => (
             String(rule.skillId) === String(skill.id) && Number(rule.minPercent) === 0
         ));
         if (!hasZeroRule) {
-            errors.push(`Skill "${skill.name}" must have a level rule at 0%.`);
+            errors.push(`ทักษะ "${skill.name}" ต้องมีเกณฑ์ระดับที่ 0%`);
         }
 
         for (const level of ['beginner', 'intermediate', 'advanced']) {
@@ -66,7 +69,7 @@ export function validateAssessmentForPublish(assessment) {
                 String(recommendation.skillId) === String(skill.id) && recommendation.level === level
             ));
             if (!hasRecommendation) {
-                warnings.push(`Skill "${skill.name}" at ${level} uses the fallback recommendation.`);
+                warnings.push(`ทักษะ "${skill.name}" ระดับ ${level} จะใช้คำแนะนำเริ่มต้น`);
             }
         }
     }
@@ -74,11 +77,11 @@ export function validateAssessmentForPublish(assessment) {
     for (const question of activeQuestions) {
         const options = Array.isArray(question.options) ? question.options : [];
         if (options.length < 2 || options.length > 6) {
-            errors.push(`Question "${question.text}" must have 2–6 options.`);
+            errors.push(`คำถาม "${question.text}" ต้องมีตัวเลือก 2–6 ตัวเลือก`);
             continue;
         }
         if (!options.some((option) => Number(option.points) === 3)) {
-            errors.push(`Question "${question.text}" must have an option at the maximum points.`);
+            errors.push(`คำถาม "${question.text}" ต้องมีตัวเลือกที่ได้คะแนนสูงสุด 3 คะแนน`);
         }
     }
 

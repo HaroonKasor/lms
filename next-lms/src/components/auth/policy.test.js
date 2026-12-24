@@ -1,6 +1,7 @@
 import { validateRegisterInput } from '@/lib/validation/register';
 import { deriveUsername, emailError, formatCountdown, fullNameError, passwordAcceptable, passwordError, passwordRules, passwordStrength } from './policy';
 import { emailRequestFailure, googleErrorMessage, loginFailure, registerFailure, resetFailure, waitText } from './errors';
+import { en } from './strings';
 import { postAuthNext, safeNextPath } from './safeNext';
 
 const SAMPLES = [
@@ -94,13 +95,21 @@ describe('next validation matrix (login, register, Google start, after verify)',
 
 describe('error code mapping', () => {
     it('login: one generic message for wrong credentials, own messages for the rest', () => {
-        expect(loginFailure({ status: 401, error: { code: 'UNAUTHORIZED' } }).message).toBe('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
-        expect(loginFailure({ status: 403, error: { code: 'FORBIDDEN' } }).message).toBe('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+        const neutral = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง หากลองหลายครั้งแล้ว กรุณารอสักครู่ หรือใช้ “ลืมรหัสผ่าน”';
+        expect(loginFailure({ status: 401, error: { code: 'INVALID_CREDENTIALS', message: 'ignored' } })).toEqual({ message: neutral });
+        expect(loginFailure({ status: 401, error: { code: 'UNAUTHORIZED' } }).message).toBe(neutral);
+        expect(loginFailure({ status: 403, error: { code: 'FORBIDDEN' } }).message).toBe(neutral);
+        expect(neutral).not.toMatch(/ล็อก|ระงับ|ไม่พบ|locked/i);
+        expect(en.errors.invalidCredentials).toMatch(/^Incorrect username or password\./);
+        expect(en.errors.invalidCredentials).not.toMatch(/lock|exist|failed/i);
         expect(loginFailure({ status: 403, error: { code: 'EMAIL_NOT_VERIFIED' } })).toEqual(expect.objectContaining({ kind: 'unverified' }));
         expect(loginFailure({ status: 403, error: { code: 'ACCOUNT_CLOSED' } })).toEqual({ kind: 'closed', message: 'บัญชีนี้ถูกปิดแล้ว ติดต่อผู้ดูแลระบบถ้าต้องการเปิดใช้อีกครั้ง' });
-        expect(loginFailure({ status: 429, error: { code: 'RATE_LIMITED', retryAfter: 125 } }).message).toBe('ลองบ่อยเกินไป ลองใหม่ได้ในอีก 3 นาที');
-        expect(loginFailure({ status: 429, error: { code: 'RATE_LIMITED', retryAfter: 40 } }).message).toBe('ลองบ่อยเกินไป ลองใหม่ได้ในอีก 40 วินาที');
-        expect(loginFailure({ status: 429, error: { code: 'RATE_LIMITED' } }).message).toBe('ลองบ่อยเกินไป รอสักครู่แล้วลองใหม่');
+        expect(loginFailure({ status: 429, error: { code: 'RATE_LIMITED', retryAfter: 125 } }).message).toBe('มีการเข้าสู่ระบบจากเครือข่ายนี้จำนวนมาก ลองใหม่ได้ในอีก 3 นาที');
+        expect(loginFailure({ status: 429, error: { code: 'RATE_LIMITED', retryAfter: 40 } }).message).toBe('มีการเข้าสู่ระบบจากเครือข่ายนี้จำนวนมาก ลองใหม่ได้ในอีก 40 วินาที');
+        const busy = loginFailure({ status: 429, error: { code: 'RATE_LIMITED' } });
+        expect(busy).toEqual({ message: 'มีการเข้าสู่ระบบจากเครือข่ายนี้จำนวนมาก กรุณารอสักครู่', kind: 'rate' });
+        expect(busy.message).not.toMatch(/ไม่สำเร็จ|ผิดพลาด|ไม่ถูกต้อง/);
+        expect(en.errors.loginNetworkBusy).not.toMatch(/fail/i);
         expect(loginFailure({ status: 400, error: { code: 'HTTP_400' } }).message).toBe('กรอกอีเมลและรหัสผ่าน');
         expect(loginFailure({ status: 0, error: { code: 'NETWORK_ERROR', message: 'เชื่อมต่อไม่ได้' } }).message).toBe('เชื่อมต่อไม่ได้');
         expect(loginFailure({ status: 500, error: { code: 'INTERNAL_ERROR', message: 'Internal server error' } }).message).toBe('ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง');

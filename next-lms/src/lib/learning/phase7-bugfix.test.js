@@ -12,6 +12,7 @@ jest.mock('@/lib/prisma', () => {
         user: { findUnique: jest.fn(async () => ({ id: 7, username: 'qa-bf-learner', email: 'qa-bf@example.test', profile: { firstName: 'มานี', lastName: null } })) },
         learningProgress: { count: jest.fn(async ({ where }) => where.sectionId.in.length) },
         quizAttempt: { count: jest.fn(async () => 0) },
+        notifications: { create: jest.fn() },
         $queryRaw: jest.fn(),
     };
     db.$transaction = jest.fn(async (work) => work(db));
@@ -29,7 +30,6 @@ jest.mock('@/lib/course-authoring/certificates', () => ({
 }));
 
 import prisma from '@/lib/prisma';
-import { createNotification } from '@/lib/server/notifications';
 import { issueLegacyAutoCertificate, requestCourseCertificate } from '@/lib/course-authoring/certificates';
 import { findSectionEnrollment, recomputeLegacyCourse } from './section-progress';
 
@@ -57,13 +57,13 @@ describe.each(Object.keys(SECTIONS))('P7-BUG-004: a completed %s section', (kind
     test('completes the authored course and issues its certificate', async () => {
         const section = SECTIONS[kind];
         prisma.section.findMany.mockResolvedValue([section]);
-        prisma.$queryRaw.mockResolvedValue([{ sectionId: section.id, status: 'completed', watchedSeconds: 31, trackedDurationSec: null }]);
+        prisma.$queryRaw.mockImplementation(async (strings) => strings.join('?').includes('FOR UPDATE') ? [enrollment] : [{ sectionId: section.id, status: 'completed', watchedSeconds: 31, trackedDurationSec: null }]);
         const result = await recomputeLegacyCourse({ enrollment, courseId: 50, userId: 7 });
         expect(result).toMatchObject({ completed: true, progressPercent: 100, certificate: { required: true, mode: 'auto', status: 'ISSUED' } });
         expect(requestCourseCertificate).toHaveBeenCalledTimes(1);
         expect(requestCourseCertificate.mock.calls[0][1]).toMatchObject({ id: 100, courseId: 50, courses: { authoringCertificate: 'issue' } });
         expect(issueLegacyAutoCertificate).not.toHaveBeenCalled();
-        expect(createNotification.mock.calls.map(([n]) => n.type)).toContain('CERTIFICATE_ISSUED');
+        expect(prisma.notifications.create.mock.calls.map(([n]) => n.data.type)).toContain('CERTIFICATE_ISSUED');
     });
 });
 

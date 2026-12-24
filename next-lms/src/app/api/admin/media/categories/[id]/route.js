@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireSession } from "@/lib/server/auth";
 import { idFrom, json } from "@/lib/media/http";
-import { mediaError } from "@/lib/media/validators";
+import { mediaError, parseCategoryInput } from "@/lib/media/validators";
+import { writeAdminAudit } from "@/lib/server/admin-audit";
 export async function GET(request, { params }) {
   try {
     const { response } = await requireSession(request, { requireAdmin: true });
@@ -19,25 +20,27 @@ export async function GET(request, { params }) {
 }
 export async function PUT(request, { params }) {
   try {
-    const { response } = await requireSession(request, { requireAdmin: true });
+    const { session, response } = await requireSession(request, { requireAdmin: true });
     if (response) return response;
     const body = await json(request);
-    const name = String(body.name || "").trim();
-    if (!name || name.length > 60)
-      throw mediaError("INVALID_NAME", "Name must be 1–60 characters");
-    return NextResponse.json(
-      await prisma.mediaCategory.update({
-        where: { id: idFrom((await params).id) },
-        data: { name, sortOrder: Number(body.sortOrder) || 0 },
-      }),
-    );
+    const input = parseCategoryInput(body);
+    const id = idFrom((await params).id);
+    const row = await prisma.$transaction(async (tx) => {
+      const saved = await tx.mediaCategory.update({
+        where: { id },
+        data: input,
+      });
+      await writeAdminAudit({ organizationId: session.organizationId, actorUserId: session.uid, action: "UPDATE", entity: "MEDIA_CATEGORY", entityId: id }, tx);
+      return saved;
+    });
+    return NextResponse.json(row);
   } catch (e) {
-    return adminMediaError(e, e?.code === "P2025" ? 404 : 500);
+    return adminMediaError(e);
   }
 }
 export async function DELETE(request, { params }) {
   try {
-    const { response } = await requireSession(request, { requireAdmin: true });
+    const { session, response } = await requireSession(request, { requireAdmin: true });
     if (response) return response;
     const id = idFrom((await params).id);
     if (await prisma.mediaItem.count({ where: { categoryId: id } }))
@@ -46,9 +49,12 @@ export async function DELETE(request, { params }) {
         "Media category still has items",
         409,
       );
-    await prisma.mediaCategory.delete({ where: { id } });
+    await prisma.$transaction(async (tx) => {
+      await tx.mediaCategory.delete({ where: { id } });
+      await writeAdminAudit({ organizationId: session.organizationId, actorUserId: session.uid, action: "DELETE", entity: "MEDIA_CATEGORY", entityId: id }, tx);
+    });
     return NextResponse.json({ success: true });
   } catch (e) {
-    return adminMediaError(e, e?.code === "P2025" ? 404 : 500);
+    return adminMediaError(e);
   }
 }

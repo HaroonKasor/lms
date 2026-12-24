@@ -3,6 +3,41 @@ import { findCourseIdByContentId } from '@/lib/server/compat-db';
 import { randomUUID } from 'crypto';
 import { ensureDefaultOrganization } from '@/lib/server/enterprise-context';
 import { evaluateEnrollmentLearningAccess } from '@/lib/server/learning-access';
+import { isRetryableProgressError, withDeadlockRetry } from '@/lib/server/db-retry';
+
+/** A current read under the same enrollment row lock used by quiz, media and xAPI completion. */
+export async function lockCompletionEnrollment(tx, enrollmentId) {
+    const [current] = await tx.$queryRaw`SELECT status, progress_percent AS progressPercent,
+        started_at AS startedAt, completed_at AS completedAt, learning_start_at AS learningStartAt,
+        learning_end_at AS learningEndAt FROM enrollments WHERE id = ${enrollmentId} FOR UPDATE`;
+    return current ?? null;
+}
+
+// This event uses the notification schema and payload convention, but must
+// commit with its enrollment instead of using a separate notification write.
+export async function recordCompletionNotification(tx, { organizationId, enrollmentId, courseId, userId, type, kind, title, message, recipientIds = [userId], payload = {} }) {
+    if (recipientIds.length === 0) return;
+    await tx.notifications.create({
+        data: {
+            organization_id: organizationId,
+            type,
+            title,
+            message,
+            payload_json: { kind, enrollmentId: Number(enrollmentId), courseId: Number(courseId), actionUrl: '/training-results', severity: 'info', category: 'COURSE', ...payload },
+            created_by: userId,
+            notification_recipients: { create: recipientIds.map((id) => ({ user_id: id, delivered_at: new Date() })) },
+        },
+        select: { id: true },
+    });
+}
+
+export function recordCourseCompleted(tx, { organizationId, enrollmentId, courseId, userId, courseTitle }) {
+    return recordCompletionNotification(tx, {
+        organizationId, enrollmentId, courseId, userId,
+        type: 'COURSE_COMPLETED', kind: 'course_completed',
+        title: 'Course Completed', message: `You completed "${String(courseTitle || 'Course').trim()}". Great job!`,
+    });
+}
 
 function createRegistrationUuid() {
     try {
@@ -279,138 +314,115 @@ async function upsertLearningProgress({
         return { row: null, reason: access?.reason || 'LEARNING_ACCESS_DENIED', meta: null };
     }
 
-    const existing = await prisma.learningProgress.findFirst({
-        where: {
+    return withDeadlockRetry(() => prisma.$transaction(async (tx) => {
+        const current = await lockCompletionEnrollment(tx, enrollment.id);
+        if (!current || !['enrolled', 'in_progress', 'completed'].includes(current.status)) {
+            return { row: null, reason: 'LEARNING_ACCESS_DENIED', meta: null };
+        }
+        const existing = await tx.learningProgress.findFirst({
+            where: {
+                enrollmentId: enrollment.id,
+                sectionId: resolvedSectionId,
+            },
+        });
+
+        const prevStatus = String(existing?.status || '').toLowerCase();
+        const prevProgress = clampPercent(existing?.progressPercent);
+        const mappedIncomingStatus = mapIncomingStatusToProgressStatus(status || existing?.status);
+        const incomingStatus = clientReported && ['completed', 'failed'].includes(mappedIncomingStatus)
+            ? 'in_progress'
+            : mappedIncomingStatus;
+        const safeProgress = clampPercent(progress, prevProgress);
+
+        // Only update currentTime/duration if explicitly provided (not undefined/null)
+        // This prevents TinCan resume from being reset to 0 when partial updates are sent
+        const safeCurrentTime = (currentTime !== undefined && currentTime !== null)
+            ? clampNonNegative(currentTime, 0)
+            : (existing?.currentTime ?? 0);
+        const safeDuration = (duration !== undefined && duration !== null)
+            ? clampNonNegative(duration, 0)
+            : (existing?.duration ?? 0);
+
+        const prevScoreRaw = Number(existing?.scoreRaw);
+        const incomingScoreRaw = Number(scoreRaw);
+        const safeScoreRaw = Number.isFinite(incomingScoreRaw)
+            ? Math.max(Number.isFinite(prevScoreRaw) ? prevScoreRaw : 0, incomingScoreRaw)
+            : (existing?.scoreRaw ?? null);
+        const safeScoreScaled = Number.isFinite(Number(scoreScaled)) ? Number(scoreScaled) : (existing?.scoreScaled ?? null);
+        const explicitSuccess = typeof success === 'boolean' ? success : null;
+        const explicitCompletion = typeof completion === 'boolean' ? completion : null;
+        const resolvedSuccess = explicitSuccess ?? (typeof existing?.success === 'boolean' ? existing.success : null);
+        const incomingIndicatesInProgress =
+            incomingStatus === 'in_progress'
+            && safeProgress < 100
+            && explicitCompletion !== true;
+
+        // Only an explicit `failed` status counts as failure. Video/TinCan players
+        // send success:false and completion:false as the default heartbeat while
+        // the learner is still watching — those are "not yet succeeded / not yet
+        // completed" signals, not "graded as failed". Treating them as failure
+        // caused progress rows to flip to status='failed' during normal playback.
+        const hasExplicitFailureSignal = incomingStatus === 'failed';
+        const hasExplicitCompletionSignal = incomingStatus === 'completed';
+        const shouldCompleteByInput = !hasExplicitFailureSignal && hasExplicitCompletionSignal;
+        const isAlreadyCompleted = prevStatus === 'completed';
+        const shouldKeepCompleted = isAlreadyCompleted && (clientReported || (!hasExplicitFailureSignal && !incomingIndicatesInProgress));
+        const nextStatus = shouldKeepCompleted
+            ? 'completed'
+            : hasExplicitFailureSignal
+                ? 'failed'
+                : shouldCompleteByInput
+                    ? 'completed'
+                    : incomingStatus;
+        const nextProgress = nextStatus === 'completed'
+            ? 100
+            : Math.min(99, Math.max(prevProgress, safeProgress));
+        const nextCurrentTime = Math.max(clampNonNegative(existing?.currentTime), safeCurrentTime);
+        const nextDuration = Math.max(clampNonNegative(existing?.duration), safeDuration);
+        const resolvedCompletion = nextStatus === 'completed'
+            ? true
+            : clientReported
+                ? (typeof existing?.completion === 'boolean' ? existing.completion : null)
+                : explicitCompletion === false
+                ? false
+                : (typeof existing?.completion === 'boolean' ? existing.completion : null);
+
+        const baseData = {
             enrollmentId: enrollment.id,
+            courseId,
             sectionId: resolvedSectionId,
-        },
-    });
+            status: nextStatus,
+            progressPercent: nextProgress,
+            currentTime: nextCurrentTime,
+            duration: nextDuration,
+            scoreRaw: safeScoreRaw,
+            scoreScaled: safeScoreScaled,
+            // NOT NULL columns: a missing flag is false, never null (a null made
+            // Prisma reject the create of a first progress row).
+            success: resolvedSuccess ?? false,
+            completion: resolvedCompletion ?? false,
+        };
 
-    const prevStatus = String(existing?.status || '').toLowerCase();
-    const prevProgress = clampPercent(existing?.progressPercent);
-    const mappedIncomingStatus = mapIncomingStatusToProgressStatus(status || existing?.status);
-    const incomingStatus = clientReported && ['completed', 'failed'].includes(mappedIncomingStatus)
-        ? 'in_progress'
-        : mappedIncomingStatus;
-    const safeProgress = clampPercent(progress, prevProgress);
-    
-    // Only update currentTime/duration if explicitly provided (not undefined/null)
-    // This prevents TinCan resume from being reset to 0 when partial updates are sent
-    const safeCurrentTime = (currentTime !== undefined && currentTime !== null)
-        ? clampNonNegative(currentTime, 0)
-        : (existing?.currentTime ?? 0);
-    const safeDuration = (duration !== undefined && duration !== null)
-        ? clampNonNegative(duration, 0)
-        : (existing?.duration ?? 0);
-    
-    const prevScoreRaw = Number(existing?.scoreRaw);
-    const incomingScoreRaw = Number(scoreRaw);
-    const safeScoreRaw = Number.isFinite(incomingScoreRaw)
-        ? Math.max(Number.isFinite(prevScoreRaw) ? prevScoreRaw : 0, incomingScoreRaw)
-        : (existing?.scoreRaw ?? null);
-    const safeScoreScaled = Number.isFinite(Number(scoreScaled)) ? Number(scoreScaled) : (existing?.scoreScaled ?? null);
-    const explicitSuccess = typeof success === 'boolean' ? success : null;
-    const explicitCompletion = typeof completion === 'boolean' ? completion : null;
-    const resolvedSuccess = explicitSuccess ?? (typeof existing?.success === 'boolean' ? existing.success : null);
-    const incomingIndicatesInProgress =
-        incomingStatus === 'in_progress'
-        && safeProgress < 100
-        && explicitCompletion !== true;
-
-    // Only an explicit `failed` status counts as failure. Video/TinCan players
-    // send success:false and completion:false as the default heartbeat while
-    // the learner is still watching — those are "not yet succeeded / not yet
-    // completed" signals, not "graded as failed". Treating them as failure
-    // caused progress rows to flip to status='failed' during normal playback.
-    const hasExplicitFailureSignal = incomingStatus === 'failed';
-    const hasExplicitCompletionSignal = incomingStatus === 'completed';
-    const shouldCompleteByInput = !hasExplicitFailureSignal && hasExplicitCompletionSignal;
-    const isAlreadyCompleted = prevStatus === 'completed';
-    const shouldKeepCompleted = isAlreadyCompleted && (clientReported || (!hasExplicitFailureSignal && !incomingIndicatesInProgress));
-    const nextStatus = shouldKeepCompleted
-        ? 'completed'
-        : hasExplicitFailureSignal
-            ? 'failed'
-            : shouldCompleteByInput
-                ? 'completed'
-                : incomingStatus;
-    const nextProgress = nextStatus === 'completed'
-        ? 100
-        : Math.min(99, Math.max(prevProgress, safeProgress));
-    const nextCurrentTime = Math.max(clampNonNegative(existing?.currentTime), safeCurrentTime);
-    const nextDuration = Math.max(clampNonNegative(existing?.duration), safeDuration);
-    const resolvedCompletion = nextStatus === 'completed'
-        ? true
-        : clientReported
-            ? (typeof existing?.completion === 'boolean' ? existing.completion : null)
-            : explicitCompletion === false
-            ? false
-            : (typeof existing?.completion === 'boolean' ? existing.completion : null);
-
-    const baseData = {
-        enrollmentId: enrollment.id,
-        courseId,
-        sectionId: resolvedSectionId,
-        status: nextStatus,
-        progressPercent: nextProgress,
-        currentTime: nextCurrentTime,
-        duration: nextDuration,
-        scoreRaw: safeScoreRaw,
-        scoreScaled: safeScoreScaled,
-        // NOT NULL columns: a missing flag is false, never null (a null made
-        // Prisma reject the create of a first progress row).
-        success: resolvedSuccess ?? false,
-        completion: resolvedCompletion ?? false,
-    };
-
-    const row = existing
-        ? await prisma.learningProgress.update({
-            where: { id: existing.id },
-            data: baseData,
-            include: {
-                enrollments: {
-                    select: {
-                        userId: true,
-                        enrolledAt: true,
-                        startedAt: true,
-                        completedAt: true,
-                        lastActivityAt: true,
+        const row = existing
+            ? await tx.learningProgress.update({
+                where: { id: existing.id },
+                data: baseData,
+                include: {
+                    enrollments: {
+                        select: {
+                            userId: true,
+                            enrolledAt: true,
+                            startedAt: true,
+                            completedAt: true,
+                            lastActivityAt: true,
+                        },
                     },
                 },
-            },
-        })
-        : await (async () => {
-            try {
-                return await prisma.learningProgress.create({
-                    data: baseData,
-                    include: {
-                        enrollments: {
-                            select: {
-                                userId: true,
-                                enrolledAt: true,
-                                startedAt: true,
-                                completedAt: true,
-                                lastActivityAt: true,
-                            },
-                        },
-                    },
-                });
-            } catch (createErr) {
-                // Handle race condition: another request already created the row
-                if (createErr?.code === 'P2002') {
-                    await prisma.learningProgress.updateMany({
-                        where: {
-                            enrollmentId: enrollment.id,
-                            sectionId: resolvedSectionId,
-                        },
+            })
+            : await (async () => {
+                try {
+                    return await tx.learningProgress.create({
                         data: baseData,
-                    });
-                    
-                    const conflicting = await prisma.learningProgress.findFirst({
-                        where: {
-                            enrollmentId: enrollment.id,
-                            sectionId: resolvedSectionId,
-                        },
                         include: {
                             enrollments: {
                                 select: {
@@ -423,75 +435,99 @@ async function upsertLearningProgress({
                             },
                         },
                     });
-                    
-                    if (conflicting) {
-                        return conflicting;
+                } catch (createErr) {
+                    // Handle race condition: another request already created the row
+                    if (createErr?.code === 'P2002') {
+                        await tx.learningProgress.updateMany({
+                            where: {
+                                enrollmentId: enrollment.id,
+                                sectionId: resolvedSectionId,
+                            },
+                            data: baseData,
+                        });
+
+                        const conflicting = await tx.learningProgress.findFirst({
+                            where: {
+                                enrollmentId: enrollment.id,
+                                sectionId: resolvedSectionId,
+                            },
+                            include: {
+                                enrollments: {
+                                    select: {
+                                        userId: true,
+                                        enrolledAt: true,
+                                        startedAt: true,
+                                        completedAt: true,
+                                        lastActivityAt: true,
+                                    },
+                                },
+                            },
+                        });
+
+                        if (conflicting) {
+                            return conflicting;
+                        }
                     }
+                    throw createErr;
                 }
-                throw createErr;
+            })();
+
+        const enrollmentProgress = clampPercent(current.progressPercent);
+        const enrollmentUpdate = {};
+        const now = new Date();
+        enrollmentUpdate.lastActivityAt = now;
+
+        const wasEnrollmentCompleted = current.status === 'completed' || Boolean(current.completedAt);
+        const shouldBeCompletedAfterUpdate = nextStatus === 'completed' || current.status === 'completed';
+        const transitionedToCompleted = !clientReported && !wasEnrollmentCompleted && shouldBeCompletedAfterUpdate;
+
+        if (clientReported) {
+            // Activity only: no enrolment progress, completion or downgrade.
+            if (current.status === 'enrolled') {
+                enrollmentUpdate.status = 'in_progress';
+                if (!current.startedAt) enrollmentUpdate.startedAt = now;
             }
-        })();
-
-    const enrollmentProgress = clampPercent(enrollment.progressPercent);
-    const enrollmentUpdate = {};
-    const now = new Date();
-    enrollmentUpdate.lastActivityAt = now;
-
-    const wasEnrollmentCompleted = String(enrollment.status || '').toLowerCase() === 'completed';
-    const shouldPreserveEnrollmentCompleted =
-        wasEnrollmentCompleted
-        && !hasExplicitFailureSignal
-        && !incomingIndicatesInProgress;
-    const shouldBeCompletedAfterUpdate = nextStatus === 'completed' || shouldPreserveEnrollmentCompleted;
-    const transitionedToCompleted = !clientReported && !wasEnrollmentCompleted && shouldBeCompletedAfterUpdate;
-
-    if (clientReported) {
-        // Activity only: no enrolment progress, completion or downgrade.
-        if (String(enrollment.status || '').toLowerCase() === 'enrolled') {
-            enrollmentUpdate.status = 'in_progress';
-            if (!enrollment.startedAt) enrollmentUpdate.startedAt = now;
-        }
-    } else if (shouldBeCompletedAfterUpdate) {
-        enrollmentUpdate.status = 'completed';
-        enrollmentUpdate.progressPercent = 100;
-        if (!enrollment.completedAt) enrollmentUpdate.completedAt = now;
-    } else {
-        if (wasEnrollmentCompleted && hasExplicitFailureSignal) {
-            enrollmentUpdate.completedAt = null;
-            enrollmentUpdate.progressPercent = Math.min(99, Math.max(0, nextProgress));
-        }
-        if (nextProgress > 0) {
-            if (enrollmentUpdate.progressPercent === undefined) {
+        } else if (shouldBeCompletedAfterUpdate) {
+            enrollmentUpdate.status = 'completed';
+            enrollmentUpdate.progressPercent = 100;
+            if (!current.completedAt) enrollmentUpdate.completedAt = now;
+        } else {
+            if (nextProgress > 0) {
                 enrollmentUpdate.progressPercent = Math.max(enrollmentProgress, nextProgress);
+                enrollmentUpdate.status = 'in_progress';
+                if (!current.startedAt) {
+                    enrollmentUpdate.startedAt = now;
+                }
             }
         }
-        if (nextProgress > 0) {
-            enrollmentUpdate.status = 'in_progress';
-            if (!enrollment.startedAt) {
-                enrollmentUpdate.startedAt = now;
-            }
+
+        if (Object.keys(enrollmentUpdate).length > 0) {
+            await tx.enrollment.update({
+                where: { id: enrollment.id },
+                data: enrollmentUpdate,
+            });
         }
-    }
 
-    if (Object.keys(enrollmentUpdate).length > 0) {
-        await prisma.enrollment.update({
-            where: { id: enrollment.id },
-            data: enrollmentUpdate,
-        });
-    }
+        if (transitionedToCompleted) {
+            const course = await tx.course.findUnique({ where: { id: courseId }, select: { title: true } });
+            await recordCourseCompleted(tx, {
+                organizationId: enrollment.organization_id, enrollmentId: enrollment.id, courseId, userId: user.id, courseTitle: course?.title,
+            });
+        }
 
-    const userMap = new Map([[String(user.id), user]]);
-    return {
-        row: serializeProgressRow(row, String(contentId || ''), userMap),
-        reason: null,
-        meta: {
-            transitionedToCompleted,
-            enrollmentId: Number(enrollment.id || 0),
-            userId: Number(user.id || 0),
-            courseId: Number(courseId || 0),
-            organizationId: Number(enrollment.organization_id || 0),
-        },
-    };
+        const userMap = new Map([[String(user.id), user]]);
+        return {
+            row: serializeProgressRow(row, String(contentId || ''), userMap),
+            reason: null,
+            meta: {
+                transitionedToCompleted,
+                enrollmentId: Number(enrollment.id || 0),
+                userId: Number(user.id || 0),
+                courseId: Number(courseId || 0),
+                organizationId: Number(enrollment.organization_id || 0),
+            },
+        };
+    }, { isolationLevel: 'ReadCommitted' }), { isRetryable: isRetryableProgressError });
 }
 
 async function listLearningProgress({ contentId, userId, sectionId = null }) {

@@ -1,60 +1,17 @@
 import { NextResponse } from 'next/server';
 import {
-    getCandidateCookieDomains,
+    appendScopedCookie,
     getLogoutMarkerCookieOptions,
     getSessionCookieOptions,
     LOGOUT_MARKER_COOKIE_NAME,
-    LOGOUT_MARKER_TTL_SECONDS,
     SESSION_COOKIE_NAME,
     verifySessionToken,
 } from '@/lib/session';
 import { revokeSessionPayload } from '@/lib/server/session-revocation';
 import { codedError } from '@/lib/server/api-errors';
+import { isSameOriginRequest } from '@/lib/server/qr-enroll';
 import { writeAdminAudit } from '@/lib/server/admin-audit';
 import { ensureDefaultOrganization } from '@/lib/server/enterprise-context';
-
-function clearSessionCookie(response, request) {
-    const base = {
-        ...getSessionCookieOptions(0),
-        maxAge: 0,
-        expires: new Date(0),
-        value: '',
-    };
-
-    // Host-only cookie clear
-    response.cookies.set(SESSION_COOKIE_NAME, '', {
-        ...base,
-        domain: undefined,
-    });
-
-    // Domain-scoped cookie clear (for legacy/proxy setups)
-    const domains = getCandidateCookieDomains(request);
-    for (const domain of domains) {
-        response.cookies.set(SESSION_COOKIE_NAME, '', {
-            ...base,
-            domain,
-        });
-    }
-}
-
-function setLogoutMarkerCookie(response, request) {
-    const base = {
-        ...getLogoutMarkerCookieOptions(LOGOUT_MARKER_TTL_SECONDS),
-    };
-
-    response.cookies.set(LOGOUT_MARKER_COOKIE_NAME, '1', {
-        ...base,
-        domain: undefined,
-    });
-
-    const domains = getCandidateCookieDomains(request);
-    for (const domain of domains) {
-        response.cookies.set(LOGOUT_MARKER_COOKIE_NAME, '1', {
-            ...base,
-            domain,
-        });
-    }
-}
 
 /**
  * Ends the presented sign-in on the server (P7-BUG-001 / security review M2):
@@ -87,23 +44,37 @@ async function handleLogout(request) {
     try {
         await revokePresentedSession(request);
         response = NextResponse.json({ success: true });
-    } catch (error) {
+    } catch {
         // The browser cookies are still cleared below; the caller learns the
         // server-side end failed and can retry.
-        console.error('[auth/logout] revoke failed', error instanceof Error ? error.message : 'unknown error');
+        console.error('[auth/logout] revoke failed');
         response = codedError(503, 'LOGOUT_FAILED', 'ออกจากระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
     }
     response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
-    clearSessionCookie(response, request);
-    setLogoutMarkerCookie(response, request);
+    appendScopedCookie(response.headers, request, SESSION_COOKIE_NAME, '', {
+        ...getSessionCookieOptions(0),
+        expires: new Date(0),
+    });
+    appendScopedCookie(response.headers, request, LOGOUT_MARKER_COOKIE_NAME, '1', getLogoutMarkerCookieOptions());
     return response;
 }
 
 export async function POST(request) {
+    // SameSite=Lax protects the session cookie on cross-site POSTs, but such
+    // requests must also be refused before issuing cookie-clearing headers.
+    // Headerless API clients can still sign out their presented session.
+    const site = request.headers.get('sec-fetch-site');
+    const origin = request.headers.get('origin');
+    if ((site && site !== 'same-origin') || (origin && !isSameOriginRequest(request))) {
+        return codedError(403, 'CROSS_SITE_REQUEST', 'คำขอนี้ต้องมาจากหน้าเว็บของ GoSkillUp');
+    }
     return handleLogout(request);
 }
 
-// Support old clients/links that call GET /api/auth/logout
-export async function GET(request) {
-    return handleLogout(request);
+export async function GET() {
+    return codedError(405, 'METHOD_NOT_ALLOWED', 'กรุณาใช้ POST เพื่อออกจากระบบ', null, { Allow: 'POST', 'Cache-Control': 'no-store' });
+}
+
+export async function HEAD() {
+    return GET();
 }

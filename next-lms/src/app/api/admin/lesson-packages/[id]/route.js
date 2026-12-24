@@ -3,7 +3,7 @@ import { requireSession } from '@/lib/server/auth';
 import { readJsonBody } from '@/lib/server/request-validation';
 import { writeAdminAudit } from '@/lib/server/admin-audit';
 import { bookError, bookJsonError } from '@/lib/books/errors';
-import { beginDraftEdit, ownedPackage, packageUsage, validatePackage } from '@/lib/lesson-packages/service';
+import { beginDraftEdit, ownedPackage, packageUsage, publishedContent, validatePackage } from '@/lib/lesson-packages/service';
 
 async function context(request, body = false) {
     const auth = await requireSession(request, { requireAdmin: true, allowInstructor: true });
@@ -13,7 +13,16 @@ async function context(request, body = false) {
     return parsed.response ? { response: parsed.response } : { session: auth.session, body: parsed.data };
 }
 
-const DRAFT_INCLUDE = { pages: { orderBy: { orderNo: 'asc' }, include: { questions: { orderBy: { orderNo: 'asc' } } } } };
+const DRAFT_PAGES_SELECT = {
+    orderBy: { orderNo: 'asc' },
+    select: {
+        id: true, orderNo: true, type: true, markdown: true, imageRefs: true,
+        questions: {
+            orderBy: { orderNo: 'asc' },
+            select: { id: true, orderNo: true, type: true, question: true, options: true, correctAnswers: true, feedback: true },
+        },
+    },
+};
 
 /**
  * The draft (live rows, with the answer key: authors only) plus publish state
@@ -21,15 +30,23 @@ const DRAFT_INCLUDE = { pages: { orderBy: { orderNo: 'asc' }, include: { questio
  * Prisma row with BigInt ids cannot be serialised).
  */
 async function adminView(id, version = 'draft') {
-    const item = await prisma.lessonPackage.findUnique({ where: { id }, omit: { publishedSnapshot: true }, include: DRAFT_INCLUDE });
-    const usage = await packageUsage(id);
     const published = version === 'published';
-    const snapshot = published && item.publishedSnapshot && Array.isArray(item.publishedSnapshot.pages) ? item.publishedSnapshot : null;
-    const pages = snapshot ? snapshot.pages : item.pages;
+    const item = await prisma.lessonPackage.findUnique({
+        where: { id, deletedAt: null },
+        select: {
+            id: true, courseId: true, title: true, status: true, version: true, createdById: true,
+            createdAt: true, updatedAt: true, publishedAt: true, draftDirty: true,
+            ...(published ? { publishedSnapshot: true } : { pages: DRAFT_PAGES_SELECT }),
+        },
+    });
+    if (!item) throw bookError('LESSON_PACKAGE_NOT_FOUND', 'ไม่พบบทเรียน', 404);
+    if (published && item.status !== 'published') throw bookError('LESSON_PACKAGE_NOT_PUBLISHED', 'บทเรียนนี้ยังไม่เผยแพร่', 404);
+    const usage = await packageUsage(id);
+    const { title, pages } = published ? await publishedContent(item) : item;
     return {
         id: Number(item.id),
         courseId: Number(item.courseId),
-        title: item.title,
+        title,
         status: item.status,
         version: item.version,
         createdById: Number(item.createdById),
@@ -51,7 +68,7 @@ export async function GET(request, { params }) {
         const ctx = await context(request);
         if (ctx.response) return ctx.response;
         const { id } = await params;
-        const pkg = await ownedPackage(Number(id), ctx.session);
+        const pkg = await ownedPackage(/^\d+$/.test(String(id)) ? Number(id) : -1, ctx.session);
         const version = new URL(request.url).searchParams.get('version');
         if (version && version !== 'published') throw bookError('INVALID_VERSION', 'เวอร์ชันบทเรียนไม่ถูกต้อง', 400);
         if (version === 'published' && pkg.status !== 'published') throw bookError('LESSON_PACKAGE_NOT_PUBLISHED', 'บทเรียนนี้ยังไม่เผยแพร่', 404);
@@ -66,7 +83,7 @@ export async function PATCH(request, { params }) {
         const ctx = await context(request, true);
         if (ctx.response) return ctx.response;
         const { id } = await params;
-        const pkg = await ownedPackage(Number(id), ctx.session);
+        const pkg = await ownedPackage(/^\d+$/.test(String(id)) ? Number(id) : -1, ctx.session);
         const data = validatePackage(ctx.body, true);
         await prisma.$transaction(async (tx) => {
             await beginDraftEdit(tx, pkg);
@@ -89,7 +106,7 @@ export async function DELETE(request, { params }) {
         const ctx = await context(request);
         if (ctx.response) return ctx.response;
         const { id } = await params;
-        const pkg = await ownedPackage(Number(id), ctx.session);
+        const pkg = await ownedPackage(/^\d+$/.test(String(id)) ? Number(id) : -1, ctx.session);
         const usage = await packageUsage(pkg.id);
         if (usage.length) throw bookError('PACKAGE_IN_USE', 'บทเรียนนี้ถูกใช้ในหลักสูตรอยู่ ยกเลิกการผูกกับบทเรียนในหลักสูตรก่อน', 409, { usage });
         if (pkg.status === 'published') throw bookError('PACKAGE_PUBLISHED', 'ยกเลิกการเผยแพร่ก่อนจึงจะลบได้', 409);

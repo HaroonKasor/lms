@@ -5,10 +5,9 @@
  * them, so the deployment must say which hops to trust:
  *
  * - TRUSTED_PROXY_HOPS=N (production behind Caddy: N=1, with the app port
- *   bound to 127.0.0.1 so only Caddy reaches it): N reverse proxies we run
- *   append to X-Forwarded-For, and the N-th entry from the right is the
- *   client. Caddy's reverse_proxy replaces an untrusted client's
- *   X-Forwarded-For with the connection address.
+ *   unpublished): the N-th entry from the right in X-Forwarded-For is the
+ *   client. In production, Caddy sends a single resolved address, derived
+ *   from CF-Connecting-IP for a trusted Cloudflare peer or the direct peer.
  * - TRUSTED_PROXY_HOPS=0 (default; also a request with fewer entries than
  *   trusted hops): no proxy is trusted. Next.js route handlers cannot read the
  *   socket address; Next only fills X-Forwarded-For with it when the client
@@ -62,4 +61,36 @@ export function isTrustedClientIp(ip) {
  */
 export function accountLimiterIp(ip) {
     return isTrustedClientIp(ip) ? ip : 'direct';
+}
+
+/** Keep IPv6 privacy addresses on the same network in one login bucket. */
+export function loginLimiterIp(ip) {
+    const untrusted = ip.startsWith(UNTRUSTED_PREFIX);
+    const address = untrusted ? ip.slice(UNTRUSTED_PREFIX.length) : ip;
+    if (!/^[a-f0-9:.]+$/i.test(address) || !address.includes(':')) return ip;
+
+    // The URL parser validates and canonicalizes IPv6, including IPv4-mapped addresses.
+    let normalized;
+    try {
+        normalized = new URL('http://[' + address + ']').hostname.slice(1, -1);
+    } catch {
+        return ip;
+    }
+    const prefix = untrusted ? UNTRUSTED_PREFIX : '';
+    const mapped = /^::ffff:([0-9a-f]+):([0-9a-f]+)$/.exec(normalized);
+    if (mapped) {
+        const high = Number.parseInt(mapped[1], 16);
+        const low = Number.parseInt(mapped[2], 16);
+        return prefix + [high >> 8, high & 255, low >> 8, low & 255].join('.');
+    }
+
+    const [left, right] = normalized.split('::');
+    const leading = left ? left.split(':') : [];
+    const trailing = right ? right.split(':') : [];
+    const groups = right === undefined ? leading : [
+        ...leading,
+        ...Array(8 - leading.length - trailing.length).fill('0'),
+        ...trailing,
+    ];
+    return prefix + groups.slice(0, 4).join(':') + '::/64';
 }

@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { ruleSelect } from '@/lib/assessment/repository';
 import {
     assessmentBadRequest, assessmentExists, assessmentNotFound,
     auditAssessmentChange,
     normalizeAssessmentLevel,
     parseAssessmentParam,
     requireAssessmentAdmin,
+    withAssessmentErrors,
 } from '@/lib/assessment/admin';
 import { readJsonBody } from '@/lib/server/request-validation';
 
@@ -15,7 +17,7 @@ async function assessmentIdFrom(context) {
 }
 
 /** Create a level rule for an assessment skill. */
-export async function POST(request, context) {
+export const POST = withAssessmentErrors(async function POST(request, context) {
     const { session, response } = await requireAssessmentAdmin(request);
     if (response) return response;
     const assessmentId = await assessmentIdFrom(context);
@@ -24,20 +26,16 @@ export async function POST(request, context) {
     if (invalidBodyResponse) return invalidBodyResponse;
     const skillId = parseAssessmentParam(body.skillId);
     const level = normalizeAssessmentLevel(body.level);
-    const minPercent = Number(body.minPercent);
+    const minPercent = body.minPercent;
     if (!skillId || !level || !Number.isInteger(minPercent) || minPercent < 0 || minPercent > 100) {
-        return assessmentBadRequest('Invalid level rule fields.');
+        return assessmentBadRequest('ข้อมูลเกณฑ์ระดับไม่ถูกต้อง');
     }
-    const skill = await prisma.assessmentSkill.findFirst({ where: { id: skillId, assessmentId } });
-    if (!skill) return assessmentBadRequest('Skill does not belong to this assessment.');
-    try {
-        const rule = await prisma.assessmentLevelRule.create({
-            data: { assessmentId, skillId, level, minPercent },
-        });
-        await auditAssessmentChange(session, 'CREATE', 'ASSESSMENT_LEVEL_RULE', rule.id, 'Created assessment level rule');
-        return NextResponse.json(rule, { status: 201 });
-    } catch (error) {
-        if (error?.code === 'P2002') return assessmentBadRequest('This skill already has that level rule.');
-        throw error;
-    }
-}
+    const skill = await prisma.assessmentSkill.findFirst({ where: { id: skillId, assessmentId }, select: { id: true } });
+    if (!skill) return assessmentBadRequest('ทักษะนี้ไม่ได้อยู่ในแบบประเมินนี้');
+    const rule = await prisma.assessmentLevelRule.create({
+        data: { assessmentId, skillId, level, minPercent },
+        select: ruleSelect,
+    });
+    await auditAssessmentChange(session, 'CREATE', 'ASSESSMENT_LEVEL_RULE', rule.id, 'Created assessment level rule');
+    return NextResponse.json(rule, { status: 201 });
+});

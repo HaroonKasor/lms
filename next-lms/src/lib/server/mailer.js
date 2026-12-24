@@ -366,8 +366,8 @@ export async function sendNewsletterSubscriptionNotification({
     const html = `
         <div style="font-family: 'Noto Sans Thai', 'Segoe UI', Tahoma, Arial, sans-serif; color: #1f2937; line-height: 1.6;">
           <h2 style="margin: 0 0 10px 0;">New newsletter subscription</h2>
-          <p style="margin: 0 0 8px 0;"><strong>Email:</strong> ${safeSubscriberEmail}</p>
-          <p style="margin: 0;"><strong>Source:</strong> ${safeSource}</p>
+          <p style="margin: 0 0 8px 0;"><strong>Email:</strong> ${escapeHtml(safeSubscriberEmail)}</p>
+          <p style="margin: 0;"><strong>Source:</strong> ${escapeHtml(safeSource)}</p>
         </div>
     `;
 

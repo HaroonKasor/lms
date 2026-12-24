@@ -1,6 +1,7 @@
 /*
  * Phase 7 API suite: HTTP, session cache, DB and Mailpit helpers.
  * Live HTTP against the local dev server only (QA_BASE, default http://localhost:3000).
+ * DEMO_PASSWORD is required for demo-account login; QA_PASSWORD for throwaway accounts.
  * Never prints cookies, tokens, passwords or .env.local values.
  */
 import crypto from 'node:crypto';
@@ -12,14 +13,14 @@ import mariadb from 'mariadb';
 
 export const BASE = process.env.QA_BASE || 'http://localhost:3000';
 export const MAILPIT = process.env.QA_MAILPIT || 'http://localhost:8025';
-export const DEMO_PW = '12345678';
-export const QA_PW = 'Qa7Pass!2345';
 export const RUN = process.env.QA_P7_RUN || `${Date.now().toString(36)}${crypto.randomBytes(2).toString('hex')}`;
 
 const env = {};
 dotenv.config({ path: path.resolve('.env.local'), quiet: true, processEnv: env });
 /** Read one .env.local value into a variable (never printed). */
 export const envValue = (name) => env[name] ?? process.env[name] ?? '';
+export const DEMO_PW = process.env.DEMO_PASSWORD || envValue('DEMO_PASSWORD');
+export const QA_PW = process.env.QA_PASSWORD || envValue('QA_PASSWORD');
 
 export const randIp = () => `10.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}.${crypto.randomInt(1, 250)}`;
 export const uniq = () => `${Date.now().toString(36)}${crypto.randomBytes(2).toString('hex')}`;
@@ -48,6 +49,7 @@ export function cookieFrom(setCookie) {
 }
 
 export async function login(username, password = DEMO_PW, { ip = randIp(), rememberMe } = {}) {
+    if (!password) throw new Error('DEMO_PASSWORD or QA_PASSWORD is required for login.');
     const r = await req('/api/auth/login', { method: 'POST', ip, body: { username, password, ...(rememberMe ? { rememberMe: true } : {}) } });
     return { ...r, cookie: cookieFrom(r.setCookie) };
 }

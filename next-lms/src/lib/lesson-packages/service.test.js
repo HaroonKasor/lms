@@ -1,3 +1,4 @@
+/** @jest-environment node */
 import { gradeQuizQuestions, packagePublic, validatePage, validateQuestions } from './service';
 
 test('learner payload strips correct quiz answers deeply', () => { const value = packagePublic({ id: 1n, courseId: 2n, title: 'x', status: 'published', version: 1, pages: [{ id: 3n, orderNo: 1, type: 'quiz', questions: [{ id: 4n, orderNo: 1, type: 'single', question: 'q', options: ['a'], correctAnswers: ['a'], feedback: 'f' }] }] }); expect(JSON.stringify(value)).not.toContain('correctAnswers'); });

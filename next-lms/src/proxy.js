@@ -6,7 +6,7 @@ import {
 } from './lib/session';
 import { takeRateLimitToken } from './lib/server/rate-limit';
 import { shadowCompare } from './lib/rbac/shadow';
-import { getTrustedRequestIp } from './lib/request-ip';
+import { getTrustedRequestIp, loginLimiterIp } from './lib/request-ip';
 import { isTinCanEnabled } from './lib/tincan/feature-flag';
 import {
     isMaintenanceExemptPath,
@@ -143,6 +143,7 @@ function isPublicApiRequest(request, pathname) {
     if (/^\/api\/assessments\/[^/]+\/score$/.test(pathname)) return request.method === 'POST';
     const isGetOrHead = request.method === 'GET' || request.method === 'HEAD';
     if (isGetOrHead && (pathname === '/api/catalog/courses' || pathname === '/api/search'
+        || pathname === '/api/course-reviews/public'
         || pathname === '/api/help/categories' || pathname === '/api/help/popular' || pathname === '/api/help/search'
         || /^\/api\/help\/(?:categories|articles)\/[^/]+$/.test(pathname))) return true;
     if (request.method !== 'GET') return false;
@@ -174,9 +175,9 @@ function maintenanceApiResponse(retryAfterSeconds) {
 }
 
 function getApiRateLimitConfig(pathname) {
+    if (pathname === '/api/auth/login') return { ...API_RATE_LIMIT_AUTH, maxAttempts: 300 };
     if (
-        pathname === '/api/auth/login'
-        || pathname === '/api/auth/register'
+        pathname === '/api/auth/register'
         || pathname === '/api/auth/forgot-password'
         || pathname === '/api/auth/reset-password'
     ) {
@@ -364,14 +365,19 @@ export async function proxy(request) {
         if (request.method !== 'OPTIONS') {
             const rateConfig = getApiRateLimitConfig(pathname);
             if (rateConfig) {
-                const ip = getRequestIp(request);
+                const isLogin = pathname === '/api/auth/login';
+                const clientIp = getRequestIp(request);
+                const ip = isLogin ? loginLimiterIp(clientIp) : clientIp;
                 const rate = takeRateLimitToken({
                     key: `api:${pathname}:${ip}`,
                     windowMs: rateConfig.windowMs,
                     maxAttempts: rateConfig.maxAttempts,
                 });
                 if (!rate.allowed) {
-                    return jsonError(429, 'Too many requests', { 'Retry-After': rate.retryAfterSeconds });
+                    return NextResponse.json(
+                        { error: { code: 'RATE_LIMITED', message: isLogin ? 'มีการเข้าสู่ระบบจากเครือข่ายนี้จำนวนมาก กรุณารอสักครู่' : 'มีการส่งคำขอมากเกินไป กรุณาลองใหม่ภายหลัง' } },
+                        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } },
+                    );
                 }
             }
         }

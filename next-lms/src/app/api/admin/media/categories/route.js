@@ -3,7 +3,10 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireSession } from "@/lib/server/auth";
 import { json } from "@/lib/media/http";
-import { mediaError } from "@/lib/media/validators";
+import { parseCategoryInput } from "@/lib/media/validators";
+import { writeAdminAudit } from "@/lib/server/admin-audit";
+
+const CATEGORY_SELECT = { id: true, name: true, sortOrder: true, createdAt: true, updatedAt: true };
 
 export async function GET(request) {
   try {
@@ -11,6 +14,7 @@ export async function GET(request) {
     if (response) return response;
     return NextResponse.json(
       await prisma.mediaCategory.findMany({
+        select: CATEGORY_SELECT,
         orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       }),
     );
@@ -20,19 +24,17 @@ export async function GET(request) {
 }
 export async function POST(request) {
   try {
-    const { response } = await requireSession(request, { requireAdmin: true });
+    const { session, response } = await requireSession(request, { requireAdmin: true });
     if (response) return response;
     const body = await json(request);
-    const name = String(body.name || "").trim();
-    if (!name || name.length > 60)
-      throw mediaError("INVALID_NAME", "Name must be 1–60 characters");
-    return NextResponse.json(
-      await prisma.mediaCategory.create({
-        data: { name, sortOrder: Number(body.sortOrder) || 0 },
-      }),
-      { status: 201 },
-    );
+    const input = parseCategoryInput(body);
+    const row = await prisma.$transaction(async (tx) => {
+      const created = await tx.mediaCategory.create({ data: input, select: CATEGORY_SELECT });
+      await writeAdminAudit({ organizationId: session.organizationId, actorUserId: session.uid, action: "CREATE", entity: "MEDIA_CATEGORY", entityId: created.id }, tx);
+      return created;
+    });
+    return NextResponse.json(row, { status: 201 });
   } catch (error) {
-    return adminMediaError(error, error?.code === "P2002" ? 409 : 500);
+    return adminMediaError(error);
   }
 }

@@ -1,3 +1,6 @@
+// Required environment variables: QA_CHANGED_PASSWORD.
+const QA_CHANGED_PASSWORD = process.env.QA_CHANGED_PASSWORD;
+if (!QA_CHANGED_PASSWORD) throw new Error('QA_CHANGED_PASSWORD is required.');
 /*
  * Phase 7 — Admin user management, trash/restore/purge/reopen, CSV import, groups
  * (docs/testing/cases/admin-users.md). Only qa-p7 users/groups are changed; demo-* are refused.
@@ -54,10 +57,10 @@ export default {
         }, { role: 'Admin', type: 'validation', expected: 'No id → HTTP 400 `INVALID_USER_ID`; demo-learner (38) → HTTP 403 `DEMO_PROTECTED`, unchanged.' }),
         t('TC-AUS-0028', 'PATCH /api/users?id (admin password reset) sets a new password and ends the user’s sessions', async ({ s }) => {
             const u = await fx.learner('pa');
-            st(await req(`/api/users?id=${u.id}`, { method: 'PATCH', cookie: s.admin, body: { password: 'Qa7Reset!777' } }), 200);
+            st(await req(`/api/users?id=${u.id}`, { method: 'PATCH', cookie: s.admin, body: { password: QA_CHANGED_PASSWORD } }), 200);
             st(await req('/api/auth/me', { cookie: u.cookie }), 401);
-            st(await login(u.username, 'Qa7Reset!777'), 200);
-            u.password = 'Qa7Reset!777';
+            st(await login(u.username, QA_CHANGED_PASSWORD), 200);
+            u.password = QA_CHANGED_PASSWORD;
         }, { role: 'Admin', type: 'state transition', expected: 'HTTP 200; the old session gets 401; the new password logs in.' }),
         t('TC-AUS-0103', 'PUT /api/users?id {status:"inactive"} deactivates the user and ends the session', async ({ s }) => {
             const u = await fx.learner('pi');

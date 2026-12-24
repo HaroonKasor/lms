@@ -11,6 +11,9 @@ jest.mock('@/lib/prisma', () => ({
         course: { findUnique: jest.fn() },
         enrollment: { findFirst: jest.fn(), update: jest.fn(async () => ({})) },
         learningProgress: { findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
+        notifications: { create: jest.fn() },
+        $queryRaw: jest.fn(),
+        $transaction: jest.fn(),
     },
 }));
 jest.mock('@/lib/server/compat-db', () => ({ findCourseIdByContentId: jest.fn(async () => null) }));
@@ -29,6 +32,10 @@ beforeEach(() => {
     prisma.section.findUnique.mockResolvedValue({ courseId: 46 });
     prisma.section.findFirst.mockResolvedValue({ id: 46 });
     prisma.enrollment.findFirst.mockResolvedValue({ ...ENROLLMENT });
+    prisma.course.findUnique.mockResolvedValue({ title: 'Fixture course' });
+    prisma.$transaction.mockImplementation(async (work) => work(prisma));
+    prisma.$queryRaw.mockImplementation(async () => [await prisma.enrollment.findFirst()]);
+    prisma.enrollment.update.mockResolvedValue({});
     prisma.learningProgress.create.mockImplementation(echoRow);
     prisma.learningProgress.update.mockImplementation(echoRow);
 });
@@ -77,6 +84,30 @@ test('server-side callers (xAPI with TinCan on) keep their completion behaviour'
     const { meta } = await upsertLearningProgress({ contentId: '46', userId: 7, sectionId: 46, status: 'COMPLETED', progress: 100, completion: true });
     expect(prisma.learningProgress.create.mock.calls[0][0].data.status).toBe('completed');
     expect(meta.transitionedToCompleted).toBe(true);
+    expect(prisma.$queryRaw.mock.calls[0][0].join('?')).toContain('FOR UPDATE');
+    expect(prisma.notifications.create).toHaveBeenCalledTimes(1);
+    expect(prisma.notifications.create.mock.calls[0][0].data.type).toBe('COURSE_COMPLETED');
+});
+
+test('an xAPI completion racing a quiz sees the committed date and sends no duplicate', async () => {
+    const completedAt = new Date(1000);
+    prisma.$queryRaw.mockResolvedValueOnce([{ ...ENROLLMENT, status: 'completed', completedAt }]);
+    prisma.learningProgress.findFirst.mockResolvedValue(null);
+    const result = await upsertLearningProgress({
+        contentId: '46', userId: 7, sectionId: 46, status: 'COMPLETED', completion: true,
+    });
+    expect(result.meta.transitionedToCompleted).toBe(false);
+    expect(prisma.notifications.create).not.toHaveBeenCalled();
+    expect(prisma.enrollment.update.mock.calls[0][0].data).not.toHaveProperty('completedAt');
+});
+
+test('later xAPI failure cannot clear completedAt or send a second completion notice', async () => {
+    const completedAt = new Date(1000);
+    prisma.$queryRaw.mockResolvedValueOnce([{ ...ENROLLMENT, status: 'completed', completedAt }]);
+    await upsertLearningProgress({ contentId: '46', userId: 7, sectionId: 46, status: 'FAILED' });
+    expect(prisma.enrollment.update.mock.calls[0][0].data).toMatchObject({ status: 'completed' });
+    expect(prisma.enrollment.update.mock.calls[0][0].data).not.toHaveProperty('completedAt');
+    expect(prisma.notifications.create).not.toHaveBeenCalled();
 });
 
 describe('exact user resolution (no fuzzy fallback)', () => {

@@ -100,3 +100,23 @@ test.each([
     expect(prisma.user.findUnique).not.toHaveBeenCalled();
     expect(prisma.$transaction).not.toHaveBeenCalled();
 });
+
+test('registration clears a prior session on every cookie scope', async () => {
+    jest.replaceProperty(process, 'env', {
+        ...process.env, NODE_ENV: 'production', NEXT_PUBLIC_APP_URL: 'https://learn.example.test',
+    });
+    try {
+        const response = await POST(new Request('https://learn.example.test/api/auth/register', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', host: 'learn.example.test' },
+            body: JSON.stringify(valid),
+        }));
+        expect(response.status).toBe(200);
+        const cookies = response.headers.getSetCookie();
+        expect(cookies.map((cookie) => /; Domain=([^;]+)/.exec(cookie)?.[1] ?? null))
+            .toEqual([null, 'learn.example.test', '.learn.example.test', 'example.test', '.example.test']);
+        expect(cookies.every((cookie) => /^lms_session=;/.test(cookie) && /Max-Age=0/.test(cookie) && /; Secure/.test(cookie))).toBe(true);
+    } finally {
+        jest.restoreAllMocks();
+    }
+});

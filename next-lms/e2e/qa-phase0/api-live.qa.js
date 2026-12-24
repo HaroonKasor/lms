@@ -1,4 +1,7 @@
 /** @jest-environment node */
+// Required environment variables: DEMO_PASSWORD.
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD;
+if (!DEMO_PASSWORD) throw new Error('DEMO_PASSWORD is required.');
 /*
  * QA phase 0/1/3 live API harness (in-process, REAL local MySQL, no mocks).
  *
@@ -30,7 +33,7 @@ import * as Verify from '@/app/api/certificates/verify/[code]/route';
 
 jest.setTimeout(240000);
 const BASE = process.env.QA_BASE || 'http://localhost:3000';
-const PW = '12345678';
+const PW = DEMO_PASSWORD;
 const SENSITIVE = /password|hash|token|secret|email|phone|username/i;
 const results = [];
 const log = (name, ok, detail) => { results.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name} :: ${detail}`); };

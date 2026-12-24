@@ -37,26 +37,21 @@ export async function consumePasswordResetToken(rawToken) {
     await ensurePasswordResetTable();
 
     const rows = await prisma.$queryRaw`
-        SELECT id, user_id AS userId, expires_at AS expiresAt, used_at AS usedAt
+        SELECT id, user_id AS userId
         FROM password_reset_tokens
-        WHERE token_hash = ${tokenHash}
+        WHERE token_hash = ${tokenHash} AND used_at IS NULL AND expires_at > NOW()
         LIMIT 1
     `;
 
     const record = Array.isArray(rows) ? rows[0] : null;
     if (!record) return null;
 
-    const now = Date.now();
-    const expiresMs = record.expiresAt ? new Date(record.expiresAt).getTime() : 0;
-    if (record.usedAt || !expiresMs || expiresMs < now) {
-        return null;
-    }
-
-    await prisma.$executeRaw`
+    const affected = await prisma.$executeRaw`
         UPDATE password_reset_tokens
         SET used_at = NOW()
-        WHERE id = ${Number(record.id)}
+        WHERE token_hash = ${tokenHash} AND used_at IS NULL AND expires_at > NOW()
     `;
+    if (affected !== 1) return null;
 
     return {
         id: Number(record.id),

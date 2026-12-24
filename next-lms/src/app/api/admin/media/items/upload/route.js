@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { requireSession } from "@/lib/server/auth";
 
 import { createMediaItem } from "@/lib/media/service";
+import { toMediaItem } from "@/lib/media/projections";
 import { removeStoredMediaFile, writeMp4Upload } from "@/lib/media/storage";
 import { mediaError } from "@/lib/media/validators";
 import { decodeUploadTitle } from '@/lib/media/upload-metadata';
@@ -39,20 +40,23 @@ export async function POST(request) {
       contentLength: request.headers.get("content-length"),
       contentType: request.headers.get("content-type"),
     });
-    const item = await createMediaItem({
-      ...saved,
-      title,
-      type: "MP4",
-      categoryId,
-      createdById: session.uid,
-      tags: [],
-      active: true,
+    const item = await prisma.$transaction(async (tx) => {
+      const created = await createMediaItem({
+        ...saved,
+        title,
+        type: "MP4",
+        categoryId,
+        createdById: session.uid,
+        tags: [],
+        active: true,
+      }, tx);
+      await writeAdminAudit({ organizationId: session.organizationId, actorUserId: session.uid, action: 'CREATE', entity: 'MEDIA_ITEM', entityId: created.id, message: 'Uploaded MP4 media item', request: { path: '/api/admin/media/items/upload', method: 'POST' } }, tx);
+      return created;
     });
-    await writeAdminAudit({ organizationId: session.organizationId, actorUserId: session.uid, action: 'CREATE', entity: 'MEDIA_ITEM', entityId: item.id, message: 'Uploaded MP4 media item', request: { path: '/api/admin/media/items/upload', method: 'POST' } });
-    return NextResponse.json(item, { status: 201 });
+    saved = null;
+    return NextResponse.json(toMediaItem(item), { status: 201 });
   } catch (e) {
-    // createMediaItem may fail after the streaming write (DB/FK/transcript or
-    // audit failure). The response must not leave an untracked private file.
+    // A failed media/transcript transaction leaves no row referencing the file.
     if (saved?.filePath) await removeStoredMediaFile(saved.filePath);
     return adminMediaError(e);
   }

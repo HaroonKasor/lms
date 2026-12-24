@@ -1,7 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import prisma from '@/lib/prisma';
-import { bookError } from '@/lib/books/errors';
+import { bookError, progressBusyError } from '@/lib/books/errors';
 import { sanitizeMarkdown } from '@/lib/books/service';
-import { findSectionEnrollment, recomputeLegacyCourse } from '@/lib/learning/section-progress';
+import { isProgressContentionError, isRetryableProgressError, withDeadlockRetry } from '@/lib/server/db-retry';
+import { findSectionEnrollment, lockSectionProgressBinding, recomputeLegacyCourse } from '@/lib/learning/section-progress';
 
 // ---------------------------------------------------------------- completion rules (QA round 3 N1/N7)
 // Completion is derived on the server only; the client's `completed` flag is ignored.
@@ -179,8 +181,11 @@ export function gradeQuizQuestions(questions, answers) {
 
 /** Server state kept in lesson_progress.quiz_answers (older rows held a flat { questionId: answer }). */
 export function readState(raw) {
+    if (typeof raw === 'string') {
+        try { raw = JSON.parse(raw); } catch { raw = null; }
+    }
     if (raw && typeof raw === 'object' && raw.v === 2) {
-        return { v: 2, answers: raw.answers || {}, first: raw.first || {}, pages: raw.pages || {}, lastAt: raw.lastAt || null };
+        return { v: 2, answers: raw.answers || {}, first: raw.first || {}, pages: raw.pages || {}, lastAt: raw.lastAt || null, ...(raw.pendingProjection && { pendingProjection: raw.pendingProjection }) };
     }
     return { v: 2, answers: raw && typeof raw === 'object' ? { ...raw } : {}, first: {}, pages: {}, lastAt: null };
 }
@@ -212,33 +217,207 @@ export function evaluatePackage(pages, state) {
     return { contentRead, answered, questionCount: questions.length, score, quizPassed, completed: contentRead && quizPassed };
 }
 
+// Queue same-key work before opening a database transaction. The shared map
+// also covers route modules loaded separately by Next.js. Cross-process writes
+// still use database locks; a short queue deadline leaves the caller free to retry.
+const progressQueues = globalThis.__lessonPackageProgressQueues ??= new Map();
+const PROGRESS_QUEUE_WAIT_MS = 2000;
+
+async function withProgressQueue(key, work) {
+    const previous = progressQueues.get(key) || Promise.resolve();
+    let release;
+    const turn = new Promise((resolve) => { release = resolve; });
+    const tail = previous.then(() => turn);
+    progressQueues.set(key, tail);
+    try {
+        let timer;
+        try {
+            await Promise.race([previous, new Promise((_, reject) => {
+                timer = setTimeout(() => reject(progressBusyError()), PROGRESS_QUEUE_WAIT_MS);
+            })]);
+        } finally {
+            clearTimeout(timer);
+        }
+        return await work();
+    } finally {
+        release();
+        void tail.then(() => {
+            if (progressQueues.get(key) === tail) progressQueues.delete(key);
+        });
+    }
+}
+
+export function withPackageProgressWrite({ userId, packageId }, work) {
+    return withProgressQueue(`package:${userId}:${packageId}`, work);
+}
+
+export function packageProgressTransaction(work) {
+    return withDeadlockRetry(() => prisma.$transaction(work, { isolationLevel: 'ReadCommitted' }), { isRetryable: isRetryableProgressError });
+}
+
 /** Loads (creating if needed) and locks the learner's progress row inside a transaction. */
 export async function lockedProgress(tx, userId, packageId) {
-    await tx.lessonProgress.upsert({ where: { userId_packageId: { userId, packageId } }, create: { userId, packageId }, update: {} });
     const [row] = await tx.$queryRaw`SELECT current_page AS currentPage, completed, score, quiz_answers AS quizAnswers FROM lesson_progress WHERE user_id = ${userId} AND package_id = ${packageId} FOR UPDATE`;
-    let raw = row?.quizAnswers ?? null;
-    if (typeof raw === 'string') {
-        try { raw = JSON.parse(raw); } catch { raw = null; }
+    if (!row) {
+        // ReadCommitted avoids a gap lock when the row is missing. The composite
+        // primary key arbitrates concurrent inserts; retry the whole transaction.
+        try {
+            await tx.lessonProgress.create({ data: { userId, packageId }, select: { userId: true } });
+        } catch (error) {
+            // Only this progress insert has the known composite primary key.
+            if (error?.code === 'P2002') throw progressBusyError();
+            throw error;
+        }
     }
-    return { currentPage: Number(row?.currentPage || 1), completed: Boolean(row?.completed), state: readState(raw) };
+    return { currentPage: Number(row?.currentPage || 1), completed: Boolean(row?.completed), state: readState(row?.quizAnswers ?? null) };
+}
+
+async function packageProjection({ userId, packageId, enrollment }, db) {
+    const pkg = await db.lessonPackage.findUnique({ where: { id: packageId }, select: { courseId: true } });
+    if (!pkg || Number(pkg.courseId) !== Number(enrollment.courseId)) return null;
+    const access = await findSectionEnrollment({ userId, courseId: pkg.courseId, db });
+    if (!access.allowed || String(access.enrollment.id) !== String(enrollment.id)) return null;
+    const sections = await db.section.findMany({
+        where: { courseId: pkg.courseId, lessonPackageId: packageId, isActive: true, sectionType: { not: 'quiz' } },
+        select: { id: true, sectionType: true, bookId: true },
+        orderBy: [{ orderNo: 'asc' }, { id: 'asc' }],
+    });
+    if (!sections.length) return null;
+    const completed = await db.learningProgress.findMany({
+        where: { enrollmentId: enrollment.id, sectionId: { in: sections.map((section) => section.id) }, status: 'completed' },
+        select: { sectionId: true },
+    });
+    const completedIds = new Set(completed.map((row) => String(row.sectionId)));
+    return { courseId: pkg.courseId, sectionId: Number(sections[0].id), enrollment: access.enrollment, missing: sections.filter((section) => !completedIds.has(String(section.id))) };
+}
+
+async function pendingProjection({ userId, packageId, enrollment }, db = prisma) {
+    const row = await db.lessonProgress.findUnique({ where: { userId_packageId: { userId, packageId } }, select: { quizAnswers: true } });
+    const pending = readState(row?.quizAnswers).pendingProjection;
+    return pending?.enrollmentId === String(enrollment.id) ? pending : null;
 }
 
 /**
- * A server-derived completion of the package's section: the section's
- * learning_progress row becomes completed and the course is recomputed the
- * same way as media and legacy sections (never forced to 100 %).
+ * A server-derived completion of the package's sections. Only missing section
+ * projections enter a transaction, with the enrollment locked before writes.
+ * A durable pending marker covers a failure between projection and recomputation.
  */
-export async function completePackageSection({ userId, packageId, enrollment }) {
-    const pkg = await prisma.lessonPackage.findUnique({ where: { id: packageId }, select: { courseId: true } });
-    const section = await prisma.section.findFirst({ where: { courseId: pkg.courseId, lessonPackageId: packageId, isActive: true }, select: { id: true } });
-    if (!section) return null;
-    await prisma.learningProgress.upsert({
-        where: { enrollmentId_sectionId: { enrollmentId: enrollment.id, sectionId: section.id } },
-        create: { enrollmentId: enrollment.id, courseId: pkg.courseId, sectionId: section.id, status: 'completed', progressPercent: 100, success: true, completion: true },
-        update: { status: 'completed', progressPercent: 100, success: true, completion: true },
+export async function completePackageSection({ userId, packageId, enrollment, skipIfProjected = false }) {
+    const args = { userId, packageId, enrollment };
+    return withProgressQueue(`enrollment:${enrollment.id}`, async () => {
+        let projection = await packageProjection(args, prisma);
+        if (!projection) return null;
+        let pending = null;
+        let changed = false;
+        if (projection.missing.length) {
+            const result = await packageProgressTransaction(async (tx) => {
+                // Lock the existing parent before reading/inserting progress rows.
+                // ReadCommitted avoids shared gap locks on missing unique keys.
+                const [locked] = await tx.$queryRaw`SELECT id FROM enrollments WHERE id = ${enrollment.id} FOR UPDATE`;
+                if (!locked) return null;
+                const current = await packageProjection(args, tx);
+                if (!current) return null;
+                if (!current.missing.length) return { projection: current, pending: await pendingProjection(args, tx), changed: false };
+                // A rebind can win after the projection query and before its first write.
+                const sections = [...current.missing].sort((a, b) => Number(a.id > b.id) - Number(a.id < b.id));
+                for (const section of sections) {
+                    if (!await lockSectionProgressBinding(tx, {
+                        ...section, courseId: current.courseId, lessonPackageId: packageId,
+                    })) throw progressBusyError();
+                    await tx.learningProgress.upsert({
+                        where: { enrollmentId_sectionId: { enrollmentId: enrollment.id, sectionId: section.id } },
+                        create: { enrollmentId: enrollment.id, courseId: current.courseId, sectionId: section.id, status: 'completed', progressPercent: 100, success: true, completion: true },
+                        update: { status: 'completed', progressPercent: 100, success: true, completion: true },
+                        select: { id: true },
+                    });
+                }
+                const progress = await lockedProgress(tx, userId, packageId);
+                const marker = { enrollmentId: String(enrollment.id), revision: randomUUID() };
+                await tx.lessonProgress.update({
+                    where: { userId_packageId: { userId, packageId } },
+                    data: { quizAnswers: { ...progress.state, pendingProjection: marker } },
+                    select: { userId: true },
+                });
+                return { projection: current, pending: marker, changed: true };
+            });
+            if (!result) return null;
+            ({ projection, pending, changed } = result);
+        } else if (projection.enrollment.status !== 'completed') {
+            pending = await pendingProjection(args);
+        }
+        // Package page turns/practice answers on a projected section need only
+        // the package write. The section beacon still returns a course view.
+        if (!changed && (projection.enrollment.status === 'completed' || (skipIfProjected && !pending))) return null;
+        const access = await findSectionEnrollment({ userId, courseId: projection.courseId });
+        if (!access.allowed || String(access.enrollment.id) !== String(enrollment.id)) return null;
+        const course = await recomputeLegacyCourse({ enrollment: access.enrollment, courseId: projection.courseId, userId });
+        if (pending) {
+            // Compare the revision so a concurrent projection on another worker
+            // cannot have its pending recomputation erased by this request.
+            await prisma.$executeRaw`UPDATE lesson_progress SET quiz_answers = JSON_REMOVE(quiz_answers, '$.pendingProjection') WHERE user_id = ${userId} AND package_id = ${packageId} AND JSON_UNQUOTE(JSON_EXTRACT(quiz_answers, '$.pendingProjection.revision')) = ${pending.revision}`;
+        }
+        return { sectionId: projection.sectionId, course, changed };
+    }).catch((error) => {
+        if (isProgressContentionError(error)) throw progressBusyError();
+        throw error;
     });
-    const course = await recomputeLegacyCourse({ enrollment, courseId: pkg.courseId, userId });
-    return { sectionId: Number(section.id), course };
+}
+
+// Projection and course recomputation cost several round trips per learner.
+// Keep the authoring request bounded to one learner; the cursor and learners'
+// own package progress/answer/beacon requests repair the remaining rows.
+export async function backfillPackageSection({ sectionId, courseId, packageId, afterId }) {
+    const now = new Date();
+    const candidates = await prisma.enrollment.findMany({
+        where: {
+            courseId,
+            status: { in: ['enrolled', 'in_progress', 'completed'] },
+            organization_users: { users: { lessonProgress: { some: { packageId, completed: true } } } },
+            learning_progress: { none: { sectionId, status: 'completed' } },
+            // Match evaluateMediaEnrollment: completed learners can revisit,
+            // legacy pending requests cannot learn, and explicit enrollment
+            // dates take precedence over the cohort dates.
+            OR: [
+                { status: 'completed' },
+                { AND: [
+                    { OR: [
+                        { status: 'in_progress' },
+                        { completedAt: { not: null } },
+                        { courses: { OR: [{ compatAutoApprove: true }, { compatAutoApprove: null }] } },
+                    ] },
+                    { OR: [
+                        { learningStartAt: { lte: now } },
+                        { learningStartAt: null, OR: [
+                            { cohort_id: null },
+                            { cohorts: { OR: [{ start_at: null }, { start_at: { lte: now } }] } },
+                        ] },
+                    ] },
+                    { OR: [
+                        { learningEndAt: { gte: now } },
+                        { learningEndAt: null, OR: [
+                            { cohort_id: null },
+                            { cohorts: { OR: [{ end_at: null }, { end_at: { gte: now } }] } },
+                        ] },
+                    ] },
+                ] },
+            ],
+            ...(afterId === undefined ? {} : { id: { gt: afterId } }),
+        },
+        orderBy: { id: 'asc' },
+        take: 2,
+        select: { id: true, userId: true, courseId: true },
+    });
+    const enrollment = candidates[0];
+    if (!enrollment) return { projected: 0, hasMore: false };
+    // The projector rechecks current access and binding inside its transaction.
+    const result = await completePackageSection({ userId: enrollment.userId, packageId, enrollment }).catch((error) => {
+        if (error?.isQuestionBankError && error.status === 403) return null;
+        throw error;
+    });
+    const projected = result?.changed ? 1 : 0;
+    return candidates.length > 1
+        ? { projected, hasMore: true, nextAfterId: String(enrollment.id) }
+        : { projected, hasMore: false };
 }
 
 export function validatePackage(body, partial = false) {

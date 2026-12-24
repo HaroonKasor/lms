@@ -1,11 +1,17 @@
+export const MAX_PROGRESS_POSITION = 2_147_483_647;
+
 export function clampProgressPosition({
   seekPolicy = "FREE",
   previousMax = 0,
   position = 0,
   watchedDelta = 0,
+  durationSec = 0,
 }) {
-  const safePrevious = Math.max(0, Number(previousMax) || 0);
-  const requested = Math.max(0, Number(position) || 0);
+  const maxPosition = durationSec > 0
+    ? Math.min(durationSec, MAX_PROGRESS_POSITION)
+    : MAX_PROGRESS_POSITION;
+  const safePrevious = Math.min(maxPosition, Math.max(0, Number(previousMax) || 0));
+  const requested = Math.min(maxPosition, Math.max(0, Number(position) || 0));
   if (seekPolicy !== "NO_SKIP_UNWATCHED")
     return Math.max(safePrevious, requested);
   return Math.max(

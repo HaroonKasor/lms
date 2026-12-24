@@ -43,11 +43,12 @@ if (!apply) {
     process.exit(0);
 }
 
+if (!process.env.DB_USER || !process.env.DB_PASSWORD) throw new Error('DB_USER and DB_PASSWORD are required.');
 const pool = mariadb.createPool({
     host: String(process.env.DB_HOST || '127.0.0.1'),
     port: Number(process.env.DB_PORT || 3306),
-    user: String(process.env.DB_USER || 'root'),
-    password: process.env.DB_PASSWORD || '',
+    user: String(process.env.DB_USER),
+    password: process.env.DB_PASSWORD,
     database: String(process.env.DB_NAME || 'lms_enterprise'),
     connectionLimit: 1,
 });

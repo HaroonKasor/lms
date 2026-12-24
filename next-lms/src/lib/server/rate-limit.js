@@ -1,26 +1,23 @@
-const RATE_LIMIT_BUCKETS = new Map();
 const MAX_BUCKETS = 10000;
 const CLEANUP_INTERVAL_MS = 30 * 1000;
-let lastCleanupAt = 0;
+const generalLimits = { buckets: new Map(), lastCleanupAt: 0 };
+const loginIpLimits = { buckets: new Map(), lastCleanupAt: 0 };
+const loginAccountLimits = { buckets: new Map(), lastCleanupAt: 0 };
+const resetLimits = { buckets: new Map(), lastCleanupAt: 0 };
 
-function cleanupExpired(nowMs, force = false) {
-    if (!force && (nowMs - lastCleanupAt) < CLEANUP_INTERVAL_MS) {
-        return;
-    }
-    lastCleanupAt = nowMs;
-    for (const [key, bucket] of RATE_LIMIT_BUCKETS.entries()) {
-        if (!bucket || bucket.expiresAt <= nowMs) {
-            RATE_LIMIT_BUCKETS.delete(key);
-        }
-    }
+function tableFor(key) {
+    if (key.startsWith('login-ip:') || key.startsWith('api:/api/auth/login:')) return loginIpLimits;
+    if (key.startsWith('login:')) return loginAccountLimits;
+    if (/^(?:api:\/api\/auth\/)?(?:forgot-password|reset-password):/.test(key)) return resetLimits;
+    return generalLimits;
 }
 
-function ensureCapacity(nowMs) {
-    if (RATE_LIMIT_BUCKETS.size < MAX_BUCKETS) return true;
-    // Do not evict a live victim's bucket: attackers could otherwise flush
-    // their own limit simply by creating 10k spoofed identities.
-    cleanupExpired(nowMs, true);
-    return RATE_LIMIT_BUCKETS.size < MAX_BUCKETS;
+function cleanupExpired(table, nowMs) {
+    if (nowMs - table.lastCleanupAt < CLEANUP_INTERVAL_MS) return;
+    table.lastCleanupAt = nowMs;
+    for (const [key, bucket] of table.buckets) {
+        if (bucket.expiresAt <= nowMs) table.buckets.delete(key);
+    }
 }
 
 export function takeRateLimitToken({
@@ -28,31 +25,29 @@ export function takeRateLimitToken({
     windowMs = 10 * 60 * 1000,
     maxAttempts = 10,
     nowMs = Date.now(),
+    refundable = false,
 } = {}) {
     const safeKey = String(key || '').trim();
     if (!safeKey) {
         return { allowed: true, remaining: maxAttempts, retryAfterSeconds: 0 };
     }
 
-    cleanupExpired(nowMs);
-    const existing = RATE_LIMIT_BUCKETS.get(safeKey);
-    // Once full, new identities share one overflow bucket.  Existing buckets
-    // retain their counters and cannot be reset by key churn.
-    const bucketKey = existing || ensureCapacity(nowMs) ? safeKey : '__rate-limit-overflow__';
-
-    const bucket = RATE_LIMIT_BUCKETS.get(bucketKey);
-    if (!bucket || bucket.expiresAt <= nowMs) {
-        RATE_LIMIT_BUCKETS.set(bucketKey, {
-            count: 1,
-            expiresAt: nowMs + windowMs,
-        });
-        return {
-            allowed: true,
-            remaining: Math.max(0, maxAttempts - 1),
-            retryAfterSeconds: 0,
-        };
+    const table = tableFor(safeKey);
+    cleanupExpired(table, nowMs);
+    const { buckets } = table;
+    let bucket = buckets.get(safeKey);
+    // Move each accessed bucket to the end of the insertion-ordered map.
+    // At capacity, evict the least recently used identity in constant time.
+    // Identity churn can reset an evicted counter, but cannot lock out newcomers.
+    if (bucket) {
+        buckets.delete(safeKey);
+    } else if (buckets.size >= MAX_BUCKETS) {
+        buckets.delete(buckets.keys().next().value);
     }
-
+    if (!bucket || bucket.expiresAt <= nowMs) {
+        bucket = { count: 0, expiresAt: nowMs + windowMs };
+    }
+    buckets.set(safeKey, bucket);
     if (bucket.count >= maxAttempts) {
         return {
             allowed: false,
@@ -62,16 +57,25 @@ export function takeRateLimitToken({
     }
 
     bucket.count += 1;
-    RATE_LIMIT_BUCKETS.set(bucketKey, bucket);
-    return {
+    const result = {
         allowed: true,
         remaining: Math.max(0, maxAttempts - bucket.count),
         retryAfterSeconds: 0,
     };
+    if (refundable) {
+        let refunded = false;
+        result.refund = () => {
+            if (refunded || buckets.get(safeKey) !== bucket) return;
+            refunded = true;
+            bucket.count -= 1;
+            if (bucket.count === 0) buckets.delete(safeKey);
+        };
+    }
+    return result;
 }
 
 export function clearRateLimitKey(key) {
     const safeKey = String(key || '').trim();
     if (!safeKey) return;
-    RATE_LIMIT_BUCKETS.delete(safeKey);
+    tableFor(safeKey).buckets.delete(safeKey);
 }

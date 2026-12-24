@@ -4,6 +4,14 @@ import mariadb from 'mariadb';
 
 dotenv.config({ path: '.env.local', quiet: true });
 
+// Required environment variables: DEMO_PASSWORD, QA_CHANGED_PASSWORD, QA_PASSWORD.
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD;
+if (!DEMO_PASSWORD) throw new Error('DEMO_PASSWORD is required.');
+const QA_CHANGED_PASSWORD = process.env.QA_CHANGED_PASSWORD;
+if (!QA_CHANGED_PASSWORD) throw new Error('QA_CHANGED_PASSWORD is required.');
+const QA_PASSWORD = process.env.QA_PASSWORD;
+if (!QA_PASSWORD) throw new Error('QA_PASSWORD is required.');
+
 const baseArgument = process.argv[2];
 if (!baseArgument) {
     console.error('Usage: node scripts/smoke-api.mjs http://localhost:3105');
@@ -121,7 +129,7 @@ try {
     await check('GET /api/contact/topics', async () => (await fetch(url('/api/contact/topics?topic=organization'))).status === 200 || 'expected 200');
     await check('POST /api/contact', async () => (await fetch(url('/api/contact'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ topic: 'technical', name: 'Smoke Test', email: 'smoke-contact@skillup.local', message: 'ข้อความทดสอบระบบติดต่อ' }) })).status === 200 || 'expected 200');
     await check('register requires email verification', async () => {
-        const response = await fetch(url('/api/auth/register'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: verificationUsername, email: verificationEmail, password: 'SmokeVerify!2026', fullName: 'Smoke Verify' }) });
+        const response = await fetch(url('/api/auth/register'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: verificationUsername, email: verificationEmail, password: QA_PASSWORD, fullName: 'Smoke Verify' }) });
         const body = await response.json().catch(() => null);
         return response.status === 200 && body?.verificationRequired === true ? true : 'expected verificationRequired';
     });
@@ -130,7 +138,7 @@ try {
         // allow it up to 5 s to appear before judging the login answer.
         let response; let body;
         for (let attempt = 0; attempt < 10; attempt += 1) {
-            response = await fetch(url('/api/auth/login'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: verificationUsername, password: 'SmokeVerify!2026' }) });
+            response = await fetch(url('/api/auth/login'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: verificationUsername, password: QA_PASSWORD }) });
             body = await response.json().catch(() => null);
             if (body?.error?.code !== 'INVALID_CREDENTIALS') break;
             await new Promise((resolve) => setTimeout(resolve, 500));
@@ -140,10 +148,10 @@ try {
     let passwordCookie = null;
     await check('password change round trip on throwaway user', async () => {
         await connection.query('UPDATE users SET email_verified = 1 WHERE username = ?', [verificationUsername]);
-        const login = await fetch(url('/api/auth/login'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: verificationUsername, password: 'SmokeVerify!2026' }) });
+        const login = await fetch(url('/api/auth/login'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: verificationUsername, password: QA_PASSWORD }) });
         passwordCookie = sessionCookie(login);
         if (!passwordCookie) return 'throwaway login failed';
-        const changed = await fetch(url('/api/me/password'), { method: 'POST', headers: { cookie: passwordCookie, 'content-type': 'application/json' }, body: JSON.stringify({ currentPassword: 'SmokeVerify!2026', newPassword: 'SmokeChanged!2026' }) });
+        const changed = await fetch(url('/api/me/password'), { method: 'POST', headers: { cookie: passwordCookie, 'content-type': 'application/json' }, body: JSON.stringify({ currentPassword: QA_PASSWORD, newPassword: QA_CHANGED_PASSWORD }) });
         const changedCookie = sessionCookie(changed) || passwordCookie;
         const verified = await fetch(url('/api/me/profile'), { headers: { cookie: changedCookie } });
         return changed.status === 200 && verified.status === 200 ? true : 'expected refreshed session after password change';
@@ -159,7 +167,7 @@ try {
         const response = await fetch(url('/api/auth/login'), {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ username: 'demo-learner', password: '12345678', rememberMe: false }),
+            body: JSON.stringify({ username: 'demo-learner', password: DEMO_PASSWORD, rememberMe: false }),
         });
         learnerCookie = sessionCookie(response);
         return response.status === 200 && learnerCookie ? true : 'expected session cookie';
@@ -235,7 +243,7 @@ try {
     });
     let adminCookie = null;
     await check('admin login', async () => {
-        const response = await fetch(url('/api/auth/login'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'demo-admin', password: '12345678' }) });
+        const response = await fetch(url('/api/auth/login'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'demo-admin', password: DEMO_PASSWORD }) });
         adminCookie = sessionCookie(response); return response.status === 200 && adminCookie ? true : 'expected admin session';
     });
     await check('GET /api/admin/users/trash', async () => {
@@ -253,11 +261,11 @@ try {
     });
     let instructorCookie = null;
     await check('question bank: instructor sees own bank, learner is refused', async () => {
-        const login = await fetch(url('/api/auth/login'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'demo-instructor', password: '12345678' }) });
+        const login = await fetch(url('/api/auth/login'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'demo-instructor', password: DEMO_PASSWORD }) });
         instructorCookie = sessionCookie(login);
         if (!instructorCookie) return 'instructor login failed';
         const own = await fetch(url('/api/admin/question-bank/banks'), { headers: { cookie: instructorCookie } });
-        const learnerLogin = await fetch(url('/api/auth/login'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'demo-learner-2', password: '12345678' }) });
+        const learnerLogin = await fetch(url('/api/auth/login'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'demo-learner-2', password: DEMO_PASSWORD }) });
         const learner2Cookie = sessionCookie(learnerLogin);
         const refused = learner2Cookie ? await fetch(url('/api/admin/question-bank/banks'), { headers: { cookie: learner2Cookie } }) : null;
         const ownBody = await own.json().catch(() => null);
@@ -307,7 +315,7 @@ try {
     });
     await check('reports access matrix: anonymous, learner, instructor, admin', async () => {
         const anonymous = await fetch(url('/api/admin/reports/learner-status'));
-        const learnerLogin = await fetch(url('/api/auth/login'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'demo-learner', password: '12345678' }) });
+        const learnerLogin = await fetch(url('/api/auth/login'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'demo-learner', password: DEMO_PASSWORD }) });
         const reportLearnerCookie = sessionCookie(learnerLogin);
         const learner = reportLearnerCookie ? await fetch(url('/api/admin/reports/learner-status'), { headers: { cookie: reportLearnerCookie } }) : null;
         const instructor = instructorCookie ? await fetch(url('/api/admin/reports/learner-status?pageSize=1'), { headers: { cookie: instructorCookie } }) : null;

@@ -10,6 +10,7 @@ import { listGroupsFromDb } from '@/lib/server/group-directory-db';
 import { setUserGroups } from '@/lib/server/user-group-membership-db';
 import { writeAdminAudit } from '@/lib/server/admin-audit';
 import { createPasswordResetToken } from '@/lib/server/password-reset';
+import { configuredAppOrigin } from '@/lib/server/qr-enroll';
 import { hasMailConfig, sendPasswordResetEmail } from '@/lib/server/mailer';
 import { ENTERPRISE_ROLE_CODES, defaultGroupCodeFromEnterpriseRoleCode } from '@/lib/shared/role-directory';
 import { claimImport, createImport, getImport, markImported } from './store';
@@ -226,9 +227,14 @@ export function templateCsv() {
     ]);
 }
 
-function resetUrl(request, token) {
-    const base = String(process.env.PASSWORD_RESET_BASE_URL || process.env.NEXT_PUBLIC_APP_URL || request?.nextUrl?.origin || 'http://localhost:3000').replace(/\/+$/, '');
-    return `${base}/reset-password?token=${encodeURIComponent(token)}`;
+function invitationAppOrigin() {
+    try {
+        const configured = new URL(String(process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || '').trim());
+        if (!['http:', 'https:'].includes(configured.protocol) || configured.username || configured.password) return '';
+        return configuredAppOrigin();
+    } catch {
+        return '';
+    }
 }
 
 async function createOne(row, organizationId, actor) {
@@ -267,16 +273,21 @@ async function createOne(row, organizationId, actor) {
     });
 }
 
-export async function confirmImport(importId, adminId, request, sendInvitations = true, actor = null) {
+export async function confirmImport(importId, adminId, _request, sendInvitations = true, actor = null) {
     const item = getImport(importId, adminId);
     if (!item) throw new ImportError(404, 'IMPORT_NOT_FOUND', 'ไม่พบรายการนำเข้าหรือหมดอายุแล้ว');
+    const candidates = item.rows.filter((row) => row.status !== 'ERROR');
+    const mailEnabled = sendInvitations && candidates.length > 0 && hasMailConfig();
+    const invitationOrigin = mailEnabled ? invitationAppOrigin() : null;
+    if (!item.claimed && !item.imported && mailEnabled && !invitationOrigin) {
+        throw new ImportError(503, 'INTERNAL_ERROR', 'ไม่สามารถส่งคำเชิญได้ เนื่องจากยังไม่ได้ตั้งค่า URL ของระบบ');
+    }
     if (!claimImport(item)) throw new ImportError(409, 'ALREADY_IMPORTED', 'รายการนี้ถูกนำเข้าแล้ว', { summary: item.imported || null });
     const organizationId = await ensureDefaultOrganization();
     const skipped = [];
     let imported = 0;
     let invitationsSent = 0;
     let invitationsFailed = 0;
-    const candidates = item.rows.filter((row) => row.status !== 'ERROR');
 
     for (let start = 0; start < candidates.length; start += 100) {
         const batch = candidates.slice(start, start + 100);
@@ -285,7 +296,7 @@ export async function confirmImport(importId, adminId, request, sendInvitations 
                 const user = await createOne(row, organizationId, actor);
                 imported += 1;
                 if (sendInvitations) {
-                    if (!hasMailConfig()) {
+                    if (!mailEnabled) {
                         invitationsFailed += 1;
                     } else {
                         try {
@@ -293,7 +304,7 @@ export async function confirmImport(importId, adminId, request, sendInvitations 
                             await sendPasswordResetEmail({
                                 to: user.email,
                                 name: row.fullName || row.username,
-                                resetUrl: resetUrl(request, token),
+                                resetUrl: `${invitationOrigin}/reset-password?token=${encodeURIComponent(token)}`,
                                 ttlMinutes: 30,
                             });
                             invitationsSent += 1;

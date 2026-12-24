@@ -5,6 +5,7 @@ import { requireSession } from "@/lib/server/auth";
 import { canManageOwned } from "@/lib/media/access";
 import { idFrom, json } from "@/lib/media/http";
 import { mediaError } from "@/lib/media/validators";
+import { writeAdminAudit } from "@/lib/server/admin-audit";
 export async function PUT(request, { params }) {
   try {
     const { session, response } = await requireSession(request, {
@@ -25,9 +26,9 @@ export async function PUT(request, { params }) {
       );
     const body = await json(request);
     const ids = body.mediaItemIds;
-    if (!Array.isArray(ids) || new Set(ids.map(String)).size !== ids.length)
-      throw mediaError("INVALID_ITEMS", "mediaItemIds must be a unique array");
+    if (!Array.isArray(ids)) throw mediaError("INVALID_ITEMS", "mediaItemIds must be a unique array");
     const itemIds = ids.map((id) => idFrom(id, "media item id"));
+    if (new Set(itemIds).size !== itemIds.length) throw mediaError("INVALID_ITEMS", "mediaItemIds must be a unique array");
     const items = await prisma.mediaItem.findMany({
       where: { id: { in: itemIds } },
       select: { id: true, createdById: true },
@@ -45,14 +46,15 @@ export async function PUT(request, { params }) {
       if (foreign.length)
         throw mediaError("ITEM_FORBIDDEN", "คุณเพิ่มได้เฉพาะสื่อที่คุณสร้างเอง", 403, { mediaItemIds: foreign.map((item) => Number(item.id)) });
     }
-    await prisma.$transaction([
-      prisma.mediaCourseItem.deleteMany({ where: { mediaCourseId } }),
-      ...itemIds.map((mediaItemId, sortOrder) =>
-        prisma.mediaCourseItem.create({
-          data: { mediaCourseId, mediaItemId, sortOrder },
-        }),
-      ),
-    ]);
+    await prisma.$transaction(async (tx) => {
+      await tx.mediaCourseItem.deleteMany({ where: { mediaCourseId } });
+      if (itemIds.length) {
+        await tx.mediaCourseItem.createMany({
+          data: itemIds.map((mediaItemId, sortOrder) => ({ mediaCourseId, mediaItemId, sortOrder })),
+        });
+      }
+      await writeAdminAudit({ organizationId: session.organizationId, actorUserId: session.uid, action: "UPDATE", entity: "MEDIA_COURSE", entityId: mediaCourseId, message: "Updated media course items" }, tx);
+    });
     return NextResponse.json(
       await prisma.mediaCourseItem.findMany({
         where: { mediaCourseId },

@@ -7,8 +7,8 @@ import prisma from '@/lib/prisma';
 import { COMPLETION_WATCH_RATIO } from '@/lib/media/progress';
 import { evaluateMediaEnrollment } from '@/lib/media/access';
 import { mediaPlayerCompleted } from '@/lib/media/completion';
-import { getCourseCompatMaps } from '@/lib/server/compat-db';
 import { applyQuizResult, hasPassedCourseQuiz } from '@/lib/server/quiz-completion';
+import { withDeadlockRetry } from '@/lib/server/db-retry';
 
 /** A file/document/web section completes after this much credited, visible time. */
 export const DOCUMENT_MIN_DWELL_SEC = 30;
@@ -122,24 +122,37 @@ export function evaluateSectionBeacon({ kind, state = {}, input = {}, knownDurat
 
 /** The caller's active enrolment in the section's course (same rule as media). */
 export async function findSectionEnrollment({ userId, courseId, now = new Date(), db = prisma }) {
-    const enrollment = await db.enrollment.findFirst({
+    const row = await db.enrollment.findFirst({
         where: { userId, courseId, status: { in: ACTIVE_ENROLLMENT_STATUSES } },
         select: {
             id: true, userId: true, courseId: true, status: true, progressPercent: true, startedAt: true, completedAt: true,
             learningStartAt: true, learningEndAt: true, cohorts: { select: { start_at: true, end_at: true } },
+            courses: { select: { compatAutoApprove: true } },
         },
     });
-    if (!enrollment) {
+    if (!row) {
         // A pending request answers PENDING_APPROVAL, as the player does (P7-BUG-003).
         const pending = await db.enrollment.findFirst({ where: { userId, courseId, status: 'pending' }, select: { id: true } });
         return { allowed: false, reason: pending ? 'PENDING_APPROVAL' : 'NOT_ENROLLED', enrollment: null };
     }
-    let autoApproveByCourseId = {};
-    if (enrollment.status === 'enrolled') {
-        autoApproveByCourseId = (await getCourseCompatMaps([enrollment.courseId]))?.autoApproveByCourseId || {};
-    }
-    const decision = evaluateMediaEnrollment(enrollment, { autoApproveByCourseId, now });
+    const { courses, ...enrollment } = row;
+    const decision = evaluateMediaEnrollment(enrollment, {
+        autoApproveByCourseId: { [enrollment.courseId]: courses?.compatAutoApprove },
+        now,
+    });
     return { ...decision, enrollment: decision.allowed ? enrollment : null };
+}
+
+/** Lock the section against an authoring rebind before inserting progress. */
+export async function lockSectionProgressBinding(tx, { id, courseId, sectionType, lessonPackageId, bookId }) {
+    const [row] = await tx.$queryRaw`SELECT id FROM sections WHERE id = ${id}
+        AND course_id = ${courseId} AND is_active = TRUE AND section_type = ${sectionType}
+        AND lesson_package_id <=> ${lessonPackageId ?? null} AND book_id <=> ${bookId ?? null} FOR UPDATE`;
+    return Boolean(row);
+}
+
+function progressConflict() {
+    return Object.assign(new Error('Progress beacon conflict'), { code: 'PROGRESS_BUSY' });
 }
 
 /**
@@ -151,13 +164,16 @@ export async function findSectionEnrollment({ userId, courseId, now = new Date()
 export async function applySectionBeacon({ enrollment, section, kind, input, now = new Date(), attempts = 3, book = null }) {
     const knownDuration = knownDurationSec(section.asset);
     for (let attempt = 1; attempt <= attempts; attempt += 1) {
-        let [row] = await prisma.$queryRaw`SELECT id, status, watched_seconds AS watchedSeconds, tracked_position_sec AS trackedPositionSec, tracked_duration_sec AS trackedDurationSec, last_beacon_at AS lastBeaconAt FROM learning_progress WHERE enrollment_id = ${enrollment.id} AND section_id = ${section.id} LIMIT 1`;
+        const [row] = await prisma.$queryRaw`SELECT id, status, watched_seconds AS watchedSeconds, tracked_position_sec AS trackedPositionSec, tracked_duration_sec AS trackedDurationSec, last_beacon_at AS lastBeaconAt FROM learning_progress WHERE enrollment_id = ${enrollment.id} AND section_id = ${section.id} LIMIT 1`;
         if (!row) {
             try {
-                await prisma.learningProgress.create({
-                    data: { enrollmentId: enrollment.id, courseId: enrollment.courseId, sectionId: section.id, status: 'in_progress', progressPercent: 0 },
-                    select: { id: true },
-                });
+                await withDeadlockRetry(() => prisma.$transaction(async (tx) => {
+                    if (!await lockSectionProgressBinding(tx, { ...section, courseId: enrollment.courseId })) throw progressConflict();
+                    await tx.learningProgress.create({
+                        data: { enrollmentId: enrollment.id, courseId: enrollment.courseId, sectionId: section.id, status: 'in_progress', progressPercent: 0 },
+                        select: { id: true },
+                    });
+                }, { isolationLevel: 'ReadCommitted' }));
             } catch (error) {
                 if (error?.code !== 'P2002') throw error;
             }
@@ -177,9 +193,7 @@ export async function applySectionBeacon({ enrollment, section, kind, input, now
             return { ...next, newlyCompleted: next.completed && !state.completed };
         }
     }
-    const error = new Error('Progress beacon conflict');
-    error.code = 'PROGRESS_BUSY';
-    throw error;
+    throw progressConflict();
 }
 
 /**
@@ -240,14 +254,33 @@ export async function recomputeLegacyCourse({ enrollment, courseId, userId }) {
     if (alreadyCompleted) return { progressPercent: 100, completed: true, certificate: null };
     const percent = trackable.length ? Math.min(99, Math.floor((partialSum / trackable.length) * 100)) : 0;
     const progressPercent = Math.max(Number(enrollment.progressPercent) || 0, percent);
-    await prisma.enrollment.update({
-        where: { id: enrollment.id },
-        data: {
-            progressPercent,
-            lastActivityAt: new Date(),
-            ...(enrollment.status === 'enrolled' ? { status: 'in_progress' } : {}),
-            ...(!enrollment.startedAt ? { startedAt: new Date() } : {}),
-        },
-    });
+    try {
+        await prisma.enrollment.update({
+            // A partial recompute started before a concurrent completion cannot
+            // overwrite a completed enrollment or reduce its credited progress.
+            where: { id: enrollment.id, status: { in: ['enrolled', 'in_progress'] }, progressPercent: { lte: progressPercent } },
+            data: {
+                progressPercent,
+                lastActivityAt: new Date(),
+                ...(enrollment.status === 'enrolled' ? { status: 'in_progress' } : {}),
+                ...(!enrollment.startedAt ? { startedAt: new Date() } : {}),
+            },
+        });
+    } catch (error) {
+        if (error?.code !== 'P2025') throw error;
+        const current = await prisma.enrollment.findUnique({
+            where: { id: enrollment.id },
+            select: { status: true, progressPercent: true },
+        });
+        if (current?.status === 'completed') return { progressPercent: 100, completed: true, certificate: null };
+        if (!current || !['enrolled', 'in_progress'].includes(current.status)) {
+            const { quizEnrollmentError } = await import('@/lib/question-bank/errors');
+            throw quizEnrollmentError('NOT_ACTIVE');
+        }
+        if (Number(current.progressPercent) > progressPercent) {
+            return { progressPercent: Number(current.progressPercent), completed: false, certificate: null };
+        }
+        throw error;
+    }
     return { progressPercent, completed: false, certificate: null };
 }

@@ -1,3 +1,6 @@
+// Required environment variables: QA_PASSWORD.
+const QA_PASSWORD = process.env.QA_PASSWORD;
+if (!QA_PASSWORD) throw new Error('QA_PASSWORD is required.');
 /*
  * QA round 2 fixtures: throwaway verified learners (register through the API, then mark the
  * e-mail verified in the LOCAL DB so no Mailpit round trip is needed). All are qa-r2-* users.
@@ -5,7 +8,7 @@
 import { req, login, randIp, uniq } from './lib.mjs';
 import { withDb } from './db.mjs';
 
-export const QA_PW = 'Qa2pass1234';
+export const QA_PW = QA_PASSWORD;
 export const createdUsers = [];
 
 export async function makeLearner(prefix = 'u') {

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { hashPassword } from '@/lib/password';
 import {
-    getCandidateCookieDomains,
+    appendScopedCookie,
     getSessionCookieOptions,
     SESSION_COOKIE_NAME,
 } from '@/lib/session';
@@ -36,24 +36,10 @@ function splitName(fullName) {
 }
 
 function clearSessionCookie(response, request) {
-    const base = {
+    appendScopedCookie(response.headers, request, SESSION_COOKIE_NAME, '', {
         ...getSessionCookieOptions(0),
-        maxAge: 0,
         expires: new Date(0),
-    };
-
-    response.cookies.set(SESSION_COOKIE_NAME, '', {
-        ...base,
-        domain: undefined,
     });
-
-    const domains = getCandidateCookieDomains(request);
-    for (const domain of domains) {
-        response.cookies.set(SESSION_COOKIE_NAME, '', {
-            ...base,
-            domain,
-        });
-    }
 }
 
 /** The one success body, for a new account AND for an email that already has one. */

@@ -5,7 +5,78 @@ import { requireSession } from '@/lib/server/auth';
 import { readJsonBody } from '@/lib/server/request-validation';
 import { ensureDefaultOrganization } from '@/lib/server/enterprise-context';
 import { writeAdminAudit } from '@/lib/server/admin-audit';
+import { codedError, parsePositiveInt } from '@/lib/server/api-errors';
+import { isRetryableTransactionError } from '@/lib/server/db-retry';
+import { bookError, bookJsonError } from '@/lib/books/errors';
+import { ownedBook } from '@/lib/books/admin';
+import { backfillPackageSection, ownedPackage } from '@/lib/lesson-packages/service';
 import { managedCourseDenial as denyUnlessManaged } from '@/lib/course-authoring/route-utils';
+
+const SECTION_SELECT = {
+    id: true, courseId: true, assetId: true, title: true, orderNo: true,
+    sectionType: true, isActive: true, isPublic: true, isPreview: true,
+    maxLearner: true, lessonPackageId: true, bookId: true,
+};
+
+function associationRequested(body) {
+    return body.lessonPackageId !== undefined || body.bookId !== undefined;
+}
+
+async function sectionAssociations(body, courseId, sectionType, session, db) {
+    const data = {};
+    for (const field of ['lessonPackageId', 'bookId']) {
+        if (body[field] === undefined) continue;
+        if (body[field] === null) {
+            data[field] = null;
+            continue;
+        }
+        const value = body[field];
+        if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) {
+            throw bookError('INVALID_ID', 'รหัสต้องเป็นจำนวนเต็มบวก', 400, { field });
+        }
+        data[field] = value;
+    }
+    if (data.lessonPackageId) {
+        const pkg = await ownedPackage(data.lessonPackageId, session, db);
+        if (Number(pkg.courseId) !== Number(courseId)) throw bookError('INVALID_COURSE', 'บทเรียนนี้ไม่ได้อยู่ในหลักสูตรนี้', 400, { field: 'lessonPackageId' });
+        if (pkg.status !== 'published') throw bookError('PACKAGE_NOT_PUBLISHED', 'ต้องเผยแพร่บทเรียนก่อนผูกกับหลักสูตร', 409);
+        if (sectionType === 'quiz') throw bookError('INVALID_SECTION', 'ไม่สามารถผูกบทเรียนกับส่วนแบบทดสอบได้', 400, { field: 'sectionType' });
+    }
+    if (data.bookId) {
+        const book = await ownedBook(data.bookId, session, db);
+        if (book.status !== 'published' || book.visibility === 'hidden' || !book.pdfPath || book.pageCount <= 0) {
+            throw bookError('BOOK_NOT_PUBLISHED', 'ต้องเผยแพร่หนังสือที่มีไฟล์ PDF และเปิดให้อ่านก่อนผูกกับหลักสูตร', 409);
+        }
+        if (sectionType === 'quiz') throw bookError('INVALID_SECTION', 'ไม่สามารถผูกหนังสือกับส่วนแบบทดสอบได้', 400, { field: 'sectionType' });
+    }
+    return data;
+}
+
+function sectionError(error, notFoundCode = 'SECTION_NOT_FOUND') {
+    if (error?.code === 'P2003') return codedError(404, 'NOT_FOUND', 'ไม่พบหลักสูตรหรือข้อมูลที่ต้องการผูก');
+    if (error?.code === 'P2025') return codedError(404, notFoundCode, 'ไม่พบบทเรียน');
+    if (error?.code === 'P2002' || error?.code === 'P2034') return codedError(409, 'SECTION_BUSY', 'มีการแก้ไขบทเรียนพร้อมกัน กรุณาลองใหม่');
+    return bookJsonError(error);
+}
+
+function legacyId(value) {
+    if (typeof value !== 'number' && typeof value !== 'string') return undefined;
+    return parsePositiveInt(value).value;
+}
+
+function sectionTitle(body) {
+    const value = body.name || body.title;
+    if (typeof value !== 'string' || !value.trim() || value.trim().length > 255) {
+        throw bookError('INVALID_TITLE', 'กรุณาระบุชื่อบทเรียนที่มีความยาวไม่เกิน 255 ตัวอักษร', 400, { field: 'name' });
+    }
+    return value.trim();
+}
+
+function bodyError(response) {
+    if (response.status === 413) return response;
+    if (response.status === 415) return codedError(415, 'INVALID_CONTENT_TYPE', 'ต้องส่งข้อมูลรูปแบบ JSON');
+    return codedError(400, 'INVALID_JSON', 'รูปแบบข้อมูลที่ส่งมาไม่ถูกต้อง');
+}
 
 function isTruthyFlag(value) {
     if (value === true) return true;
@@ -65,10 +136,10 @@ export async function GET(request) {
 
         const { searchParams } = new URL(request.url);
         const rawCourseId = searchParams.get('courseId') || searchParams.get('lrscourseid');
-        const courseId = parseInt(rawCourseId, 10);
+        const courseId = legacyId(rawCourseId);
 
         if (!courseId) {
-            return NextResponse.json({ error: 'courseId is required' }, { status: 400 });
+            return codedError(400, 'INVALID_ID', 'รหัสหลักสูตรต้องเป็นจำนวนเต็มบวก', 'courseId');
         }
         const denied = await denyUnlessManaged(courseId, await ensureDefaultOrganization(), session);
         if (denied) return denied;
@@ -76,6 +147,7 @@ export async function GET(request) {
         const sections = await prisma.section.findMany({
             where: { courseId },
             orderBy: [{ orderNo: 'asc' }, { id: 'asc' }],
+            select: SECTION_SELECT,
         });
 
         const sectionCompatMaps = await getSectionCompatMaps(sections.map((section) => section?.id));
@@ -83,8 +155,7 @@ export async function GET(request) {
             sections.map((section) => normalizeSection(section, sectionCompatMaps?.sectionSettingsBySectionId || {}))
         );
     } catch (err) {
-        console.error('[courses/sections/GET] failed', err);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        return sectionError(err);
     }
 }
 
@@ -98,40 +169,42 @@ export async function POST(request) {
         const organizationId = await ensureDefaultOrganization();
 
         const { data: body, response: invalidBodyResponse } = await readJsonBody(request);
-        if (invalidBodyResponse) return invalidBodyResponse;
-        const courseId = parseInt(body.courseId, 10);
+        if (invalidBodyResponse) return bodyError(invalidBodyResponse);
+        const courseId = legacyId(body.courseId);
 
         if (!courseId) {
-            return NextResponse.json({ error: 'courseId is required' }, { status: 400 });
+            return codedError(400, 'INVALID_ID', 'รหัสหลักสูตรต้องเป็นจำนวนเต็มบวก', 'courseId');
         }
 
         const deniedCourse = await denyUnlessManaged(courseId, organizationId, session);
         if (deniedCourse) return deniedCourse;
 
-        const title = String(body.name || body.title || '').trim();
-        if (!title) {
-            return NextResponse.json({ error: 'Section name is required' }, { status: 400 });
-        }
+        const title = sectionTitle(body);
 
-        const maxOrder = await prisma.section.aggregate({
-            where: { courseId },
-            _max: { orderNo: true },
-        });
-
-        const nextOrder = (maxOrder?._max?.orderNo || 0) + 1;
         const sectionType = normalizeSectionType(body.sectionType);
-
-        const section = await prisma.section.create({
-            data: {
-                courseId,
-                title,
-                orderNo: nextOrder,
-                sectionType,
-                maxLearner: isTruthyFlag(body.maxLearnerUnlimit) ? null : (Number(body.maxLearner) || null),
-                isActive: String(body.status || 'active').toLowerCase() !== 'inactive',
-                isPublic: body.isPublic ?? false,
-            },
-        });
+        const createSection = async (db) => {
+            const associations = await sectionAssociations(body, courseId, sectionType, session, db);
+            const maxOrder = await db.section.aggregate({
+                where: { courseId },
+                _max: { orderNo: true },
+            });
+            return db.section.create({
+                data: {
+                    courseId,
+                    title,
+                    orderNo: (maxOrder?._max?.orderNo || 0) + 1,
+                    sectionType,
+                    maxLearner: isTruthyFlag(body.maxLearnerUnlimit) ? null : (Number(body.maxLearner) || null),
+                    isActive: String(body.status || 'active').toLowerCase() !== 'inactive',
+                    isPublic: body.isPublic ?? false,
+                    ...associations,
+                },
+                select: SECTION_SELECT,
+            });
+        };
+        const section = associationRequested(body)
+            ? await prisma.$transaction(createSection, { isolationLevel: 'Serializable' })
+            : await createSection(prisma);
 
         await setSectionSettings(section.id, {
             registerDateFrom: body.registerDateFrom,
@@ -164,19 +237,21 @@ export async function POST(request) {
                 courseId,
                 title: section?.title || '',
                 sectionType: section?.sectionType || '',
+                lessonPackageId: section.lessonPackageId == null ? null : Number(section.lessonPackageId),
+                bookId: section.bookId == null ? null : Number(section.bookId),
             },
             request: { path: '/api/courses/sections', method: 'POST' },
         });
+        const backfill = section.isActive && section.lessonPackageId
+            ? await backfillPackageSection({ sectionId: section.id, courseId: section.courseId, packageId: section.lessonPackageId })
+            : null;
         return NextResponse.json({
             success: true,
             section: normalizeSection(section, sectionCompatMaps?.sectionSettingsBySectionId || {}),
+            ...(backfill ? { packageCompletionBackfill: backfill } : {}),
         });
     } catch (err) {
-        if (err?.code === 'P2003') {
-            return NextResponse.json({ error: 'Course not found' }, { status: 404 });
-        }
-        console.error('[courses/sections/POST] failed', err);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        return sectionError(err, 'COURSE_NOT_FOUND');
     }
 }
 
@@ -190,11 +265,11 @@ export async function PUT(request) {
         const organizationId = await ensureDefaultOrganization();
 
         const { data: body, response: invalidBodyResponse } = await readJsonBody(request);
-        if (invalidBodyResponse) return invalidBodyResponse;
+        if (invalidBodyResponse) return bodyError(invalidBodyResponse);
 
-        const id = parseInt(body.id, 10);
+        const id = legacyId(body.id);
         if (!id) {
-            return NextResponse.json({ error: 'Section id is required' }, { status: 400 });
+            return codedError(400, 'INVALID_ID', 'รหัสบทเรียนต้องเป็นจำนวนเต็มบวก', 'id');
         }
 
         const existingSection = await prisma.section.findUnique({
@@ -207,19 +282,26 @@ export async function PUT(request) {
                 maxLearner: true,
                 isActive: true,
                 isPublic: true,
+                lessonPackageId: true,
+                bookId: true,
             },
         });
         if (!existingSection) {
-            return NextResponse.json({ error: 'Section not found' }, { status: 404 });
+            return codedError(404, 'SECTION_NOT_FOUND', 'ไม่พบบทเรียน');
         }
         // The section's own course decides (a body courseId is ignored).
         const deniedSection = await denyUnlessManaged(existingSection.courseId, organizationId, session);
         if (deniedSection) return deniedSection;
 
-        const title = String(body.name || body.title || '').trim();
-        if (!title) {
-            return NextResponse.json({ error: 'Section name is required' }, { status: 400 });
+        // A bounded backfill can resume only on an explicit rebind of the
+        // same package, so a cursor cannot skip learners on a new binding.
+        const backfillAfterId = legacyId(body.packageCompletionBackfillAfter);
+        if (body.packageCompletionBackfillAfter !== undefined &&
+            (!backfillAfterId || body.lessonPackageId !== Number(existingSection.lessonPackageId))) {
+            return codedError(400, 'INVALID_ID', 'รหัสเริ่มต้นสำหรับผูกบทเรียนซ้ำไม่ถูกต้อง', 'packageCompletionBackfillAfter');
         }
+
+        const title = sectionTitle(body);
 
         const hasStatus = body.status !== undefined && body.status !== null && body.status !== '';
         const hasIsPublic = typeof body.isPublic === 'boolean';
@@ -233,18 +315,55 @@ export async function PUT(request) {
             nextMaxLearner = Number(body.maxLearner) || null;
         }
 
-        const section = await prisma.section.update({
-            where: { id },
-            data: {
-                title,
-                sectionType: normalizeSectionType(body.sectionType || existingSection.sectionType),
-                maxLearner: nextMaxLearner,
-                isActive: hasStatus
-                    ? String(body.status).toLowerCase() !== 'inactive'
-                    : existingSection.isActive,
-                isPublic: hasIsPublic ? body.isPublic : existingSection.isPublic,
-            },
-        });
+        const updateSection = async (db) => {
+            // Read the current binding and its progress in the same serializable
+            // transaction as the update, including when two editors race.
+            const current = associationRequested(body)
+                ? await db.section.findUnique({ where: { id }, select: SECTION_SELECT })
+                : existingSection;
+            if (!current) throw bookError('SECTION_NOT_FOUND', 'ไม่พบบทเรียน', 404);
+            if (backfillAfterId && body.lessonPackageId !== Number(current.lessonPackageId)) {
+                throw bookError('INVALID_ID', 'รหัสเริ่มต้นสำหรับผูกบทเรียนซ้ำไม่ถูกต้อง', 400, { field: 'packageCompletionBackfillAfter' });
+            }
+            const sectionType = normalizeSectionType(body.sectionType || current.sectionType);
+            const associations = await sectionAssociations(body, existingSection.courseId, sectionType, session, db);
+            const changesBinding = Object.entries(associations).some(([key, value]) =>
+                String(value) !== String(current[key] ?? null));
+            if (changesBinding && await db.learningProgress.count({ where: { sectionId: id } })) {
+                throw bookError('SECTION_REBIND_HAS_PROGRESS', 'ไม่สามารถเปลี่ยนเนื้อหาของบทเรียนที่มีความคืบหน้าการเรียนแล้ว', 409);
+            }
+            if (sectionType === 'quiz' && current.sectionType !== 'quiz' &&
+                ((associations.lessonPackageId === undefined ? current.lessonPackageId : associations.lessonPackageId) ||
+                 (associations.bookId === undefined ? current.bookId : associations.bookId))) {
+                throw bookError('INVALID_SECTION', 'ไม่สามารถเปลี่ยนส่วนที่ผูกบทเรียนหรือหนังสือเป็นแบบทดสอบได้', 400, { field: 'sectionType' });
+            }
+            return db.section.update({
+                where: { id },
+                data: {
+                    title,
+                    sectionType,
+                    maxLearner: nextMaxLearner,
+                    isActive: hasStatus
+                        ? String(body.status).toLowerCase() !== 'inactive'
+                        : existingSection.isActive,
+                    isPublic: hasIsPublic ? body.isPublic : existingSection.isPublic,
+                    ...associations,
+                },
+                select: SECTION_SELECT,
+            });
+        };
+        const section = associationRequested(body)
+            ? await prisma.$transaction(async (tx) => {
+                // Take the same exclusive section lock as learner progress before any reads.
+                await tx.$queryRaw`SELECT id FROM sections WHERE id = ${id} FOR UPDATE`;
+                return updateSection(tx);
+            }, { isolationLevel: 'Serializable' }).catch((error) => {
+                if (isRetryableTransactionError(error)) {
+                    throw bookError('SECTION_BUSY', 'มีการแก้ไขบทเรียนพร้อมกัน กรุณาลองใหม่', 409);
+                }
+                throw error;
+            })
+            : await updateSection(prisma);
 
         if (
             body.registerDateFrom !== undefined
@@ -294,19 +413,23 @@ export async function PUT(request) {
                 sectionType: section?.sectionType || '',
                 isActive: Boolean(section?.isActive),
                 isPublic: Boolean(section?.isPublic),
+                lessonPackageId: section.lessonPackageId == null ? null : Number(section.lessonPackageId),
+                bookId: section.bookId == null ? null : Number(section.bookId),
+                previousLessonPackageId: existingSection.lessonPackageId == null ? null : Number(existingSection.lessonPackageId),
+                previousBookId: existingSection.bookId == null ? null : Number(existingSection.bookId),
             },
             request: { path: '/api/courses/sections', method: 'PUT' },
         });
+        const backfill = section.isActive && section.lessonPackageId && (body.lessonPackageId != null || !existingSection.isActive)
+            ? await backfillPackageSection({ sectionId: section.id, courseId: section.courseId, packageId: section.lessonPackageId, afterId: backfillAfterId })
+            : null;
         return NextResponse.json({
             success: true,
             section: normalizeSection(section, sectionCompatMaps?.sectionSettingsBySectionId || {}),
+            ...(backfill ? { packageCompletionBackfill: backfill } : {}),
         });
     } catch (err) {
-        if (err?.code === 'P2025') {
-            return NextResponse.json({ error: 'Section not found' }, { status: 404 });
-        }
-        console.error('[courses/sections/PUT] failed', err);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        return sectionError(err);
     }
 }
 
@@ -320,20 +443,17 @@ export async function DELETE(request) {
         const organizationId = await ensureDefaultOrganization();
 
         const { searchParams } = new URL(request.url);
-        const id = parseInt(searchParams.get('id'), 10);
-        if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
+        const id = legacyId(searchParams.get('id'));
+        if (!id) return codedError(400, 'INVALID_ID', 'รหัสบทเรียนต้องเป็นจำนวนเต็มบวก', 'id');
 
         const section = await prisma.section.findUnique({ where: { id }, select: { courseId: true } });
-        if (!section) return NextResponse.json({ error: 'Section not found' }, { status: 404 });
+        if (!section) return codedError(404, 'SECTION_NOT_FOUND', 'ไม่พบบทเรียน');
         const denied = await denyUnlessManaged(section.courseId, organizationId, session);
         if (denied) return denied;
 
         const progressCount = await prisma.learningProgress.count({ where: { sectionId: id } });
         if (progressCount > 0) {
-            return NextResponse.json(
-                { error: 'ไม่สามารถลบ Section ได้: มีความคืบหน้าการเรียนใน Section นี้แล้ว' },
-                { status: 400 }
-            );
+            return codedError(400, 'SECTION_HAS_PROGRESS', 'ไม่สามารถลบบทเรียนที่มีความคืบหน้าการเรียนแล้ว');
         }
 
         const deletingSection = await prisma.section.findUnique({
@@ -361,10 +481,6 @@ export async function DELETE(request) {
         });
         return NextResponse.json({ success: true });
     } catch (err) {
-        if (err?.code === 'P2025') {
-            return NextResponse.json({ error: 'Section not found' }, { status: 404 });
-        }
-        console.error('[courses/sections/DELETE] failed', err);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        return sectionError(err);
     }
 }

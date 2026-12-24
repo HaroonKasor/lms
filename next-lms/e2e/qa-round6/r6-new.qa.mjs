@@ -1,3 +1,6 @@
+// Required environment variables: QA_PASSWORD.
+const QA_PASSWORD = process.env.QA_PASSWORD;
+if (!QA_PASSWORD) throw new Error('QA_PASSWORD is required.');
 /*
  * QA round 6: new/stable surfaces since r5.
  *  A. companions GET (enrolment rule, preview, states).                         (WSTG-ATHZ-02/04)
@@ -192,10 +195,10 @@ for (const qs of ['limit=100000', 'page=0', 'from=2026-13-01']) {
     check(`audit ?${qs} -> 400`, r.status === 400, `${r.status} ${errCode(r)}`);
 }
 const mcpUser = `qa-r6-pw-${uniq()}`;
-await req('/api/users', { method: 'POST', cookie: admin, body: { username: mcpUser, email: `${mcpUser}@example.test`, password: 'Qa6pass1234' } });
+await req('/api/users', { method: 'POST', cookie: admin, body: { username: mcpUser, email: `${mcpUser}@example.test`, password: QA_PASSWORD } });
 createdUsers.push(`${mcpUser}`);
-const mc = (await login(mcpUser, 'Qa6pass1234')).cookie;
-const unchanged = await req('/api/me/password', { method: 'POST', cookie: mc, body: { currentPassword: 'Qa6pass1234', newPassword: 'Qa6pass1234' } });
+const mc = (await login(mcpUser, QA_PASSWORD)).cookie;
+const unchanged = await req('/api/me/password', { method: 'POST', cookie: mc, body: { currentPassword: QA_PASSWORD, newPassword: QA_PASSWORD } });
 check('PASSWORD_UNCHANGED on reuse', unchanged.status === 400 && errCode(unchanged) === 'PASSWORD_UNCHANGED', `${unchanged.status} ${errCode(unchanged)}`);
 const roleEvil = await req('/api/users?role=evil', { cookie: admin });
 check('GET /api/users?role=evil -> 400', roleEvil.status === 400, `${roleEvil.status} ${errCode(roleEvil)}`);

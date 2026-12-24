@@ -23,9 +23,9 @@ beforeEach(() => {
 test('unknown assessment sub-resources return coded ASSESSMENT_NOT_FOUND before child queries or FK writes', async () => {
     const get = await GET(new Request('http://localhost/api/admin/assessments/999999999/skills'), context);
     expect(get.status).toBe(404);
-    expect(await get.json()).toMatchObject({ code: 'ASSESSMENT_NOT_FOUND' });
+    expect(await get.json()).toMatchObject({ error: { code: 'ASSESSMENT_NOT_FOUND' } });
     const post = await POST(new Request('http://localhost/api/admin/assessments/999999999/skills', { method: 'POST', body: '{}' }), context);
     expect(post.status).toBe(404);
-    expect(await post.json()).toMatchObject({ code: 'ASSESSMENT_NOT_FOUND' });
+    expect(await post.json()).toMatchObject({ error: { code: 'ASSESSMENT_NOT_FOUND' } });
     expect(prisma.assessmentSkill.create).not.toHaveBeenCalled();
 });

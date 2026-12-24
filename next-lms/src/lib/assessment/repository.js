@@ -1,5 +1,23 @@
 import prisma from '@/lib/prisma';
 
+export const assessmentSelect = { id: true, slug: true, title: true, description: true, status: true, estimatedMinutes: true, createdAt: true, updatedAt: true };
+export const skillSelect = { id: true, assessmentId: true, name: true, sortOrder: true };
+export const questionSelect = { id: true, assessmentId: true, skillId: true, text: true, type: true, sortOrder: true, isActive: true };
+export const optionSelect = { id: true, questionId: true, text: true, points: true, sortOrder: true };
+export const ruleSelect = { id: true, assessmentId: true, skillId: true, level: true, minPercent: true };
+export const recommendationSelect = { id: true, assessmentId: true, skillId: true, level: true, learningPathId: true, courseIds: true, priority: true };
+
+const assessmentDetailSelect = {
+    ...assessmentSelect,
+    skills: { select: skillSelect, orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }] },
+    questions: {
+        select: { ...questionSelect, options: { select: optionSelect, orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }] } },
+        orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+    },
+    levelRules: { select: ruleSelect, orderBy: [{ minPercent: 'asc' }, { id: 'asc' }] },
+    recommendations: { select: recommendationSelect, orderBy: [{ priority: 'asc' }, { id: 'asc' }] },
+};
+
 const assessmentInclude = {
     skills: { orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }] },
     questions: {
@@ -21,7 +39,7 @@ export async function findAssessmentBySlug(slug, options = {}) {
 export async function findAssessmentById(id) {
     return prisma.assessment.findUnique({
         where: { id: Number(id) },
-        include: assessmentInclude,
+        select: assessmentDetailSelect,
     });
 }
 

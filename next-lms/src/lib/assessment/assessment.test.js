@@ -73,17 +73,32 @@ test('rejects an inactive question', () => {
 test('publish validation returns errors and fallback warnings', () => {
     const result = validateAssessmentForPublish(assessmentFixture());
     expect(result.valid).toBe(false);
-    expect(result.errors.join(' ')).toMatch(/at least 3 active questions/);
-    expect(result.errors.join(' ')).toMatch(/at 0%/);
-    expect(result.warnings.join(' ')).toMatch(/fallback recommendation/);
+    expect(result.errors.join(' ')).toMatch(/คำถามที่เปิดใช้งานอย่างน้อย 3 ข้อ/);
+    expect(result.errors.join(' ')).toMatch(/เกณฑ์ระดับที่ 0%/);
+    expect(result.warnings.join(' ')).toMatch(/คำแนะนำเริ่มต้น/);
 });
 
 test('publish validation explains invalid option counts and missing maximum points', () => {
     const fewOptions = assessmentFixture();
     fewOptions.questions[0].options = [{ id: 111, points: 0 }];
-    expect(validateAssessmentForPublish(fewOptions).errors.join(' ')).toMatch(/2–6 options/);
+    expect(validateAssessmentForPublish(fewOptions).errors.join(' ')).toMatch(/2–6 ตัวเลือก/);
 
     const noMaximum = assessmentFixture();
     noMaximum.questions[0].options = [{ id: 111, points: 0 }, { id: 112, points: 2 }];
-    expect(validateAssessmentForPublish(noMaximum).errors.join(' ')).toMatch(/maximum points/);
+    expect(validateAssessmentForPublish(noMaximum).errors.join(' ')).toMatch(/คะแนนสูงสุด 3 คะแนน/);
+});
+
+test('a publishable assessment must have at least one skill with real content', () => {
+    expect(validateAssessmentForPublish({ skills: [], questions: [], levelRules: [] }).valid).toBe(false);
+    const assessment = {
+        skills: [{ id: 1, name: 'Excel' }],
+        questions: [1, 2, 3].map((id) => ({
+            id, skillId: 1, isActive: true, text: 'Question',
+            options: [{ points: 0 }, { points: 3 }],
+        })),
+        levelRules: [{ skillId: 1, level: 'beginner', minPercent: 0 }],
+    };
+    expect(validateAssessmentForPublish(assessment).valid).toBe(true);
+    assessment.questions[0].isActive = false;
+    expect(validateAssessmentForPublish(assessment).valid).toBe(false);
 });

@@ -19,7 +19,7 @@ export const CATEGORY_SELECT = { id: true, bankId: true, name: true, sortOrder: 
 export const QUESTION_SELECT = {
     id: true, bankId: true, categoryId: true, type: true, difficulty: true, stem: true, mediaUrl: true, options: true,
     answerKey: true, explanation: true, points: true, tags: true, exclusionGroup: true, status: true, version: true,
-    usageCount: true, createdById: true, updatedById: true, createdAt: true, updatedAt: true,
+    createdById: true, updatedById: true, createdAt: true, updatedAt: true,
 };
 
 const toId = (value) => (value === null || value === undefined ? null : Number(value));
@@ -61,7 +61,7 @@ export function mapCategory(category) {
     return { id: toId(category.id), bankId: toId(category.bankId), name: category.name, sortOrder: category.sortOrder };
 }
 
-export function mapQuestion(question) {
+export function mapQuestion(question, usageCount = 0) {
     return {
         id: toId(question.id),
         bankId: toId(question.bankId),
@@ -78,10 +78,15 @@ export function mapQuestion(question) {
         exclusionGroup: question.exclusionGroup ?? null,
         status: question.status,
         version: question.version,
-        usageCount: question.usageCount,
+        usageCount,
         createdAt: question.createdAt,
         updatedAt: question.updatedAt,
     };
+}
+
+async function mapQuestionWithUsage(question) {
+    const usageCount = await prisma.quizAttemptQuestion.count({ where: { bankQuestionId: question.id } });
+    return mapQuestion(question, usageCount);
 }
 
 export async function findBank(ctx, bankId, db = prisma) {
@@ -221,18 +226,24 @@ export async function listQuestions(ctx, bankId, query) {
     const [items, total] = await Promise.all([
         prisma.bankQuestion.findMany({
             where,
-            select: { id: true, categoryId: true, type: true, difficulty: true, stem: true, points: true, tags: true, status: true, version: true, usageCount: true, updatedAt: true },
+            select: { id: true, categoryId: true, type: true, difficulty: true, stem: true, points: true, tags: true, status: true, version: true, updatedAt: true },
             orderBy: { id: 'desc' },
             skip: (query.page - 1) * query.pageSize,
             take: query.pageSize,
         }),
         prisma.bankQuestion.count({ where }),
     ]);
+    const usageRows = items.length ? await prisma.quizAttemptQuestion.groupBy({
+        by: ['bankQuestionId'],
+        where: { bankQuestionId: { in: items.map((item) => item.id) } },
+        _count: { _all: true },
+    }) : [];
+    const usageByQuestionId = new Map(usageRows.map((row) => [row.bankQuestionId, row._count._all]));
     return {
         items: items.map((item) => ({
             id: toId(item.id), categoryId: toId(item.categoryId), type: item.type, difficulty: item.difficulty,
             stem: item.stem.length > 200 ? `${item.stem.slice(0, 200)}…` : item.stem, points: Number(item.points),
-            tags: Array.isArray(item.tags) ? item.tags : [], status: item.status, version: item.version, usageCount: item.usageCount, updatedAt: item.updatedAt,
+            tags: Array.isArray(item.tags) ? item.tags : [], status: item.status, version: item.version, usageCount: usageByQuestionId.get(item.id) ?? 0, updatedAt: item.updatedAt,
         })),
         page: query.page,
         pageSize: query.pageSize,
@@ -262,13 +273,16 @@ export async function createQuestion(ctx, bankId, body) {
 
 export async function getQuestion(ctx, questionId) {
     const question = await findQuestion(ctx, questionId);
-    const rows = await prisma.quizAttemptQuestion.findMany({
-        where: { bankQuestionId: questionId, attempt: { submittedAt: { not: null } } },
-        select: { isCorrect: true },
-        take: 10000,
-    });
+    const [mappedQuestion, rows] = await Promise.all([
+        mapQuestionWithUsage(question),
+        prisma.quizAttemptQuestion.findMany({
+            where: { bankQuestionId: questionId, attempt: { submittedAt: { not: null } } },
+            select: { isCorrect: true },
+            take: 10000,
+        }),
+    ]);
     const correct = rows.filter((row) => row.isCorrect).length;
-    return { question: mapQuestion(question), stats: { attempts: rows.length, correctRate: rows.length ? Math.round((correct / rows.length) * 1000) / 1000 : null } };
+    return { question: mappedQuestion, stats: { attempts: rows.length, correctRate: rows.length ? Math.round((correct / rows.length) * 1000) / 1000 : null } };
 }
 
 export async function updateQuestion(ctx, questionId, body) {
@@ -288,7 +302,7 @@ export async function updateQuestion(ctx, questionId, body) {
         select: QUESTION_SELECT,
     });
     await audit(ctx, 'UPDATE', 'BANK_QUESTION', questionId, 'Updated bank question', { fields: Object.keys(body), version: question.version });
-    return mapQuestion(question);
+    return mapQuestionWithUsage(question);
 }
 
 async function assertNotFixed(questionId) {
@@ -298,11 +312,11 @@ async function assertNotFixed(questionId) {
 
 export async function archiveQuestion(ctx, questionId) {
     const before = await findQuestion(ctx, questionId);
-    if (before.status === 'archived') return mapQuestion(before);
+    if (before.status === 'archived') return mapQuestionWithUsage(before);
     await assertNotFixed(questionId);
     const question = await prisma.bankQuestion.update({ where: { id: questionId }, data: { status: 'archived', updatedById: ctx.session.uid }, select: QUESTION_SELECT });
     await audit(ctx, 'ARCHIVE', 'BANK_QUESTION', questionId, 'Archived bank question');
-    return mapQuestion(question);
+    return mapQuestionWithUsage(question);
 }
 
 // ---------------------------------------------------------------- quizzes (exam builder)

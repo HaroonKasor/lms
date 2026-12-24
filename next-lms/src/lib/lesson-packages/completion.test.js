@@ -4,11 +4,12 @@ jest.mock('@/lib/prisma', () => {
     const db = {
         lessonPackage: { findFirst: jest.fn(), findUnique: jest.fn(async () => ({ courseId: 46 })) },
         lessonPage: { findMany: jest.fn() },
-        lessonProgress: { upsert: jest.fn(async () => ({})), update: jest.fn(async () => ({})) },
-        enrollment: { findFirst: jest.fn() },
-        section: { findFirst: jest.fn(async () => ({ id: 460 })) },
-        learningProgress: { upsert: jest.fn(async () => ({})) },
+        lessonProgress: { findUnique: jest.fn(), create: jest.fn(async () => ({})), update: jest.fn(async () => ({})) },
+        enrollment: { findFirst: jest.fn(), findMany: jest.fn() },
+        section: { findMany: jest.fn(async () => [{ id: 460 }]) },
+        learningProgress: { findMany: jest.fn(async () => []), upsert: jest.fn(async () => ({})) },
         $queryRaw: jest.fn(),
+        $executeRaw: jest.fn(),
     };
     db.$transaction = jest.fn(async (work) => work(db));
     return { __esModule: true, default: db };
@@ -24,8 +25,10 @@ jest.mock('@/lib/learning/section-progress', () => ({
 
 import prisma from '@/lib/prisma';
 import { recomputeLegacyCourse } from '@/lib/learning/section-progress';
-import { CONTENT_DWELL_SEC, creditBeacon, evaluatePackage, readState } from './service';
-import { PUT as progressPUT } from '@/app/api/lesson-packages/[id]/progress/route';
+import { quizEnrollmentError } from '@/lib/question-bank/errors';
+import { getCourseCompatMaps } from '@/lib/server/compat-db';
+import { backfillPackageSection, completePackageSection, CONTENT_DWELL_SEC, creditBeacon, evaluatePackage, readState } from './service';
+import { POST as progressPOST, PUT as progressPUT } from '@/app/api/lesson-packages/[id]/progress/route';
 import { POST as answerPOST } from '@/app/api/lesson-packages/[id]/answer/route';
 
 const PAGES = [
@@ -67,10 +70,22 @@ describe('routes', () => {
         prisma.lessonPackage.findFirst.mockResolvedValue({ id: 5, courseId: 46, status: 'published', pages: PAGES.map((page) => ({ ...page, questions: page.questions.map(({ correctAnswers: _hidden, ...q }) => q) })) });
         prisma.lessonPage.findMany.mockResolvedValue(PAGES);
         prisma.enrollment.findFirst.mockResolvedValue({ id: 21, userId: 7, courseId: 46, status: 'in_progress', progressPercent: 0, startedAt: null, learningStartAt: null, learningEndAt: null, cohorts: null });
+        prisma.learningProgress.findMany.mockResolvedValue([]);
         row = { currentPage: 1, completed: 0, score: null, quizAnswers: null };
-        prisma.$queryRaw.mockImplementation(async () => [row]);
+        prisma.$queryRaw.mockImplementation(async (strings) => {
+            const sql = strings.join('?');
+            if (sql.includes('FROM enrollments')) return [{ id: 21 }];
+            if (sql.includes('FROM sections')) return [{ id: 460 }];
+            return [row];
+        });
+        prisma.lessonProgress.findUnique.mockImplementation(async () => row);
+        prisma.$executeRaw.mockImplementation(async () => {
+            if (row.quizAnswers) delete row.quizAnswers.pendingProjection;
+            return 1;
+        });
+        prisma.section.findMany.mockResolvedValue([{ id: 460 }]);
         prisma.lessonProgress.update.mockImplementation(async ({ data }) => {
-            row = { ...row, ...data, completed: data.completed ? 1 : 0 };
+            row = { ...row, ...data, ...(data.completed !== undefined ? { completed: data.completed ? 1 : 0 } : {}) };
             return row;
         });
     });
@@ -94,6 +109,31 @@ describe('routes', () => {
         expect(body.completed).toBe(false);
     });
 
+    test('parallel same-package answers serialize before acquiring a transaction and retain the first score', async () => {
+        let active = 0;
+        let maxActive = 0;
+        prisma.$transaction.mockImplementation(async (work) => {
+            active += 1;
+            maxActive = Math.max(maxActive, active);
+            try {
+                await new Promise((resolve) => setTimeout(resolve, 10));
+                return await work(prisma);
+            } finally {
+                active -= 1;
+            }
+        });
+        const answer = (answers) => answerPOST(new Request('http://localhost/x', { ...json({ pageId: 12, answers }), method: 'POST' }), ctx);
+        try {
+            const responses = await Promise.all([answer({ 101: ['b'], 102: ['b'] }), answer({ 101: ['a'], 102: ['b'] })]);
+            expect(responses.map((response) => response.status)).toEqual([200, 200]);
+            expect((await responses[0].json()).score).toBe(50);
+            expect(await responses[1].json()).toMatchObject({ score: 50, correct: true, completed: false });
+            expect(maxActive).toBe(1);
+        } finally {
+            prisma.$transaction.mockImplementation(async (work) => work(prisma));
+        }
+    });
+
     test('reading time plus a passing first-answer score completes the section and recomputes the course', async () => {
         row.quizAnswers = JSON.stringify({ v: 2, answers: {}, first: { 101: true, 102: true }, pages: {}, lastAt: new Date(Date.now() - 15_000).toISOString() });
         const response = await progressPUT(new Request('http://localhost/x', json({ currentPage: 2, watchedDelta: 15 })), ctx);
@@ -102,6 +142,210 @@ describe('routes', () => {
         expect(prisma.learningProgress.upsert).toHaveBeenCalledWith(expect.objectContaining({ create: expect.objectContaining({ sectionId: 460, status: 'completed' }) }));
         expect(recomputeLegacyCourse).toHaveBeenCalledWith(expect.objectContaining({ courseId: 46, userId: 7 }));
         expect(body.course).toEqual({ progressPercent: 50, completed: false, certificate: null });
+    });
+
+
+    test.each(['answer', 'progress'])('F3: already-completed package self-heals a missing section on %s', async (kind) => {
+        row.completed = 1;
+        row.quizAnswers = { v: 2, answers: {}, first: { 101: true, 102: true }, pages: { 11: CONTENT_DWELL_SEC } };
+        const response = kind === 'answer'
+            ? await answerPOST(new Request('http://localhost/x', { ...json({ pageId: 12, answers: { 101: ['a'], 102: ['b'] } }), method: 'POST' }), ctx)
+            : await progressPUT(new Request('http://localhost/x', json({ currentPage: 2 })), ctx);
+        expect(response.status).toBe(200);
+        expect(prisma.learningProgress.upsert).toHaveBeenCalledWith(expect.objectContaining({ create: expect.objectContaining({ sectionId: 460, status: 'completed' }) }));
+        expect(recomputeLegacyCourse).toHaveBeenCalledTimes(1);
+        expect((await response.json()).course).toMatchObject({ progressPercent: 50 });
+    });
+
+    test.each(['answer', 'progress'])('F3: a repeat %s on a partially completed course skips projection and recomputation', async (kind) => {
+        prisma.learningProgress.findMany.mockResolvedValue([{ sectionId: 460 }]);
+        row.completed = 1;
+        const response = kind === 'answer'
+            ? await answerPOST(new Request('http://localhost/x', { ...json({ pageId: 12, answers: { 101: ['a'], 102: ['b'] } }), method: 'POST' }), ctx)
+            : await progressPUT(new Request('http://localhost/x', json({ currentPage: 1 })), ctx);
+        expect(response.status).toBe(200);
+        expect(prisma.learningProgress.upsert).not.toHaveBeenCalled();
+        expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+        expect(recomputeLegacyCourse).not.toHaveBeenCalled();
+    });
+
+    test('F3: a fully completed repeat makes no progress writes or recomputation', async () => {
+        prisma.enrollment.findFirst.mockResolvedValue({ id: 21, userId: 7, courseId: 46, status: 'completed', progressPercent: 100 });
+        prisma.learningProgress.findMany.mockResolvedValue([{ sectionId: 460 }]);
+        row.completed = 1;
+        const response = await progressPUT(new Request('http://localhost/x', json({ currentPage: 1 })), ctx);
+        expect(response.status).toBe(200);
+        expect(prisma.learningProgress.upsert).not.toHaveBeenCalled();
+        expect(recomputeLegacyCourse).not.toHaveBeenCalled();
+        expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+        expect((await response.json()).course).toBeNull();
+    });
+
+    test('backfill skips a learner denied by the completion lock and keeps the cursor', async () => {
+        row.completed = 1;
+        prisma.enrollment.findMany.mockResolvedValueOnce([
+            { id: 21, userId: 7, courseId: 46 },
+            { id: 22, userId: 8, courseId: 46 },
+        ]);
+        recomputeLegacyCourse.mockRejectedValueOnce(quizEnrollmentError('NOT_ACTIVE'));
+
+        await expect(backfillPackageSection({ sectionId: 460, courseId: 46, packageId: 5 }))
+            .resolves.toEqual({ projected: 0, hasMore: true, nextAfterId: '21' });
+        expect(recomputeLegacyCourse).toHaveBeenCalledTimes(1);
+    });
+
+    test('F3: a projection whose course recomputation failed can be repaired on retry', async () => {
+        const args = { userId: 7, packageId: 5, enrollment: { id: 21, courseId: 46 } };
+        recomputeLegacyCourse.mockRejectedValueOnce(new Error('temporary recompute failure'));
+        await expect(completePackageSection(args)).rejects.toThrow('temporary recompute failure');
+        prisma.learningProgress.findMany.mockResolvedValue([{ sectionId: 460 }]);
+        await expect(completePackageSection(args)).resolves.toMatchObject({ course: { progressPercent: 50 } });
+        expect(prisma.learningProgress.upsert).toHaveBeenCalledTimes(1);
+        expect(recomputeLegacyCourse).toHaveBeenCalledTimes(2);
+    });
+
+    test.each([
+        ['answer', { code: 'PROGRESS_BUSY' }],
+        ['progress', { code: 'PROGRESS_BUSY' }],
+        ['answer', { code: 'P2024' }],
+        ['progress', { code: 'P2028', message: 'Transaction expired' }],
+    ])('a committed %s returns course: null on projection failure %j and the next request repairs it', async (kind, error) => {
+        row.completed = 1;
+        const send = () => kind === 'answer'
+            ? answerPOST(new Request('http://localhost/x', { ...json({ pageId: 12, answers: { 101: ['a'], 102: ['b'] } }), method: 'POST' }), ctx)
+            : progressPUT(new Request('http://localhost/x', json({ currentPage: 1 })), ctx);
+        recomputeLegacyCourse.mockRejectedValueOnce(error);
+        const committed = await send();
+        expect(committed.status).toBe(200);
+        expect(await committed.json()).toMatchObject({ course: null });
+        expect(prisma.lessonProgress.update).toHaveBeenCalled();
+        expect(row.quizAnswers.pendingProjection).toMatchObject({ enrollmentId: '21' });
+        prisma.learningProgress.findMany.mockResolvedValue([{ sectionId: 460 }]);
+        expect((await send()).status).toBe(200);
+        expect(row.quizAnswers.pendingProjection).toBeUndefined();
+        expect(prisma.learningProgress.upsert).toHaveBeenCalledTimes(1);
+        expect(recomputeLegacyCourse).toHaveBeenCalledTimes(2);
+        expect((await send()).status).toBe(200);
+        expect(recomputeLegacyCourse).toHaveBeenCalledTimes(2);
+    });
+
+    test('an insert race on a new package progress row retries under ReadCommitted', async () => {
+        prisma.$queryRaw.mockResolvedValueOnce([]);
+        prisma.lessonProgress.create.mockRejectedValueOnce({ code: 'P2002' });
+        const response = await progressPUT(new Request('http://localhost/x', json({ currentPage: 2 })), ctx);
+        expect(response.status).toBe(200);
+        expect(prisma.$transaction).toHaveBeenCalledTimes(2);
+        expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Function), { isolationLevel: 'ReadCommitted' });
+    });
+
+    test('F3: binding a second section only projects the missing section', async () => {
+        prisma.section.findMany.mockResolvedValue([{ id: 460 }, { id: 461 }]);
+        prisma.learningProgress.findMany.mockResolvedValue([{ sectionId: 460 }]);
+        await completePackageSection({ userId: 7, packageId: 5, enrollment: { id: 21, courseId: 46 } });
+        expect(prisma.learningProgress.upsert.mock.calls.map(([arg]) => arg.create.sectionId)).toEqual([461]);
+        expect(recomputeLegacyCourse).toHaveBeenCalledTimes(1);
+    });
+
+    test('rechecks course approval on the enrollment transaction after acquiring the lock', async () => {
+        const reads = [];
+        const tx = {
+            $queryRaw: jest.fn(async (sql) => {
+                expect(sql.join('?')).toContain('FROM enrollments WHERE id = ? FOR UPDATE');
+                reads.push('lock');
+                return [{ id: 21 }];
+            }),
+            lessonPackage: { findUnique: jest.fn(async () => ({ courseId: 46 })) },
+            enrollment: { findFirst: jest.fn(async ({ select }) => {
+                reads.push('approval');
+                return {
+                    id: 21, courseId: 46, status: 'enrolled', startedAt: null,
+                    ...(select.courses ? { courses: { compatAutoApprove: false } } : {}),
+                };
+            }) },
+            section: { findMany: jest.fn(async () => [{ id: 460 }]) },
+            learningProgress: { findMany: jest.fn(async () => []), upsert: jest.fn() },
+        };
+        prisma.$transaction.mockImplementationOnce(async (work) => work(tx));
+
+        await expect(completePackageSection({ userId: 7, packageId: 5, enrollment: { id: 21, courseId: 46 } })).resolves.toBeNull();
+        expect(reads).toEqual(['lock', 'approval']);
+        expect(prisma.enrollment.findFirst).toHaveBeenCalledTimes(1);
+        expect(getCourseCompatMaps).not.toHaveBeenCalled();
+        expect(tx.learningProgress.upsert).not.toHaveBeenCalled();
+        expect(recomputeLegacyCourse).not.toHaveBeenCalled();
+    });
+
+    test('a rebind after the projection lookup cannot write progress for stale content', async () => {
+        const query = prisma.$queryRaw.getMockImplementation();
+        prisma.$queryRaw.mockImplementation(async (sql, ...values) => {
+            if (sql.join('?').includes('FROM sections')) return [];
+            return query(sql, ...values);
+        });
+
+        await expect(completePackageSection({ userId: 7, packageId: 5, enrollment: { id: 21, courseId: 46 } }))
+            .rejects.toMatchObject({ code: 'PROGRESS_BUSY' });
+        const sectionLock = prisma.$queryRaw.mock.calls.find(([sql]) => sql.join('?').includes('FROM sections'));
+        expect(sectionLock[0].join('?')).toMatch(/lesson_package_id <=> \?.*FOR UPDATE/);
+        expect(sectionLock.slice(-2)).toEqual([5, null]);
+        expect(prisma.learningProgress.upsert).not.toHaveBeenCalled();
+        expect(recomputeLegacyCourse).not.toHaveBeenCalled();
+    });
+
+    test('completion projects each active section bound to the same package, then recomputes once', async () => {
+        prisma.section.findMany.mockResolvedValue([{ id: 460 }, { id: 461 }]);
+        await completePackageSection({ userId: 7, packageId: 5, enrollment: { id: 21, courseId: 46 } });
+        expect(prisma.section.findMany).toHaveBeenCalledWith(expect.objectContaining({
+            where: { courseId: 46, lessonPackageId: 5, isActive: true, sectionType: { not: 'quiz' } },
+        }));
+        expect(prisma.learningProgress.upsert.mock.calls.map(([arg]) => arg.create.sectionId)).toEqual([460, 461]);
+        expect(recomputeLegacyCourse).toHaveBeenCalledTimes(1);
+    });
+
+    test('a transient projection deadlock retries before recomputing the course', async () => {
+        prisma.$transaction.mockRejectedValueOnce({ code: 'P2034' });
+        await completePackageSection({ userId: 7, packageId: 5, enrollment: { id: 21, courseId: 46 } });
+        expect(prisma.$transaction).toHaveBeenCalledTimes(2);
+        expect(prisma.learningProgress.upsert).toHaveBeenCalledTimes(1);
+        expect(recomputeLegacyCourse).toHaveBeenCalledTimes(1);
+    });
+
+    test('an enrollment for another course cannot receive the package completion', async () => {
+        await expect(completePackageSection({ userId: 7, packageId: 5, enrollment: { id: 21, courseId: 99 } })).resolves.toBeNull();
+        expect(prisma.learningProgress.upsert).not.toHaveBeenCalled();
+    });
+
+    test.each([
+        { code: 'P2034' },
+        { code: 'P2002', meta: { modelName: 'LessonProgress', target: 'PRIMARY' } },
+        { code: 'P2010', meta: { code: '1213' } },
+        { code: 'P2002', meta: { modelName: 'LearningProgress', target: 'uq_learning_progress_enrollment_section' } },
+    ])('progress contention %j returns the section beacon error on both routes', async (error) => {
+        prisma.$transaction.mockImplementation(async () => { throw error; });
+        try {
+            const responses = [
+                await progressPUT(new Request('http://localhost/x', json({ currentPage: 1 })), ctx),
+                await answerPOST(new Request('http://localhost/x', { ...json({ pageId: 12, answers: { 101: ['a'], 102: ['b'] } }), method: 'POST' }), ctx),
+            ];
+            for (const response of responses) {
+                expect(response.status).toBe(409);
+                expect(await response.json()).toEqual({ error: { code: 'PROGRESS_BUSY', message: 'มีการบันทึกความคืบหน้าพร้อมกัน กรุณาลองใหม่' } });
+            }
+        } finally {
+            prisma.$transaction.mockImplementation(async (work) => work(prisma));
+        }
+    });
+
+    test('a unique error unrelated to progress remains an internal error', async () => {
+        const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+        prisma.$transaction.mockRejectedValueOnce({ code: 'P2002', meta: { modelName: 'User', target: 'uq_users_username' } });
+        try {
+            const response = await progressPUT(new Request('http://localhost/x', json({ currentPage: 1 })), ctx);
+            expect(response.status).toBe(500);
+            expect((await response.json()).error.code).toBe('INTERNAL_ERROR');
+            expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+        } finally {
+            spy.mockRestore();
+        }
     });
 
     test('N5: a pending enrolment or one outside its window is refused like the player', async () => {
@@ -116,6 +360,29 @@ describe('routes', () => {
     test.each([[{ currentPage: 1, completed: 'yes' }], [{ currentPage: 1, watchedDelta: '5' }], [{ currentPage: 1, extra: 1 }], [{ currentPage: 9 }]])('strict body %j → 400', async (body) => {
         expect((await progressPUT(new Request('http://localhost/x', json(body)), ctx)).status).toBe(400);
     });
+
+    test.each([
+        [{ code: 'P2024' }, 503, 'SERVICE_UNAVAILABLE'],
+        [{ code: 'P2028', message: 'Transaction expired' }, 503, 'SERVICE_UNAVAILABLE'],
+        [{ code: 'P2028', message: 'Unknown transaction' }, 500, 'INTERNAL_ERROR'],
+    ])('both package writes classify database failure %j before any commit', async (error, status, code) => {
+        const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+        try {
+            for (const send of [
+                () => progressPUT(new Request('http://localhost/x', json({ currentPage: 1 })), ctx),
+                () => progressPOST(new Request('http://localhost/x', { ...json({ currentPage: 1 }), method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://localhost' } }), ctx),
+                () => answerPOST(new Request('http://localhost/x', { ...json({ pageId: 12, answers: { 101: ['a'], 102: ['b'] } }), method: 'POST' }), ctx),
+            ]) {
+                prisma.$transaction.mockRejectedValueOnce(error);
+                const response = await send();
+                expect(response.status).toBe(status);
+                expect((await response.json()).error.code).toBe(code);
+                if (status === 503) expect(response.headers.get('Retry-After')).toBe('1');
+            }
+        } finally {
+            log.mockRestore();
+        }
+    });
 });
 
 describe('QA round 3 N10: bad ids and image names are 404, never 500', () => {
@@ -124,4 +391,23 @@ describe('QA round 3 N10: bad ids and image names are 404, never 500', () => {
         await expect(readablePackageImage(id, image, { uid: 7, role: 'learner', isAdmin: false })).rejects.toMatchObject({ status: 404 });
         if (!Number.isSafeInteger(id) || id <= 0) await expect(learnerPackage(id, { uid: 7 })).rejects.toMatchObject({ status: 404 });
     });
+});
+
+
+test('N1: when the eligible candidate query is empty, backfill performs no learner transactions', async () => {
+    jest.clearAllMocks();
+    prisma.enrollment.findMany.mockResolvedValue([]);
+    await expect(backfillPackageSection({ sectionId: 460, courseId: 46, packageId: 5, afterId: 21 })).resolves.toEqual({
+        projected: 0, hasMore: false,
+    });
+    expect(prisma.enrollment.findMany).toHaveBeenCalledTimes(1);
+    expect(prisma.enrollment.findMany.mock.calls[0][0]).toMatchObject({
+        where: { courseId: 46, id: { gt: 21 } },
+        orderBy: { id: 'asc' },
+        take: 2,
+        select: { id: true, userId: true, courseId: true },
+    });
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(prisma.enrollment.findFirst).not.toHaveBeenCalled();
+    expect(recomputeLegacyCourse).not.toHaveBeenCalled();
 });

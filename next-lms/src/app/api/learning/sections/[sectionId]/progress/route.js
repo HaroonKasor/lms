@@ -4,6 +4,9 @@ import { requireSession } from '@/lib/server/auth';
 import { codedError } from '@/lib/server/api-errors';
 import { readJsonBody } from '@/lib/server/request-validation';
 import { takeRateLimitToken } from '@/lib/server/rate-limit';
+import { isProgressContentionError, PROGRESS_BUSY_MESSAGE } from '@/lib/server/db-retry';
+import { progressUnavailableResponse } from '@/lib/question-bank/errors';
+import { completePackageSection } from '@/lib/lesson-packages/service';
 import { applySectionBeacon, findSectionEnrollment, recomputeLegacyCourse, sectionKind } from '@/lib/learning/section-progress';
 
 // The learn page beacons about every 10 s plus play/pause/end flushes.
@@ -16,6 +19,56 @@ const ACCESS_MESSAGES = {
     LEARN_WINDOW_NOT_STARTED: 'ยังไม่ถึงช่วงเวลาเรียนของรอบนี้',
     LEARN_WINDOW_EXPIRED: 'หมดช่วงเวลาเรียนของรอบนี้แล้ว',
 };
+
+function accessError(access) {
+    return codedError(403, access.reason in ACCESS_MESSAGES ? access.reason : 'FORBIDDEN', ACCESS_MESSAGES[access.reason] || 'ต้องลงทะเบียนหลักสูตรนี้ก่อน');
+}
+
+function packageIncomplete() {
+    return codedError(409, 'SECTION_COMPLETES_BY_PACKAGE', 'บทเรียนนี้ผ่านได้ด้วยการเรียนบทเรียนแบบหน้าให้ครบตามเงื่อนไข');
+}
+
+async function packageBeacon({ userId, section, enrollment }) {
+    const progress = await prisma.lessonProgress.findUnique({
+        where: { userId_packageId: { userId, packageId: section.lessonPackageId } },
+        select: { completed: true },
+    });
+    if (!progress?.completed) return packageIncomplete();
+
+    // Repair a missing projection for learners beyond the authoring backfill cap.
+    // Use the same projection as the package's progress/answer routes.
+    const projection = await completePackageSection({ userId, packageId: section.lessonPackageId, enrollment });
+    const completedSection = await prisma.learningProgress.findUnique({
+        where: {
+            enrollmentId_sectionId: { enrollmentId: enrollment.id, sectionId: section.id },
+            status: 'completed',
+            sections: { isActive: true, lessonPackageId: section.lessonPackageId, sectionType: { not: 'quiz' } },
+        },
+        select: { watchedSeconds: true, trackedDurationSec: true },
+    });
+    if (!completedSection) return packageIncomplete();
+
+    let course = projection?.course;
+    if (!course) {
+        // The shared projector deliberately returns null for an already
+        // completed enrolment whose section rows already exist.
+        const access = await findSectionEnrollment({ userId, courseId: section.courseId });
+        if (!access.allowed) return accessError(access);
+        if (String(access.enrollment.id) !== String(enrollment.id) || access.enrollment.status !== 'completed') return packageIncomplete();
+        course = { progressPercent: 100, completed: true, certificate: null };
+    }
+    return NextResponse.json({
+        section: {
+            id: Number(section.id),
+            kind: 'package',
+            completed: true,
+            progressPercent: 100,
+            watchedSeconds: Number(completedSection.watchedSeconds || 0),
+            durationSec: completedSection.trackedDurationSec ?? null,
+        },
+        course,
+    });
+}
 
 function invalid(message, field) {
     return codedError(400, 'INVALID_PROGRESS', message, field);
@@ -74,17 +127,17 @@ export async function POST(request, { params }) {
         });
         if (!section || !section.isActive) return codedError(404, 'SECTION_NOT_FOUND', 'ไม่พบบทเรียนนี้');
         const kind = sectionKind(section);
-        if (kind === 'package') return codedError(409, 'SECTION_COMPLETES_BY_PACKAGE', 'บทเรียนนี้ผ่านได้ด้วยการเรียนบทเรียนแบบหน้าให้ครบตามเงื่อนไข');
-        // A book section in a media-bound course still completes by its own reading
-        // rule; every other section of such a course follows the player.
-        if (section.course?.mediaCourseId && kind !== 'book') return codedError(409, 'USE_MEDIA_PROGRESS', 'คอร์สนี้บันทึกความคืบหน้าผ่านเครื่องเล่นสื่อ');
+        // Book and package sections in media-bound courses have their own completion
+        // rules; every other section of such a course follows the player.
+        if (section.course?.mediaCourseId && kind !== 'book' && kind !== 'package') return codedError(409, 'USE_MEDIA_PROGRESS', 'คอร์สนี้บันทึกความคืบหน้าผ่านเครื่องเล่นสื่อ');
         if (kind === 'quiz') return codedError(409, 'SECTION_COMPLETES_BY_QUIZ', 'บทเรียนนี้ผ่านได้ด้วยการทำแบบทดสอบ');
         if (kind === 'xapi') return codedError(409, 'SECTION_TRACKED_BY_XAPI', 'บทเรียนนี้บันทึกผลผ่านระบบ TinCan');
 
         const access = await findSectionEnrollment({ userId: session.uid, courseId: section.courseId });
         if (!access.allowed) {
-            return codedError(403, access.reason in ACCESS_MESSAGES ? access.reason : 'FORBIDDEN', ACCESS_MESSAGES[access.reason] || 'ต้องลงทะเบียนหลักสูตรนี้ก่อน');
+            return accessError(access);
         }
+        if (kind === 'package') return await packageBeacon({ userId: session.uid, section, enrollment: access.enrollment });
 
         let book = null;
         if (kind === 'book') {
@@ -111,8 +164,13 @@ export async function POST(request, { params }) {
             },
         });
     } catch (error) {
-        if (error?.code === 'PROGRESS_BUSY') return codedError(409, 'PROGRESS_BUSY', 'มีการบันทึกความคืบหน้าพร้อมกัน กรุณาลองใหม่');
-        console.error('[learning/sections/progress] failed', error instanceof Error ? error.message : 'unknown error');
+        const unavailable = progressUnavailableResponse(error, 'learning/sections/progress');
+        if (unavailable) return unavailable;
+        if (isProgressContentionError(error)) return codedError(409, 'PROGRESS_BUSY', PROGRESS_BUSY_MESSAGE);
+        if (error?.isQuestionBankError && Number.isInteger(error.status) && error.status >= 400 && error.status < 500) {
+            return codedError(error.status, error.code, error.message);
+        }
+        console.error('[learning/sections/progress] failed', error?.code || error?.name || 'unknown error');
         return codedError(500, 'INTERNAL_ERROR', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง');
     }
 }

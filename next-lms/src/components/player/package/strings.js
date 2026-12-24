@@ -10,6 +10,8 @@ export const pk = {
     incorrect: 'ยังไม่ถูก',
     firstAnswerCounts: 'คะแนนนับจากคำตอบแรกเท่านั้น',
     checkFailed: 'ตรวจคำตอบไม่สำเร็จ ลองใหม่อีกครั้ง',
+    busyTitle: 'บันทึกคำตอบไม่สำเร็จ',
+    busyMessage: 'มีการบันทึกความคืบหน้าพร้อมกัน กรุณาลองใหม่',
 
     // L9.1 / L9.3 sidebar rows
     packageRow: (title) => `แพ็กเกจบทเรียน · ${title}`,

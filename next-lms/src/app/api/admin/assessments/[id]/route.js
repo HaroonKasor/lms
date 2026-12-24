@@ -6,9 +6,12 @@ import {
     normalizeAssessmentInput,
     parseAssessmentParam,
     requireAssessmentAdmin,
+    withAssessmentErrors,
+    assessmentNotFound,
 } from '@/lib/assessment/admin';
-import { findAssessmentById } from '@/lib/assessment/repository';
+import { findAssessmentById, assessmentSelect } from '@/lib/assessment/repository';
 import { readJsonBody } from '@/lib/server/request-validation';
+import { codedError } from '@/lib/server/api-errors';
 
 async function loadAssessment(context) {
     const { id } = await context.params;
@@ -18,45 +21,53 @@ async function loadAssessment(context) {
 }
 
 /** Return one assessment with all administration data. */
-export async function GET(request, context) {
+export const GET = withAssessmentErrors(async function GET(request, context) {
     const { response } = await requireAssessmentAdmin(request);
     if (response) return response;
     const { assessment } = await loadAssessment(context);
-    if (!assessment) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    if (!assessment) return assessmentNotFound();
     return NextResponse.json(assessment);
-}
+});
 
 /** Update an assessment's editable metadata. */
-export async function PATCH(request, context) {
+export const PATCH = withAssessmentErrors(async function PATCH(request, context) {
     const { session, response } = await requireAssessmentAdmin(request);
     if (response) return response;
     const { assessmentId, assessment } = await loadAssessment(context);
-    if (!assessment) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    if (!assessment) return assessmentNotFound();
     const { data: body, response: invalidBodyResponse } = await readJsonBody(request);
     if (invalidBodyResponse) return invalidBodyResponse;
     const data = normalizeAssessmentInput(body);
-    if (!data || Object.keys(data).length === 0) return assessmentBadRequest('Invalid assessment fields.');
+    if (!data || Object.keys(data).length === 0) return assessmentBadRequest('ข้อมูลแบบประเมินไม่ถูกต้อง');
 
-    try {
-        const updated = await prisma.assessment.update({ where: { id: assessmentId }, data });
-        await auditAssessmentChange(session, 'UPDATE', 'ASSESSMENT', assessmentId, 'Updated assessment');
-        return NextResponse.json(updated);
-    } catch (error) {
-        if (error?.code === 'P2002') return assessmentBadRequest('Assessment slug already exists.');
-        throw error;
-    }
-}
+    const updated = await prisma.assessment.update({ where: { id: assessmentId }, data, select: assessmentSelect });
+    await auditAssessmentChange(session, 'UPDATE', 'ASSESSMENT', assessmentId, 'Updated assessment');
+    return NextResponse.json(updated);
+});
 
 /** Delete a draft assessment and its dependent draft content. */
-export async function DELETE(request, context) {
+export const DELETE = withAssessmentErrors(async function DELETE(request, context) {
     const { session, response } = await requireAssessmentAdmin(request);
     if (response) return response;
-    const { assessmentId, assessment } = await loadAssessment(context);
-    if (!assessment) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-    if (assessment.status === 'PUBLISHED') {
-        return assessmentBadRequest('Archive a published assessment instead of deleting it.');
-    }
-    await prisma.assessment.delete({ where: { id: assessmentId } });
+    const { id } = await context.params;
+    const assessmentId = parseAssessmentParam(id);
+    if (!assessmentId) return assessmentNotFound();
+
+    const blocked = await prisma.$transaction(async (tx) => {
+        // Lock the parent before reading results. A status change or a new
+        // result's foreign-key check must wait until this transaction ends.
+        const [assessment] = await tx.$queryRaw`SELECT status FROM assessments WHERE id = ${assessmentId} FOR UPDATE`;
+        if (!assessment) return assessmentNotFound();
+        if (assessment.status !== 'DRAFT' || await tx.assessmentResult.findFirst({
+            where: { assessmentId },
+            select: { id: true },
+        })) {
+            return codedError(409, 'ASSESSMENT_IN_USE', 'ลบได้เฉพาะแบบประเมินฉบับร่างที่ยังไม่มีผลการประเมิน');
+        }
+        await tx.assessment.delete({ where: { id: assessmentId }, select: { id: true } });
+        return null;
+    });
+    if (blocked) return blocked;
     await auditAssessmentChange(session, 'DELETE', 'ASSESSMENT', assessmentId, 'Deleted assessment');
     return NextResponse.json({ success: true });
-}
+});

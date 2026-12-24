@@ -80,6 +80,7 @@ describe('permission matrix', () => {
         expect(users[0]).toHaveAttribute('aria-checked', 'true');
         expect(users[0]).toHaveAttribute('tabindex', '0');
         expect(users[1]).toHaveAttribute('tabindex', '-1');
+        await userEvent.click(within(await card('รายงาน')).getByRole('button', { expanded: false }));
         // Read-only modules say "ดู…" (Figma: แดชบอร์ด).
         expect(radios('แดชบอร์ด').map((r) => r.textContent)).toEqual(['ปิด', 'ดูเฉพาะของตัวเอง', 'ดูทั้งหมด']);
 
@@ -127,6 +128,7 @@ describe('permission matrix', () => {
         expect(within(other).getByText('legacy.report_export')).toBeInTheDocument();
         expect(within(other).getByText('อ่านอย่างเดียว')).toBeInTheDocument();
         expect(within(other).queryByRole('radio')).not.toBeInTheDocument();
+        await userEvent.click(within(await card('รายงาน')).getByRole('button', { expanded: false }));
         await userEvent.click(radios('รายงาน')[2]);
         await userEvent.click(screen.getByRole('button', { name: 'บันทึก' }));
         await waitFor(() => expect(puts).toHaveLength(1));
@@ -172,7 +174,7 @@ describe('save confirmations', () => {
             },
         });
         wrap(<GroupForm user={ADMIN} mode="edit" groupId="104" />);
-        await card('คอร์สและการเรียน');
+        await userEvent.click(within(await card('คอร์สและการเรียน')).getByRole('button', { expanded: false }));
         await userEvent.click(radios('คอร์ส')[1]);
         await userEvent.click(screen.getByRole('button', { name: 'บันทึก' }));
         await waitFor(() => expect(puts).toHaveLength(1));
@@ -187,7 +189,7 @@ describe('save confirmations', () => {
             'PUT /api/admin/groups/102/permissions': () => ok({ ...grants({ reports: 'manage_all' }), version: 3 }),
         });
         wrap(<GroupForm user={ADMIN} mode="edit" groupId="102" />);
-        await card('รายงาน');
+        await userEvent.click(within(await card('รายงาน')).getByRole('button', { expanded: false }));
         expect(screen.getByRole('textbox', { name: /รหัสกลุ่ม/ })).toBeDisabled();
         await userEvent.click(radios('รายงาน')[2]);
         await userEvent.click(screen.getByRole('button', { name: 'บันทึก' }));

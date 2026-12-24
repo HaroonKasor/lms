@@ -7,6 +7,29 @@ import { apiFetch } from '@/lib/client/apiFetch';
 
 const root = (id) => `/api/lesson-packages/${encodeURIComponent(String(id))}`;
 
+// 409 PROGRESS_BUSY: the server was saving this learner's progress at the same
+// moment. Both writes below are idempotent, so they are repeated a few times
+// with a short backoff (3 attempts in all). No other status or code is retried.
+const BUSY_DELAYS_MS = [300, 800];
+
+const isBusy = (result) => !result.ok && result.status === 409 && result.error?.code === 'PROGRESS_BUSY';
+
+// `isStale()` (progress beacons only) stops the retry once a newer beacon has
+// been sent, so an old page number can never overwrite a newer one.
+async function withBusyRetry(call, isStale) {
+    let result = await call();
+    for (const delay of BUSY_DELAYS_MS) {
+        if (!isBusy(result) || isStale?.()) break;
+        await new Promise((resolve) => setTimeout(resolve, delay + Math.floor(Math.random() * 100)));
+        if (isStale?.()) break;
+        result = await call();
+    }
+    return result;
+}
+
+/** True when a failed result is the server's "busy, try again" answer. */
+export const isProgressBusy = isBusy;
+
 export const getLearnerPackage = (id, signal) => apiFetch(root(id), { signal });
 
 /** Strict beacon body: { currentPage, watchedDelta? } with the delta rounded into 0–3600 s. */
@@ -17,8 +40,8 @@ export function progressBody({ currentPage, watchedDelta }) {
 }
 
 /** Reading beacon: the page being read and the seconds it was visible since the last beacon. */
-export function sendProgress(id, progress) {
-    return apiFetch(`${root(id)}/progress`, { method: 'PUT', body: progressBody(progress) });
+export function sendProgress(id, progress, isStale) {
+    return withBusyRetry(() => apiFetch(`${root(id)}/progress`, { method: 'PUT', body: progressBody(progress) }), isStale);
 }
 
 /**
@@ -51,4 +74,4 @@ export function sendProgressOnLeave(id, progress) {
 }
 
 /** First answers count for the score; later ones only get practice feedback. */
-export const sendAnswer = (id, pageId, answers) => apiFetch(`${root(id)}/answer`, { method: 'POST', body: { pageId: Number(pageId), answers } });
+export const sendAnswer = (id, pageId, answers) => withBusyRetry(() => apiFetch(`${root(id)}/answer`, { method: 'POST', body: { pageId: Number(pageId), answers } }));

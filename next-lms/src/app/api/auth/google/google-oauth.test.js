@@ -22,7 +22,12 @@ jest.mock('@/lib/server/user-auth-identities', () => ({ AUTH_PROVIDER_GOOGLE: 'g
 jest.mock('@/lib/server/login-events', () => ({ recordLoginEvent: jest.fn(async () => null) }));
 jest.mock('@/lib/server/admin-audit', () => ({ writeAdminAudit: jest.fn(async () => null) }));
 
+jest.mock('@/lib/server/session-revocation', () => ({ revokeSessionPayload: jest.fn(async () => ({ scope: 'sid' })) }));
+
+import { NextRequest } from 'next/server';
 import prisma from '@/lib/prisma';
+import { proxy } from '@/proxy';
+import { POST as logout } from '../logout/route';
 import { writeAdminAudit } from '@/lib/server/admin-audit';
 import { createSessionToken, verifySessionToken } from '@/lib/session';
 import { GET as start } from './start/route';
@@ -118,4 +123,56 @@ test.each([['suspended', { status: 'suspended' }], ['closed', { status: 'closed'
     expect(prisma.user.update).not.toHaveBeenCalled();
     expect(prisma.userProfile.upsert).not.toHaveBeenCalled();
     expect(response.headers.get('set-cookie') || '').not.toMatch(/lms_session=[^;]/);
+});
+
+test('Google sign-in after logout clears the host-only marker and admits the fresh session through proxy', async () => {
+    const host = 'learn.example.test';
+    const origin = 'https://' + host;
+    jest.replaceProperty(process, 'env', {
+        ...process.env, NODE_ENV: 'production', APP_URL: origin, NEXT_PUBLIC_APP_URL: origin,
+    });
+    try {
+        prisma.user.findFirst.mockResolvedValue({ ...SQUATTED, emailVerified: true });
+        const oldSession = await createSessionToken({ uid: 40, role: 'learner' });
+        // Track the host-only cookies from the route headers as a browser would.
+        const jar = new Map([['lms_session', oldSession]]);
+        const request = (path, method = 'GET') => new NextRequest(origin + path, {
+            method, headers: { host, cookie: [...jar].map(([name, value]) => name + '=' + value).join('; ') },
+        });
+        const applyHostCookies = (headers) => {
+            for (const header of headers) {
+                if (/; Domain=/i.test(header)) continue;
+                const [pair] = header.split(';');
+                const index = pair.indexOf('=');
+                const name = pair.slice(0, index);
+                if (/; Max-Age=0/i.test(header)) jar.delete(name);
+                else jar.set(name, pair.slice(index + 1));
+            }
+        };
+        const logoutResponse = await logout(request('/api/auth/logout', 'POST'));
+        expect(logoutResponse.status).toBe(200);
+        applyHostCookies(logoutResponse.headers.getSetCookie());
+        expect(jar.get('lms_logged_out')).toBe('1');
+        expect((await proxy(request('/dashboard'))).status).toBe(307);
+
+        const startResponse = await start(request('/api/auth/google/start'));
+        applyHostCookies(startResponse.headers.getSetCookie());
+        const nonce = new URL(startResponse.headers.get('location')).searchParams.get('state');
+        const response = await callback(request('/api/auth/google/callback?code=fixture&state=' + nonce));
+        expect(new URL(response.headers.get('location')).pathname).toBe('/auth/callback');
+        const cookies = response.headers.getSetCookie();
+        expect(cookies.filter((cookie) => /^lms_session=/.test(cookie)).length).toBe(1);
+        for (const name of ['lms_logged_out', 'lms_oauth_google_state']) {
+            const clears = cookies.filter((cookie) => cookie.startsWith(name + '=;'));
+            expect(clears.map((cookie) => /; Domain=([^;]+)/.exec(cookie)?.[1] ?? null))
+                .toEqual([null, host, '.' + host, 'example.test', '.example.test']);
+            expect(clears.every((cookie) => /; Max-Age=0/.test(cookie) && /; Secure/.test(cookie))).toBe(true);
+        }
+        applyHostCookies(cookies);
+        expect(jar.has('lms_logged_out')).toBe(false);
+        expect(jar.has('lms_oauth_google_state')).toBe(false);
+        expect((await proxy(request('/dashboard'))).status).toBe(200);
+    } finally {
+        jest.restoreAllMocks();
+    }
 });

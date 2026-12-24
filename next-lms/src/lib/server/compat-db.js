@@ -698,7 +698,7 @@ async function getCourseCompatMaps(courseIds = []) {
     return { contentByCourseId, thumbnailByCourseId, autoApproveByCourseId, courseSettingsByCourseId };
 }
 
-async function getSectionCompatMaps(sectionIds = []) {
+async function getSectionCompatMaps(sectionIds = [], db = prisma) {
     const targetIds = Array.from(
         new Set(
             sectionIds
@@ -711,7 +711,7 @@ async function getSectionCompatMaps(sectionIds = []) {
         return { sectionSettingsBySectionId: {} };
     }
 
-    const sections = await prisma.section.findMany({
+    const sections = await db.section.findMany({
         where: { id: { in: targetIds } },
         select: { id: true, compatSettings: true },
     });

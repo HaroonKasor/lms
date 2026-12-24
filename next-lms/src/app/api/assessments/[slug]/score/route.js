@@ -14,8 +14,11 @@ function invalidAnswersResponse() {
 /** Score a visitor's assessment answers without persisting a result. */
 export async function POST(request, context) {
     const { slug } = await context.params;
+    const assessment = await findAssessmentBySlug(slug, { publishedOnly: true });
+    if (!assessment) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+
     const limit = takeRateLimitToken({
-        key: `assessment-score:${slug}:${getRequestIp(request)}`,
+        key: `assessment-score:${assessment.slug}:${getRequestIp(request)}`,
         windowMs: 10 * 60 * 1000,
         maxAttempts: 20,
     });
@@ -28,9 +31,6 @@ export async function POST(request, context) {
 
     const { data, response } = await readJsonBody(request);
     if (response) return response;
-
-    const assessment = await findAssessmentBySlug(slug, { publishedOnly: true });
-    if (!assessment) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
     try {
         const answers = validateAssessmentAnswers(assessment, data.answers);

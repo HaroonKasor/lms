@@ -103,3 +103,11 @@ test('result save re-scores and ignores client supplied scores', async () => {
     expect(response.status).toBe(201);
     expect(prisma.assessmentResult.create.mock.calls[0][0].data.skillScores[0].percent).toBe(100);
 });
+
+test('score only allocates a bucket after finding a published assessment', async () => {
+    findAssessmentBySlug.mockResolvedValueOnce(null);
+    expect((await scorePost(request, { params: Promise.resolve({ slug: 'unknown' }) })).status).toBe(404);
+    expect(takeRateLimitToken).not.toHaveBeenCalled();
+    expect((await scorePost(request, { params: Promise.resolve({ slug: 'OFFICE' }) })).status).toBe(200);
+    expect(takeRateLimitToken).toHaveBeenCalledWith(expect.objectContaining({ key: 'assessment-score:office:127.0.0.1' }));
+});

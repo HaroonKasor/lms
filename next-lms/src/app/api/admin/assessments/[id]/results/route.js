@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { assessmentExists, assessmentNotFound, parseAssessmentParam, requireAssessmentAdmin } from '@/lib/assessment/admin';
+import { assessmentExists, assessmentNotFound, parseAssessmentParam, requireAssessmentAdmin, withAssessmentErrors } from '@/lib/assessment/admin';
 
 function numberParam(value, fallback, min, max) {
     const number = Number(value);
@@ -9,7 +9,7 @@ function numberParam(value, fallback, min, max) {
 }
 
 /** Return a paged result report with per-skill level distributions, never answer data. */
-export async function GET(request, context) {
+export const GET = withAssessmentErrors(async function GET(request, context) {
     const { response } = await requireAssessmentAdmin(request);
     if (response) return response;
     const { id } = await context.params;
@@ -28,7 +28,7 @@ export async function GET(request, context) {
             select: { id: true, userId: true, skillScores: true, recommendedPathId: true, recommendedCourseIds: true, createdAt: true },
         }),
         prisma.assessmentResult.count({ where: { assessmentId } }),
-        prisma.assessmentSkill.findMany({ where: { assessmentId }, orderBy: { sortOrder: 'asc' } }),
+        prisma.assessmentSkill.findMany({ where: { assessmentId }, select: { id: true, name: true }, orderBy: { sortOrder: 'asc' } }),
         prisma.assessmentResult.findMany({
             where: { assessmentId },
             select: { skillScores: true },
@@ -63,4 +63,4 @@ export async function GET(request, context) {
         })),
         levelDistribution: Object.values(levelDistribution),
     });
-}
+});

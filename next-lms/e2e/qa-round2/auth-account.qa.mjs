@@ -1,3 +1,14 @@
+// Required environment variables: QA_CHANGED_PASSWORD, QA_OTHER_PASSWORD, QA_PASSWORD, QA_SECOND_PASSWORD, QA_WRONG_PASSWORD.
+const QA_CHANGED_PASSWORD = process.env.QA_CHANGED_PASSWORD;
+if (!QA_CHANGED_PASSWORD) throw new Error('QA_CHANGED_PASSWORD is required.');
+const QA_OTHER_PASSWORD = process.env.QA_OTHER_PASSWORD;
+if (!QA_OTHER_PASSWORD) throw new Error('QA_OTHER_PASSWORD is required.');
+const QA_PASSWORD = process.env.QA_PASSWORD;
+if (!QA_PASSWORD) throw new Error('QA_PASSWORD is required.');
+const QA_SECOND_PASSWORD = process.env.QA_SECOND_PASSWORD;
+if (!QA_SECOND_PASSWORD) throw new Error('QA_SECOND_PASSWORD is required.');
+const QA_WRONG_PASSWORD = process.env.QA_WRONG_PASSWORD;
+if (!QA_WRONG_PASSWORD) throw new Error('QA_WRONG_PASSWORD is required.');
 /*
  * QA round 2: auth + account self-service + admin trash/purge (live HTTP, real local DB, Mailpit).
  * Run from next-lms/ (dev server on :3000, Mailpit on :8025):
@@ -9,7 +20,7 @@ import { BASE, PW, check, note, summary, req, login, session, errCode, sensitive
 import { withDb } from './db.mjs';
 
 const created = [];
-const GOOD_PW = 'Qa2pass1234';
+const GOOD_PW = QA_PASSWORD;
 const xh = () => ({ 'x-forwarded-for': randIp() });
 
 async function register(email, extra = {}) {
@@ -49,7 +60,7 @@ const rTaken = await register(`qa-r2-b-${tag}@example.test`, { username: 'demo-a
 check('register taken username -> 409 USERNAME_TAKEN', rTaken.status === 409 && errCode(rTaken) === 'USERNAME_TAKEN', `${rTaken.status} ${errCode(rTaken)}`);
 for (const [label, extra] of [
     ['username with space', { username: 'a b c' }], ['username 31 chars', { username: 'a'.repeat(31) }], ['username array', { username: ['abc'] }],
-    ['password number', { password: 12345678 }], ['password digits only', { password: '12345678' }], ['password with space', { password: 'abc 12345' }],
+    ['password number', { password: Number.MAX_SAFE_INTEGER }], ['password digits only', { password: '0'.repeat(8) }], ['password with space', { password: 'abc 12345' }],
     ['password 73', { password: `a1${'x'.repeat(71)}` }], ['email object', { email: { a: 1 } }], ['fullName 500', { fullName: 'ก'.repeat(500) }],
 ]) {
     const r = await req('/api/auth/register', { method: 'POST', headers: xh(), body: { email: `qa-r2-v-${uniq()}@example.test`, password: GOOD_PW, ...extra } });
@@ -62,7 +73,7 @@ check('register array body -> 400', rArr.status === 400, `${rArr.status} ${errCo
 // ---------------------------------------------------------------- unverified login
 const rUnv = await login(rowA.username, GOOD_PW);
 check('login unverified right pw -> 403 EMAIL_NOT_VERIFIED', rUnv.status === 403 && errCode(rUnv) === 'EMAIL_NOT_VERIFIED', `${rUnv.status} ${errCode(rUnv)}`);
-const rUnvBad = await login(rowA.username, 'Wrong12345');
+const rUnvBad = await login(rowA.username, QA_WRONG_PASSWORD);
 check('login unverified WRONG pw -> 401 INVALID_CREDENTIALS (no status leak)', rUnvBad.status === 401 && errCode(rUnvBad) === 'INVALID_CREDENTIALS', `${rUnvBad.status} ${errCode(rUnvBad)}`);
 const rUnvEmail = await login(emailA, GOOD_PW);
 note('login by email (unverified)', `${rUnvEmail.status} ${errCode(rUnvEmail)}`);
@@ -105,7 +116,7 @@ for (const b of [{ email: ['a@b.co'] }, { email: 1 }, {}]) {
 // ---------------------------------------------------------------- login ACCOUNT_CLOSED / trashed
 const closedRight = await login('demo-closed', PW);
 check('closed account + right pw -> 403 ACCOUNT_CLOSED', closedRight.status === 403 && errCode(closedRight) === 'ACCOUNT_CLOSED', `${closedRight.status} ${errCode(closedRight)}`);
-const closedWrong = await login('demo-closed', 'Wrong12345');
+const closedWrong = await login('demo-closed', QA_WRONG_PASSWORD);
 check('closed account + wrong pw -> 401 INVALID_CREDENTIALS', closedWrong.status === 401 && errCode(closedWrong) === 'INVALID_CREDENTIALS', `${closedWrong.status} ${errCode(closedWrong)}`);
 const trashedRight = await login('demo-trashed-5', PW);
 check('trashed account + right pw -> 401 INVALID_CREDENTIALS (not ACCOUNT_CLOSED)', trashedRight.status === 401 && !trashedRight.cookie, `${trashedRight.status} ${errCode(trashedRight)}`);
@@ -130,12 +141,12 @@ const loginA1 = await login(rowA.username, GOOD_PW);
 check('verified user A logs in', !!loginA1.cookie, `${loginA1.status}`);
 const weak = await req('/api/auth/reset-password', { method: 'POST', headers: xh(), body: { token: rtoken, password: 'short', confirmPassword: 'short' } });
 check('reset weak pw -> 400 INVALID_PASSWORD', weak.status === 400 && errCode(weak) === 'INVALID_PASSWORD', `${weak.status} ${errCode(weak)}`);
-const mism = await req('/api/auth/reset-password', { method: 'POST', headers: xh(), body: { token: rtoken, password: 'NewPass12345', confirmPassword: 'NewPass12346' } });
+const mism = await req('/api/auth/reset-password', { method: 'POST', headers: xh(), body: { token: rtoken, password: QA_CHANGED_PASSWORD, confirmPassword: QA_OTHER_PASSWORD } });
 check('reset mismatch -> 400 PASSWORD_MISMATCH', mism.status === 400 && errCode(mism) === 'PASSWORD_MISMATCH', `${mism.status} ${errCode(mism)}`);
-const NEWPW = 'NewPass12345';
+const NEWPW = QA_CHANGED_PASSWORD;
 const good = await req('/api/auth/reset-password', { method: 'POST', headers: xh(), body: { token: rtoken, password: NEWPW, confirmPassword: NEWPW } });
 check('reset after rejected attempts still works (token not burned)', good.status === 200, `${good.status} ${errCode(good)}`);
-const again = await req('/api/auth/reset-password', { method: 'POST', headers: xh(), body: { token: rtoken, password: 'Other12345', confirmPassword: 'Other12345' } });
+const again = await req('/api/auth/reset-password', { method: 'POST', headers: xh(), body: { token: rtoken, password: QA_OTHER_PASSWORD, confirmPassword: QA_OTHER_PASSWORD } });
 check('reset token reuse -> 400 INVALID_RESET_TOKEN', again.status === 400 && errCode(again) === 'INVALID_RESET_TOKEN', `${again.status} ${errCode(again)}`);
 const meOld = await req('/api/auth/me', { cookie: loginA1.cookie });
 check('old cookie rejected after reset', meOld.status === 401 || !meOld.data?.user, `${meOld.status}`);
@@ -144,14 +155,14 @@ check('old cookie rejected after reset', meOld.status === 401 || !meOld.data?.us
 const a2 = await login(rowA.username, NEWPW);
 const a3 = await login(rowA.username, NEWPW);
 check('login after reset', !!a2.cookie && !!a3.cookie, `${a2.status}`);
-const wrongCur = await req('/api/me/password', { method: 'POST', cookie: a2.cookie, body: { currentPassword: 'nope12345', newPassword: 'Another123' } });
+const wrongCur = await req('/api/me/password', { method: 'POST', cookie: a2.cookie, body: { currentPassword: QA_WRONG_PASSWORD, newPassword: QA_SECOND_PASSWORD } });
 check('change pw wrong current -> 400 WRONG_PASSWORD', wrongCur.status === 400 && errCode(wrongCur) === 'WRONG_PASSWORD', `${wrongCur.status} ${errCode(wrongCur)}`);
-const extraKey = await req('/api/me/password', { method: 'POST', cookie: a2.cookie, body: { currentPassword: NEWPW, newPassword: 'Interim123', role: 'admin' } });
+const extraKey = await req('/api/me/password', { method: 'POST', cookie: a2.cookie, body: { currentPassword: NEWPW, newPassword: QA_SECOND_PASSWORD, role: 'admin' } });
 check('change pw unknown key rejected', extraKey.status === 400, `${extraKey.status} ${errCode(extraKey)}`);
-// If the unknown key was accepted the password is now Interim123 and a2 is revoked; continue from there.
+// If the unknown key was accepted the password is now <QA_SECOND_PASSWORD> and a2 is revoked; continue from there.
 let curPw = NEWPW; let a2c = a2.cookie;
-if (extraKey.status === 200) { curPw = 'Interim123'; a2c = `lms_session=${(extraKey.setCookie.join(',').match(/lms_session=([^;\s,]+)/) || [])[1]}`; }
-const PW3 = 'Another123';
+if (extraKey.status === 200) { curPw = QA_SECOND_PASSWORD; a2c = `lms_session=${(extraKey.setCookie.join(',').match(/lms_session=([^;\s,]+)/) || [])[1]}`; }
+const PW3 = QA_SECOND_PASSWORD;
 const chg = await req('/api/me/password', { method: 'POST', cookie: a2c, body: { currentPassword: curPw, newPassword: PW3 } });
 const newCookie = (chg.setCookie.join(',').match(/lms_session=([^;\s,]+)/) || [])[1];
 check('change pw -> 200 + new cookie', chg.status === 200 && !!newCookie, `${chg.status} ${errCode(chg)}`);
@@ -212,7 +223,7 @@ if (exDL.status === 200) {
 } else note('demo-learner export', `${exDL.status} ${errCode(exDL)}`);
 
 // ---------------------------------------------------------------- close account + reopen
-const closeWrong = await req('/api/me/close-account', { method: 'POST', cookie: c1, body: { password: 'nope12345' } });
+const closeWrong = await req('/api/me/close-account', { method: 'POST', cookie: c1, body: { password: QA_WRONG_PASSWORD } });
 check('close-account wrong pw -> 400 WRONG_PASSWORD', closeWrong.status === 400 && errCode(closeWrong) === 'WRONG_PASSWORD', `${closeWrong.status} ${errCode(closeWrong)}`);
 const closeConfirmOnly = await req('/api/me/close-account', { method: 'POST', cookie: c1, body: { confirmText: 'ปิดบัญชี' } });
 check('password account cannot close with confirmText only', closeConfirmOnly.status === 400, `${closeConfirmOnly.status} ${errCode(closeConfirmOnly)}`);

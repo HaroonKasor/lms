@@ -74,10 +74,38 @@ export async function decideCertificateRequest(tx, request, decision, actorId) {
             'decision'
         );
     }
-    const updated = await tx.certificateRequest.update({
-        where: { id: request.id },
+    // Claim the pending request atomically. Concurrent callers may both have
+    // read it as pending, but only one update can change that status.
+    const { count } = await tx.certificateRequest.updateMany({
+        where: { id: request.id, status: 'pending' },
         data: { status: decision, decidedAt: new Date(), decidedById: actorId },
-        include: { enrollment: { include: { organization_users: { include: { users: { select: { id: true, username: true, email: true, profile: { select: { firstName: true, lastName: true } } } } } } } } },
+    });
+    if (count !== 1) {
+        const existing = await tx.certificateRequest.findUnique({ where: { id: request.id }, select: { id: true } });
+        if (!existing) throw authoringError('CERTIFICATE_REQUEST_NOT_FOUND', 'ไม่พบคำขอใบรับรอง');
+        throw authoringError('CERTIFICATE_REQUEST_DECIDED', 'คำขอใบรับรองนี้ได้รับการพิจารณาแล้ว');
+    }
+
+    const updated = await tx.certificateRequest.findUniqueOrThrow({
+        where: { id: request.id },
+        select: {
+            id: true,
+            enrollmentId: true,
+            status: true,
+            decidedAt: true,
+            decidedById: true,
+            ...(decision === 'approved' && {
+                enrollment: {
+                    select: {
+                        id: true,
+                        userId: true,
+                        organization_users: {
+                            select: { users: { select: { profile: { select: { firstName: true, lastName: true } } } } },
+                        },
+                    },
+                },
+            }),
+        },
     });
     if (decision === 'approved') await issueCertificate(tx, updated.enrollment, actorId);
     // The enrolment/user rows above are for issuing only; callers (and the API

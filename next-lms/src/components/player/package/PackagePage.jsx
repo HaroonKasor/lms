@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 import { CircleCheck, CircleX } from 'lucide-react';
-import { Button, Markdown, cx } from '@/components/ui';
+import { Button, ErrorState, Markdown, cx } from '@/components/ui';
 import { colorTransition } from '@/components/ui/cx';
 import { decodeEntities, packageImageUrl, segments, splitTitle } from './markdown';
 import { pk } from './strings';
@@ -95,6 +95,7 @@ export default function PackagePage({ packageId, page, onCheck, checked: checked
     const [answers, setAnswers] = useState({});
     const [checked, setChecked] = useState(checkedProp);
     const [pending, setPending] = useState(false);
+    const [busyMessage, setBusyMessage] = useState(null);
     const complete = questions.length > 0 && questions.every((q) => (answers[String(q.id)] || []).length > 0);
     const results = new Map((checked?.feedback || []).map((row) => [String(row.questionId), row]));
 
@@ -104,7 +105,11 @@ export default function PackagePage({ packageId, page, onCheck, checked: checked
         setPending(true);
         try {
             const outcome = await onCheck(answers);
-            if (outcome) setChecked(outcome);
+            if (outcome?.error) setBusyMessage(outcome.error);
+            else if (outcome) {
+                setBusyMessage(null);
+                setChecked(outcome);
+            }
         } finally {
             setPending(false);
         }
@@ -122,14 +127,20 @@ export default function PackagePage({ packageId, page, onCheck, checked: checked
                             key={question.id}
                             question={question}
                             value={answers[String(question.id)]}
-                            disabled={!onCheck || Boolean(checked) || pending}
+                            disabled={!onCheck || Boolean(checked) || pending || Boolean(busyMessage)}
                             result={results.get(String(question.id))}
                             onChange={(next) => setAnswers((prev) => ({ ...prev, [String(question.id)]: next }))}
                         />
                     ))}
+                    {busyMessage && !checked ? (
+                        // The answer may already be stored on the server, so the inputs stay locked and ลองใหม่ resubmits the same answers.
+                        <div className="[&>div]:px-0 [&>div]:py-0 [&>div]:justify-start">
+                            <ErrorState title={pk.busyTitle} message={busyMessage} retryLabel={pk.retry} onRetry={pending ? undefined : submit} />
+                        </div>
+                    ) : null}
                     {checked ? (
                         <p className="m-0 text-body-sm text-ink-2">{pk.firstAnswerCounts}</p>
-                    ) : (
+                    ) : busyMessage ? null : (
                         <div>
                             <Button type="submit" pill disabled={!onCheck || !complete} loading={pending}>
                                 {pk.check}

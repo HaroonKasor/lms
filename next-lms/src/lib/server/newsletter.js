@@ -1,10 +1,5 @@
 import prisma from '@/lib/prisma';
 
-export async function ensureNewsletterTable() {
-    // No runtime DDL: newsletter_subscribers is created by the Prisma migrations (20261114030000_newsletter_subscribers).
-    return undefined;
-}
-
 export async function subscribeNewsletter({
     email,
     source = 'footer',
@@ -16,48 +11,26 @@ export async function subscribeNewsletter({
         throw new Error('Missing email');
     }
 
-    await ensureNewsletterTable();
-
-    const existingRows = await prisma.$queryRaw`
-        SELECT id, email, status, subscribed_at AS subscribedAt
-        FROM newsletter_subscribers
-        WHERE email = ${safeEmail}
-        LIMIT 1
-    `;
-    const existing = Array.isArray(existingRows) ? existingRows[0] : null;
-
-    if (!existing) {
-        await prisma.$executeRaw`
-            INSERT INTO newsletter_subscribers (email, status, source, requested_ip, user_agent, subscribed_at)
-            VALUES (
-                ${safeEmail},
-                'active',
-                ${String(source || '').slice(0, 64) || null},
-                ${String(requestedIp || '').slice(0, 64) || null},
-                ${String(userAgent || '').slice(0, 255) || null},
-                NOW()
-            )
-        `;
+    const data = {
+        status: 'active',
+        source: String(source || '').slice(0, 64) || null,
+        requestedIp: String(requestedIp || '').slice(0, 64) || null,
+        userAgent: String(userAgent || '').slice(0, 255) || null,
+    };
+    try {
+        await prisma.newsletterSubscriber.create({
+            data: { ...data, email: safeEmail },
+            select: { id: true },
+        });
         return { state: 'subscribed' };
+    } catch (error) {
+        // The email is unique, so a first subscription has exactly one winner.
+        if (error?.code !== 'P2002') throw error;
     }
 
-    const currentStatus = String(existing.status || '').toLowerCase();
-    if (currentStatus === 'active') {
-        return { state: 'already_subscribed' };
-    }
-
-    await prisma.$executeRaw`
-        UPDATE newsletter_subscribers
-        SET
-            status = 'active',
-            source = ${String(source || '').slice(0, 64) || null},
-            requested_ip = ${String(requestedIp || '').slice(0, 64) || null},
-            user_agent = ${String(userAgent || '').slice(0, 255) || null},
-            subscribed_at = NOW(),
-            unsubscribed_at = NULL
-        WHERE id = ${Number(existing.id)}
-    `;
-
-    return { state: 'reactivated' };
+    const { count } = await prisma.newsletterSubscriber.updateMany({
+        where: { email: safeEmail, status: { not: 'active' } },
+        data: { ...data, subscribedAt: new Date(), unsubscribedAt: null },
+    });
+    return { state: count === 1 ? 'reactivated' : 'already_subscribed' };
 }
-

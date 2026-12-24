@@ -1,0 +1,21 @@
+// QA r7: does the app CSP allow a YouTube embed, and why does /courses/52/play show a broken frame?
+import './env.mjs';
+import { chromium } from 'playwright-core';
+import { login, BASE, envValue, DEMO_PW } from '../phase7/lib/core.mjs';
+const browser = await chromium.launch({ executablePath: envValue('CHROMIUM_PATH') || undefined, headless: true });
+const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+const l = await login('demo-learner', DEMO_PW);
+await ctx.addCookies([{ name: 'lms_session', value: l.cookie.split('=').slice(1).join('='), domain: new URL(BASE).hostname, path: '/' }]);
+const page = await ctx.newPage(); const msgs = [];
+page.on('console', (m) => msgs.push(m.text().slice(0, 180)));
+page.on('response', (r) => { if (/youtube\.com\/(watch|embed)/.test(r.url())) msgs.push(`RESP ${r.status()} ${r.url().slice(0, 70)} xfo=${r.headers()['x-frame-options'] || '-'}`); });
+await page.goto(`${BASE}/courses/52/play`, { waitUntil: 'networkidle', timeout: 90000 });
+await page.waitForTimeout(3000);
+console.log('52 play:', msgs.filter((m) => /youtube|frame|Refused|Security/i.test(m)).join(' || ') || 'no frame messages');
+msgs.length = 0;
+const csp = [];
+await page.exposeFunction('__cspv', (v) => csp.push(v));
+await page.evaluate(() => { document.addEventListener('securitypolicyviolation', (e) => window.__cspv(`${e.violatedDirective} ${e.blockedURI}`)); const f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/M7lc1UVf-VE'; f.id = 'qa'; document.body.appendChild(f); const g = document.createElement('iframe'); g.src = 'https://www.youtube.com/embed/M7lc1UVf-VE'; document.body.appendChild(g); });
+await page.waitForTimeout(6000);
+console.log('injected embed frames:', page.frames().map((f) => f.url().slice(0, 60)).filter((u) => /youtube/.test(u)).join(' , ') || 'none', '| csp violations:', csp.join(',') || 'none', '|', msgs.filter((m) => /youtube|Refused/i.test(m)).slice(0, 3).join(' || '));
+await browser.close();

@@ -81,9 +81,9 @@ describe('JSON-LD', () => {
 
 describe('login modal', () => {
     it('maps login failures to Thai text, 401 and 403 differently', () => {
-        expect(loginFailureMessage({ status: 401 })).toBe('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+        expect(loginFailureMessage({ status: 401 })).toBe('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง หากลองหลายครั้งแล้ว กรุณารอสักครู่ หรือใช้ “ลืมรหัสผ่าน”');
         expect(loginFailureMessage({ status: 403, error: { code: 'EMAIL_NOT_VERIFIED' } })).toContain('ยืนยันอีเมล');
-        expect(loginFailureMessage({ status: 429 })).toContain('บ่อยเกินไป');
+        expect(loginFailureMessage({ status: 429 })).toBe('มีการเข้าสู่ระบบจากเครือข่ายนี้จำนวนมาก กรุณารอสักครู่');
     });
 
     it('never links off-site even with a hostile next', () => {

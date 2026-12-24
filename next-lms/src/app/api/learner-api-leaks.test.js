@@ -3,15 +3,11 @@
 jest.mock('@/lib/prisma', () => ({
     __esModule: true,
     default: {
-        enrollment: { findMany: jest.fn() },
+        enrollment: { findMany: jest.fn(), findFirst: jest.fn() },
         course_reviews: { groupBy: jest.fn() },
         mediaCourse: { findUnique: jest.fn() },
         mediaProgress: { findMany: jest.fn() },
     },
-}));
-jest.mock('@/lib/media/access', () => ({
-    findActiveMediaEnrollment: jest.fn(async () => ({ allowed: true, reason: null })),
-    isPrivileged: jest.fn(() => false),
 }));
 jest.mock('@/lib/server/auth', () => ({
     requireSession: jest.fn(async () => ({
@@ -131,6 +127,7 @@ test('GET /api/media-courses/:id/player returns no file paths, owners, editors o
         learningStart: null, learningEnd: null, createdById: 36,
         items: [{ id: 10, sortOrder: 1, mediaItem: rawItem }],
     });
+    prisma.enrollment.findFirst.mockResolvedValue({ id: 21, userId: 7, courseId: 46, status: 'in_progress' });
     prisma.mediaProgress.findMany.mockResolvedValue([{ id: 1, userId: 7, mediaCourseId: 3, mediaItemId: 4, watchedSeconds: 30, maxPositionSec: 30, completed: false, updatedAt: new Date() }]);
     const response = await getPlayer(new Request('http://localhost/api/media-courses/3/player'), { params: Promise.resolve({ id: '3' }) });
     expect(response.status).toBe(200);
@@ -138,7 +135,7 @@ test('GET /api/media-courses/:id/player returns no file paths, owners, editors o
     const forbidden = /filePath|createdById|lastError|editedById|userId|sizeBytes|mimeType|password|hash|token|secret/i;
     expect(keysDeep(body).filter((key) => forbidden.test(key))).toEqual([]);
     expect(JSON.stringify(body)).not.toMatch(/private\/media|quota key/);
-    // calls[0] is the existence check (QA round 2 F21); the payload query is the last call.
+    // The first query authorizes access; the payload query is the last call.
     const select = prisma.mediaCourse.findUnique.mock.calls.at(-1)[0].select;
     expect(select.items).toBeDefined();
     expect(keysDeep(select).filter((key) => forbidden.test(key))).toEqual([]);
@@ -147,12 +144,13 @@ test('GET /api/media-courses/:id/player returns no file paths, owners, editors o
 
 test('QA round 2 F21: a missing media course is 404 before the access check', async () => {
     prisma.mediaCourse.findUnique.mockResolvedValue(null);
-    const access = jest.requireMock('@/lib/media/access');
-    access.findActiveMediaEnrollment.mockClear();
+    prisma.enrollment.findFirst.mockClear();
+    prisma.mediaCourse.findUnique.mockClear();
     const response = await getPlayer(new Request('http://localhost/api/media-courses/99999/player'), { params: Promise.resolve({ id: '99999' }) });
     expect(response.status).toBe(404);
     expect((await response.json()).error.code).toBe('NOT_FOUND');
-    expect(access.findActiveMediaEnrollment).not.toHaveBeenCalled();
+    expect(prisma.enrollment.findFirst).not.toHaveBeenCalled();
+    expect(prisma.mediaCourse.findUnique).toHaveBeenCalledTimes(1);
 });
 
 test('4b item 13: a media course outside its own window is 403 NOT_AVAILABLE with a Thai message', async () => {
@@ -160,6 +158,7 @@ test('4b item 13: a media course outside its own window is 403 NOT_AVAILABLE wit
         id: 3, title: 'สื่อ', description: null, coverPath: null, completionMode: 'ALL_ITEMS', completionPercent: null, seekPolicy: 'FREE',
         learningStart: new Date(Date.now() + 86400000), learningEnd: null, items: [],
     });
+    prisma.enrollment.findFirst.mockResolvedValue({ id: 21, userId: 7, courseId: 46, status: 'in_progress' });
     const response = await getPlayer(new Request('http://localhost/api/media-courses/3/player'), { params: Promise.resolve({ id: '3' }) });
     expect(response.status).toBe(403);
     const { error } = await response.json();

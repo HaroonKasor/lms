@@ -9,7 +9,8 @@ function sanitizeText(value, maxLength = MAX_TEXT_LENGTH) {
 export function hashPiiValue(value) {
     const text = sanitizeText(value, 512);
     if (!text) return '';
-    const salt = String(process.env.PII_HASH_SALT || process.env.SESSION_SECRET || 'skillup-pii-salt');
+    const salt = process.env.PII_HASH_SALT || process.env.SESSION_SECRET || process.env.NEXTAUTH_SECRET;
+    if (!salt || !salt.trim()) throw new Error('PII_HASH_SALT or SESSION_SECRET is required.');
     return crypto.createHash('sha256').update(`${salt}:${text}`).digest('hex').slice(0, 16);
 }
 

@@ -1,4 +1,4 @@
-FROM node:20-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 
@@ -31,9 +31,12 @@ RUN if [ -d src/generated/prisma-v2 ]; then \
       echo "Skipping prisma generate: schema file not found and no generated client directory exists"; \
     fi && npm run build
 
-RUN chown -R node:node /app
+# Normalize the entrypoint for Windows checkouts.
+RUN tr -d '\r' < docker/entrypoint.sh > /usr/local/bin/lms-entrypoint && \
+    chown -R node:node /app
 USER node
 
 EXPOSE 3000
 
+ENTRYPOINT ["sh", "/usr/local/bin/lms-entrypoint"]
 CMD ["npm", "run", "start", "--", "-H", "0.0.0.0", "-p", "3000"]

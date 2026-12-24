@@ -14,6 +14,8 @@ jest.mock('./lib/session', () => ({
 
 import { NextRequest } from 'next/server';
 import { config, normalizeTinCanPath, proxy } from './proxy';
+import { getTrustedRequestIp } from './lib/request-ip';
+import { clearRateLimitKey } from './lib/server/rate-limit';
 
 function request(path, { method = 'GET', role = null, headers = {} } = {}) {
   return new NextRequest(`http://localhost${path}`, {
@@ -21,6 +23,36 @@ function request(path, { method = 'GET', role = null, headers = {} } = {}) {
     headers: { ...(role ? { cookie: `session=${role}` } : {}), ...headers },
   });
 }
+
+describe('proxy auth rate limiting', () => {
+  test.each([
+    ['/api/auth/login', 'มีการเข้าสู่ระบบจากเครือข่ายนี้จำนวนมาก กรุณารอสักครู่', 300],
+    ['/api/auth/register', 'มีการส่งคำขอมากเกินไป กรุณาลองใหม่ภายหลัง'],
+    ['/api/auth/forgot-password', 'มีการส่งคำขอมากเกินไป กรุณาลองใหม่ภายหลัง'],
+    ['/api/auth/reset-password', 'มีการส่งคำขอมากเกินไป กรุณาลองใหม่ภายหลัง'],
+  ])(
+    'returns a coded Thai 429 with Retry-After for %s', async (path, message, maxAttempts = 30) => {
+      const req = request(path, { method: 'POST', headers: { 'x-forwarded-for': '192.0.2.30' } });
+      const key = `api:${path}:${getTrustedRequestIp(req)}`;
+      clearRateLimitKey(key);
+      try {
+        for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+          expect((await proxy(req)).status).toBe(200);
+        }
+        const response = await proxy(req);
+        expect(response.status).toBe(429);
+        expect(response.headers.get('Retry-After')).toMatch(/^\d+$/);
+        expect(Number(response.headers.get('Retry-After'))).toBeGreaterThan(0);
+        expect(Number(response.headers.get('Retry-After'))).toBeLessThanOrEqual(600);
+        await expect(response.json()).resolves.toEqual({
+          error: { code: 'RATE_LIMITED', message },
+        });
+      } finally {
+        clearRateLimitKey(key);
+      }
+    },
+  );
+});
 
 describe('TinCan proxy gate', () => {
   const originalEnabled = process.env.TINCAN_ENABLED;
@@ -115,6 +147,19 @@ describe('proxy public access matrix', () => {
     '/api/course-reviews?courseId=12', '/api/media/stream/12', '/api/cron/transcripts',
   ])('allows anonymous GET %s', async (path) => {
     expect((await proxy(request(path))).status).toBe(200);
+  });
+
+  test.each(['GET', 'HEAD'])('allows anonymous %s on the public reviews endpoint', async (method) => {
+    const response = await proxy(request('/api/course-reviews/public', { method }));
+    expect(response.headers.get('x-middleware-next')).toBe('1');
+  });
+
+  test.each(['POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'])('requires a session for %s on public reviews', async (method) => {
+    expect((await proxy(request('/api/course-reviews/public', { method }))).status).toBe(401);
+  });
+
+  test.each(['GET', 'HEAD'])('requires a session for %s on a public reviews subpath', async (method) => {
+    expect((await proxy(request('/api/course-reviews/public/x', { method }))).status).toBe(401);
   });
 
   test('normalizes a trailing slash for public matching', async () => {

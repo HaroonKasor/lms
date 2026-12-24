@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireSession } from "@/lib/server/auth";
-import { findActiveMediaEnrollment, isPrivileged } from "@/lib/media/access";
+import { requireMediaCourseAccess } from "@/lib/media/access";
 import { idFrom, jsonError } from "@/lib/media/http";
 import { mediaError } from "@/lib/media/validators";
 
@@ -17,12 +17,6 @@ const MEDIA_ITEM_SELECT = {
   transcript: { select: { status: true, language: true, segments: true } },
 };
 const PROGRESS_SELECT = { mediaItemId: true, watchedSeconds: true, maxPositionSec: true, completed: true, updatedAt: true };
-
-const ACCESS_MESSAGES = {
-  PENDING_APPROVAL: "การลงทะเบียนยังรอการอนุมัติ",
-  LEARN_WINDOW_NOT_STARTED: "ยังไม่ถึงช่วงเวลาเรียนของรอบนี้",
-  LEARN_WINDOW_EXPIRED: "หมดช่วงเวลาเรียนของรอบนี้แล้ว",
-};
 
 const toId = (value) => (value === null || value === undefined ? null : Number(value));
 
@@ -44,15 +38,7 @@ export async function GET(request, { params }) {
     const id = idFrom((await params).id);
     const courseParam = new URL(request.url).searchParams.get("courseId");
     const courseId = courseParam ? idFrom(courseParam, "course id") : null;
-    // A missing media course is a 404 before any access decision (QA round 2 F21).
-    const exists = await prisma.mediaCourse.findUnique({ where: { id }, select: { id: true } });
-    if (!exists) throw mediaError("NOT_FOUND", "ไม่พบคอร์สสื่อนี้", 404);
-    if (!isPrivileged(session)) {
-      const access = await findActiveMediaEnrollment({ userId: session.uid, mediaCourseId: id, courseId });
-      if (!access.allowed) {
-        throw mediaError(access.reason in ACCESS_MESSAGES ? access.reason : "FORBIDDEN", ACCESS_MESSAGES[access.reason] || "ต้องลงทะเบียนหลักสูตรนี้ก่อน", 403);
-      }
-    }
+    await requireMediaCourseAccess({ session, mediaCourseId: id, courseId });
     const course = await prisma.mediaCourse.findUnique({
       where: { id },
       select: {
@@ -63,21 +49,13 @@ export async function GET(request, { params }) {
         completionMode: true,
         completionPercent: true,
         seekPolicy: true,
-        learningStart: true,
-        learningEnd: true,
         items: {
           orderBy: { sortOrder: "asc" },
           select: { id: true, sortOrder: true, mediaItem: { select: MEDIA_ITEM_SELECT } },
         },
       },
     });
-    if (!course) throw mediaError("NOT_FOUND", "Media course not found", 404);
-    const now = new Date();
-    if (
-      (course.learningStart && course.learningStart > now) ||
-      (course.learningEnd && course.learningEnd < now)
-    )
-      throw mediaError("NOT_AVAILABLE", "คอร์สสื่อนี้ยังไม่เปิดให้เรียนในช่วงเวลานี้", 403);
+    if (!course) throw mediaError("NOT_FOUND", "ไม่พบคอร์สสื่อนี้", 404);
     const progressRows = await prisma.mediaProgress.findMany({
       where: { userId: session.uid, mediaCourseId: id },
       select: PROGRESS_SELECT,

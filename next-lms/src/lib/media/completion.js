@@ -1,9 +1,17 @@
 import prisma from "@/lib/prisma";
-import { isAuthoringCertificateCourse, issueCompletionCertificate, resolveCourseCertificatePolicy } from "@/lib/course-authoring/completion-certificate";
+import { COURSE_CERTIFICATE_SELECT, ROUND_CERTIFICATE_SELECT, isAuthoringCertificateCourse, issueCompletionCertificate, resolveCourseCertificatePolicy } from "@/lib/course-authoring/completion-certificate";
+import { evaluateMediaEnrollment, lockActiveMediaEnrollment } from './access';
+import { recordCourseCompleted } from '@/lib/server/learning-db';
+import { getSectionCompatMaps } from '@/lib/server/compat-db';
+import { resolveEffectiveCertificateConfig } from '@/lib/server/section-runtime';
 import { isCourseCompleted, mediaProjectionSection } from "./progress";
 
-const OPEN_STATUSES = ["enrolled", "in_progress"];
-const ENROLLMENT_INCLUDE = { courses: { include: { questionnaire: true } }, cohorts: true, organization_users: { include: { users: { select: { id: true, username: true, email: true, profile: { select: { firstName: true, lastName: true } } } } } } };
+const ENROLLMENT_SELECT = {
+  id: true, userId: true, courseId: true, organization_id: true,
+  courses: { select: { ...COURSE_CERTIFICATE_SELECT, title: true, compatAutoApprove: true, mediaCourseId: true } },
+  cohorts: { select: { ...ROUND_CERTIFICATE_SELECT, start_at: true, end_at: true } },
+  organization_users: { select: { users: { select: { id: true, username: true, profile: { select: { firstName: true, lastName: true } } } } } },
+};
 
 /** Whether the learner's player progress meets the media course's own completion rule. */
 export async function mediaPlayerCompleted({ userId, mediaCourseId }, db = prisma) {
@@ -54,36 +62,59 @@ async function otherTrackablesDone(tx, enrollment) {
 // Only open enrolments complete: a cancelled, pending, rejected, dropped or
 // suspended one never does.
 export async function completeBoundCourse(
-  { userId, mediaCourseId },
+  { userId, mediaCourseId, lockedEnrollment },
   db = prisma,
 ) {
   const complete = async (tx) => {
-    const enrollments = await tx.enrollment.findMany({
-      where: { userId, courses: { mediaCourseId }, status: { in: OPEN_STATUSES } },
-      include: ENROLLMENT_INCLUDE,
+    const current = lockedEnrollment === undefined
+      ? await lockActiveMediaEnrollment({ userId, mediaCourseId }, tx)
+      : lockedEnrollment;
+    if (!current || current.status === "completed") return null;
+    const enrollment = await tx.enrollment.findUnique({
+      where: { id: current.id },
+      select: ENROLLMENT_SELECT,
     });
-    let last = null;
-    for (const enrollment of enrollments) {
-      if (!await otherTrackablesDone(tx, enrollment)) continue;
-      const completed = await tx.enrollment.update({
-        where: { id_courseId: { id: enrollment.id, courseId: enrollment.courseId } },
-        data: { status: "completed", completedAt: new Date(), progressPercent: 100 },
-        include: ENROLLMENT_INCLUDE,
+    if (!enrollment || String(enrollment.courses.mediaCourseId) !== String(mediaCourseId)) return null;
+    const allowed = () => evaluateMediaEnrollment({ ...enrollment, ...current }, {
+      autoApproveByCourseId: { [enrollment.courseId]: enrollment.courses.compatAutoApprove },
+    }).allowed;
+    if (!allowed() || !await otherTrackablesDone(tx, enrollment)) return null;
+
+    const policy = await mediaCertificatePolicy(tx, enrollment);
+    if (!allowed()) return null;
+    const completed = await tx.enrollment.update({
+      where: { id: enrollment.id },
+      data: { status: "completed", completedAt: current.completedAt || new Date(), progressPercent: 100 },
+      select: { id: true, status: true, completedAt: true, progressPercent: true },
+    });
+    await issueCompletionCertificate(tx, { ...enrollment, ...completed }, policy);
+    if (!current.completedAt) {
+      await recordCourseCompleted(tx, {
+        organizationId: enrollment.organization_id, enrollmentId: enrollment.id,
+        courseId: enrollment.courseId, userId, courseTitle: enrollment.courses.title,
       });
-      // Same certificate decision as every other completion path (P7-BUG-004).
-      // A legacy course's per-section setting is read from the player section.
-      const sectionId = isAuthoringCertificateCourse(completed.courses, completed.cohorts)
-        ? null
-        : mediaProjectionSection(await tx.section.findMany({
-          where: { courseId: completed.courseId, isActive: true },
-          select: { id: true, sectionType: true, lessonPackageId: true, bookId: true },
-          orderBy: [{ orderNo: "asc" }, { id: "asc" }],
-        }))?.id ?? null;
-      const policy = await resolveCourseCertificatePolicy({ course: completed.courses, round: completed.cohorts, sectionId });
-      await issueCompletionCertificate(tx, completed, policy);
-      last = completed;
     }
-    return last;
+    return completed;
   };
-  return db.$transaction ? db.$transaction(complete) : complete(db);
+  return db.$transaction ? db.$transaction(complete, { isolationLevel: "ReadCommitted" }) : complete(db);
+}
+
+// The shared authoring resolver needs no DB access. Read legacy section
+// settings through the transaction that already holds the enrollment lock.
+async function mediaCertificatePolicy(tx, { courseId, courses: course, cohorts: round }) {
+  if (isAuthoringCertificateCourse(course, round)) return resolveCourseCertificatePolicy({ course, round });
+
+  const sectionId = mediaProjectionSection(await tx.section.findMany({
+    where: { courseId, isActive: true },
+    select: { id: true, sectionType: true, lessonPackageId: true, bookId: true },
+    orderBy: [{ orderNo: "asc" }, { id: "asc" }],
+  }))?.id ?? null;
+  const maps = sectionId ? await getSectionCompatMaps([sectionId], tx) : null;
+  const config = resolveEffectiveCertificateConfig({
+    courseHasCertificate: course.hasCertificate,
+    courseCertificateMode: course.certificateMode,
+    sectionId,
+    sectionSettingsBySectionId: maps?.sectionSettingsBySectionId || {},
+  });
+  return { source: 'legacy', required: Boolean(config.required), mode: config.required ? config.mode : 'none' };
 }

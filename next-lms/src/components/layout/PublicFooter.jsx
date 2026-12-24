@@ -67,8 +67,10 @@ export default function PublicFooter({ className = '' }) {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-12">
                         <div className="lg:col-span-1">
                             <Link href="/" className="flex items-center gap-2 mb-5">
-                                <img src="/skillup_logo.png" alt="SkillUp" className="h-[50px] w-[50px] object-contain" />
-                                <span className="text-white font-bold text-lg">SkillUp</span>
+                                <span className="flex h-[50px] w-[50px] items-center justify-center rounded-xl bg-white">
+                                    <img src="/brand/gsu-mark.svg" alt="GoSkillUp" className="h-[34px] w-[34px] object-contain" />
+                                </span>
+                                <span className="text-white font-bold text-lg">GoSkillUp</span>
                             </Link>
                             <p className="text-white/60 text-[14px] leading-[170%] mb-5">Empowering learners worldwide to achieve their goals through innovative online education.</p>
                             <div className="flex gap-3">

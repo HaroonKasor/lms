@@ -78,8 +78,20 @@ test("parallel requests for the final seat resolve to one success and one full",
   expect(results.filter((result) => result.error === "ROUND_FULL")).toHaveLength(1);
 });
 
+test("a learner with no certificate path avoids the enrollment scan", async () => {
+  const prisma = {
+    user_learning_paths: { findMany: jest.fn().mockResolvedValue([]) },
+    enrollment: { findMany: jest.fn() },
+    $queryRaw: jest.fn(),
+  };
+  await expect(issueCompletedPathCertificates({ prisma, userId: 1, organizationId: 1, recipientName: "Learner" })).resolves.toEqual([]);
+  expect(prisma.enrollment.findMany).not.toHaveBeenCalled();
+  expect(prisma.$queryRaw).not.toHaveBeenCalled();
+});
+
 test("path certificate issuance is idempotent", async () => {
   const prisma = {
+    $queryRaw: jest.fn(),
     user_learning_paths: {
       findMany: jest.fn().mockResolvedValue([
         {
@@ -110,10 +122,13 @@ test("path certificate issuance is idempotent", async () => {
     }),
   ).resolves.toEqual([]);
   expect(prisma.certificate.create).not.toHaveBeenCalled();
+  expect(prisma.$queryRaw.mock.calls[0][0].join('?')).toContain('FOR UPDATE');
+  expect(prisma.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(prisma.enrollment.findMany.mock.invocationCallOrder[0]);
 });
 
 test("a path certificate is issued to its holder without taking a course enrolment slot", async () => {
   const prisma = {
+    $queryRaw: jest.fn(),
     user_learning_paths: {
       findMany: jest.fn().mockResolvedValue([
         { learning_paths: { id: 2, learning_path_courses: [{ course_id: 1, is_required: true }] } },

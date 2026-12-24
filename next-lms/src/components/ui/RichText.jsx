@@ -8,6 +8,7 @@ import { fieldBoxClasses } from './Input';
 import Tabs, { Tab, TabList } from './Tabs';
 import { cx } from './cx';
 import { t } from './strings';
+import { safeNextPath } from '@/components/course-detail/safeNext';
 
 /**
  * Safe Markdown → React renderer for server text (help articles, course
@@ -22,13 +23,23 @@ import { t } from './strings';
  */
 
 export function safeHref(raw) {
-    const url = String(raw || '').trim();
-    // Browsers normalise backslashes before resolving URLs: /\\host is a
-    // protocol-relative off-site URL, not an application-relative path.
-    if (url.includes('\\')) return null;
-    if (/^(https?:|mailto:|tel:)/i.test(url)) return url;
-    if (url.startsWith('/') && !url.startsWith('//')) return url;
-    if (url.startsWith('#')) return url;
+    if (typeof raw !== 'string') return null;
+    const url = raw.trim();
+    // URL parsing ignores ASCII control characters and normalises backslashes.
+    if (/[\u0000-\u001f\u007f\\]/.test(url)) return null;
+    if (url.startsWith('/')) {
+        const path = safeNextPath(url);
+        return path && !path.startsWith('//') ? url : null;
+    }
+    if (/^https?:\/\//i.test(url)) {
+        try {
+            new URL(url);
+            return url;
+        } catch {
+            return null;
+        }
+    }
+    if (/^(mailto:|tel:)/i.test(url) || url.startsWith('#')) return url;
     return null;
 }
 

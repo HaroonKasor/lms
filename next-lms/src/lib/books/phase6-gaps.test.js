@@ -4,7 +4,7 @@
 jest.mock('@/lib/prisma', () => ({
     __esModule: true,
     default: {
-        book: { findFirst: jest.fn(), findUnique: jest.fn(), update: jest.fn(), findMany: jest.fn() },
+        book: { findFirst: jest.fn(), findUnique: jest.fn(), update: jest.fn(), updateMany: jest.fn(async () => ({ count: 1 })), findMany: jest.fn() },
         bookCourse: { findMany: jest.fn(async () => []) },
         section: { findMany: jest.fn(async () => []) },
     },
@@ -14,11 +14,14 @@ jest.mock('@/lib/server/admin-audit', () => ({ writeAdminAudit: jest.fn() }));
 jest.mock('@/lib/books/access', () => ({ canReadBook: jest.fn() }));
 
 import fs from 'fs';
+import path from 'path';
 import { ReadableStream } from 'stream/web';
 import prisma from '@/lib/prisma';
+import { writeAdminAudit } from '@/lib/server/admin-audit';
 import { mapAdminBook, validateBookInput } from './service';
 import { sanitizeUploadName } from './storage';
 import { parseMultipartFiles } from './multipart';
+import { installBookStorageFixture } from './test-storage.helper';
 import { DELETE as deleteBook, PATCH as patchBook } from '@/app/api/admin/books/[id]/route';
 import { DELETE as deleteCover } from '@/app/api/admin/books/[id]/cover/route';
 
@@ -28,6 +31,8 @@ const ZWSP = String.fromCharCode(0x200b);
 const params = { params: Promise.resolve({ id: '7' }) };
 const owned = (patch = {}) => ({ id: 7n, createdById: 1n, title: 'T', pageCount: 12, status: 'draft', visibility: 'public_learners', pdfPath: 'a.pdf', coverPath: 'c.png', ...patch });
 const req = (method, body) => new Request('http://localhost/api/admin/books/7', { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+
+const storageRoot = installBookStorageFixture();
 
 beforeEach(() => { jest.clearAllMocks(); prisma.book.findFirst.mockResolvedValue(owned()); });
 
@@ -72,6 +77,7 @@ describe('multipart keeps the client file name for display', () => {
     ])('%p → %p', async (disposition, filename) => {
         const parsed = await parseMultipartFiles(requestFor(disposition), { parts: { pdf: { maxBytes: 1000 } }, maxBodyBytes: 5000 });
         try {
+            expect(path.dirname(path.dirname(parsed.uploads.pdf.tempPath))).toBe(storageRoot());
             expect(parsed.uploads.pdf.filename).toBe(filename);
             expect(fs.existsSync(parsed.uploads.pdf.tempPath)).toBe(true);
         } finally { await parsed.cleanup(); }
@@ -124,7 +130,7 @@ describe('admin routes', () => {
         const unlink = jest.spyOn(fs.promises, 'unlink').mockResolvedValue(undefined);
         try {
             expect((await deleteCover(req('DELETE'), params)).status).toBe(204);
-            expect(prisma.book.update).toHaveBeenCalledWith({ where: { id: 7n }, data: { coverPath: null } });
+            expect(prisma.book.updateMany).toHaveBeenCalledWith({ where: { id: 7n, deletedAt: null, coverPath: 'c.png' }, data: { coverPath: null } });
             expect(unlink).toHaveBeenCalledTimes(1);
             prisma.book.findFirst.mockResolvedValueOnce(owned({ coverPath: null }));
             const missing = await deleteCover(req('DELETE'), params);
@@ -132,4 +138,48 @@ describe('admin routes', () => {
             expect((await missing.json()).error.code).toBe('COVER_NOT_FOUND');
         } finally { unlink.mockRestore(); }
     });
+    test('concurrent cover deletion clears and audits once, even when disk file is missing', async () => {
+        const unlink = jest.spyOn(fs.promises, 'unlink').mockRejectedValue(Object.assign(new Error('missing'), { code: 'ENOENT' }));
+        prisma.book.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
+        prisma.book.findFirst.mockResolvedValueOnce(owned()).mockResolvedValueOnce(owned()).mockResolvedValueOnce(owned({ coverPath: null }));
+        try {
+            const responses = await Promise.all([deleteCover(req('DELETE'), params), deleteCover(req('DELETE'), params)]);
+            expect(responses.map(r => r.status).sort()).toEqual([204, 404]);
+            expect((await responses.find(r => r.status === 404).json()).error.code).toBe('COVER_NOT_FOUND');
+            expect(unlink).toHaveBeenCalledTimes(1);
+            expect(writeAdminAudit).toHaveBeenCalledTimes(1);
+        } finally { unlink.mockRestore(); }
+    });
+
+    test('concurrent cover replacement survives a stale DELETE', async () => {
+        prisma.book.updateMany.mockResolvedValueOnce({ count: 0 });
+        prisma.book.findFirst.mockResolvedValueOnce(owned()).mockResolvedValueOnce(owned({ coverPath: 'new.png' }));
+        const response = await deleteCover(req('DELETE'), params);
+        expect(response.status).toBe(409);
+        expect((await response.json()).error.code).toBe('COVER_CHANGED');
+        expect(writeAdminAudit).not.toHaveBeenCalled();
+    });
+
+    test('a race with book deletion maps missing row to BOOK_NOT_FOUND', async () => {
+        prisma.book.updateMany.mockResolvedValueOnce({ count: 0 });
+        prisma.book.findFirst.mockResolvedValueOnce(owned()).mockResolvedValueOnce(null);
+        const response = await deleteCover(req('DELETE'), params);
+        expect(response.status).toBe(404);
+        expect((await response.json()).error.code).toBe('BOOK_NOT_FOUND');
+    });
+
+    test('P2025 during cover mutation is mapped to coded 404 and does not audit', async () => {
+        prisma.book.updateMany.mockRejectedValueOnce({ code: 'P2025', message: 'database diagnostic' });
+        const response = await deleteCover(req('DELETE'), params);
+        expect(response.status).toBe(404);
+        const body = await response.json();
+        expect(body.error.code).toBe('BOOK_NOT_FOUND');
+        expect(JSON.stringify(body)).not.toContain('database diagnostic');
+        expect(writeAdminAudit).not.toHaveBeenCalled();
+    });
+
+    test('admin usedIn is the sorted union of both binding types', () => {
+        expect(mapAdminBook({ ...owned(), courses: [{ courseId: 8n }, { courseId: 6n }], sections: [{ courseId: 6n }, { courseId: 7n }] }).usedIn).toEqual([6, 7, 8]);
+    });
+
 });

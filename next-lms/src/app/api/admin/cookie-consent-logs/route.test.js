@@ -23,6 +23,17 @@ describe('cookie-consent log read', () => {
         });
     });
 
+    test('escapes formulas in every column, including historical untrusted source and policy version', async () => {
+        listCookieConsentLogs.mockResolvedValueOnce({ items: [{
+            createdAt: ' =1+1', consentId: ' +1', userId: '-1', choice: '@SUM(1)',
+            categories: { analytics: true, marketing: false },
+            policyVersion: '\t=2+2', source: '\r\n=HYPERLINK("https://example.test")',
+        }] });
+        const response = await GET(new Request('http://localhost/api/admin/cookie-consent-logs?format=csv'));
+        expect(response.status).toBe(200);
+        expect(await response.text()).toContain(`"'=1+1","'+1","'-1","'@SUM(1)","yes","no","'=2+2","'=HYPERLINK(""https://example.test"")"`);
+    });
+
     test('is admin-only and removes IP, user agent, username, and email from JSON and CSV reads', async () => {
         requireSession.mockResolvedValueOnce({ response: new Response(null, { status: 401 }) });
         expect((await GET(new Request('http://localhost/api/admin/cookie-consent-logs'))).status).toBe(401);

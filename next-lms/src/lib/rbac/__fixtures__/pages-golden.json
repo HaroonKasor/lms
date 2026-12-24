@@ -147,7 +147,9 @@
   }
  },
  "/admin-dashboard/group/create": {
-  "guards": [],
+  "guards": [
+   "requireAdminPage(admin) @ admin-dashboard/group/create/page.js"
+  ],
   "proxy": {
    "anonymous": "redirect:/login",
    "learner": "redirect:/dashboard",
@@ -157,16 +159,18 @@
    "admin": "next"
   },
   "guard": {
-   "anonymous": "unguarded",
-   "learner": "unguarded",
-   "pendingLearner": "unguarded",
-   "instructorOwner": "unguarded",
-   "otherInstructor": "unguarded",
-   "admin": "unguarded"
+   "anonymous": "login",
+   "learner": "forbidden",
+   "pendingLearner": "forbidden",
+   "instructorOwner": "forbidden",
+   "otherInstructor": "forbidden",
+   "admin": "allow"
   }
  },
  "/admin-dashboard/group/edit/[id]": {
-  "guards": [],
+  "guards": [
+   "requireAdminPage(admin) @ admin-dashboard/group/edit/[id]/page.js"
+  ],
   "proxy": {
    "anonymous": "redirect:/login",
    "learner": "redirect:/dashboard",
@@ -176,12 +180,12 @@
    "admin": "next"
   },
   "guard": {
-   "anonymous": "unguarded",
-   "learner": "unguarded",
-   "pendingLearner": "unguarded",
-   "instructorOwner": "unguarded",
-   "otherInstructor": "unguarded",
-   "admin": "unguarded"
+   "anonymous": "login",
+   "learner": "forbidden",
+   "pendingLearner": "forbidden",
+   "instructorOwner": "forbidden",
+   "otherInstructor": "forbidden",
+   "admin": "allow"
   }
  },
  "/admin-dashboard/learn/batch-enrollment": {

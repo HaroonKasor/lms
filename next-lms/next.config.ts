@@ -17,7 +17,26 @@ const nextConfig: NextConfig = {
     const hsts = process.env.NODE_ENV === 'production'
       ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]
       : [];
-    const appCsp = "default-src 'self'; base-uri 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; img-src 'self' data: https:; connect-src 'self'; form-action 'self'; frame-src 'self' https://www.youtube.com https: blob:";
+    // Static App Router responses contain inline hydration scripts. Next.js
+    // also requires eval in development for its debugging runtime; production
+    // excludes it. YouTube loads its scripts inside its own iframe.
+    const isDev = process.env.NODE_ENV === 'development';
+    const appCsp = [
+      "default-src 'self'",
+      "base-uri 'self'",
+      "frame-ancestors 'self'",
+      "object-src 'none'",
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+      "script-src-attr 'none'",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com data:",
+      "img-src 'self' data: blob: https:",
+      `connect-src 'self'${isDev ? ' ws: wss:' : ''}`,
+      "worker-src 'self' blob:",
+      "media-src 'self' blob: https:",
+      "form-action 'self'",
+      "frame-src 'self' https: blob:",
+    ].join('; ');
     return [
       // สำหรับหน้า launch (เล่น content/video)
       {
@@ -75,6 +94,24 @@ const nextConfig: NextConfig = {
           ...hsts,
         ],
       },
+      // Next applies these last, overriding the app CSP for bytes uploaded by
+      // users. Route-handler headers cannot replace an already-set header.
+      ...[
+        '/api/uploads/:path*',
+        '/api/course-covers/:path*',
+        '/api/books/:id/cover',
+        '/api/books/:id/file',
+        '/api/lesson-packages/:id/images/:path*',
+        '/api/media/stream/:path*',
+        '/api/admin/certificate-templates/:id/images/:path*',
+        '/uploads/:path*',
+      ].map((source) => ({
+        source,
+        headers: [
+          { key: 'Content-Security-Policy', value: "default-src 'none'; sandbox" },
+          ...hsts,
+        ],
+      })),
     ];
   },
   // Phase 7 clean-up: superseded routes answer a permanent (308) redirect.
@@ -82,6 +119,11 @@ const nextConfig: NextConfig = {
     return [
       // The old course list (no page guard) — replaced by the new course admin.
       { source: '/admin-dashboard/learn/course/legacy', destination: '/admin-dashboard/learn/course', permanent: true },
+      // Marketing migration: keep the redirects temporary until verified.
+      { source: '/pricing', destination: '/', permanent: false },
+      { source: '/home-courses', destination: '/courses', permanent: false },
+      { source: '/my-learning', destination: '/my-courses', permanent: false },
+      { source: '/learner-dashboard', destination: '/dashboard', permanent: false },
     ];
   },
   turbopack: {

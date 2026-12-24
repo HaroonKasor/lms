@@ -23,11 +23,12 @@ fetch_test.js
 temp_update.js
 
 # Prevent leaking local env files into image context
-.env
-.env.*
+.env*
+**/.env*
 private/
 storage/
 .local-media/
 *.csv
+**/*.csv
 e2e/
 docs/testing/

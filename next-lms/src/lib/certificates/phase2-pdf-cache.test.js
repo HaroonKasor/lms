@@ -4,6 +4,8 @@ jest.mock('node:fs/promises', () => ({
     readFile: jest.fn(),
     mkdir: jest.fn(),
     writeFile: jest.fn(),
+    rename: jest.fn(),
+    rm: jest.fn(async () => undefined),
 }));
 jest.mock('@/lib/prisma', () => ({
     __esModule: true,
@@ -37,9 +39,23 @@ beforeEach(() => {
 });
 
 test('certificate PDF cache is hit on a second render', async () => {
-    fs.readFile.mockRejectedValueOnce(new Error('miss')).mockResolvedValueOnce(Buffer.from('cached-pdf'));
+    fs.readFile.mockRejectedValueOnce(Object.assign(new Error('miss'), { code: 'ENOENT' })).mockResolvedValueOnce(Buffer.from('cached-pdf'));
     await expect(renderCertificatePdf(4, { render: jest.fn(() => Promise.resolve(Buffer.from('pdf'))) })).resolves.toEqual(Buffer.from('pdf'));
     await expect(renderCertificatePdf(4)).resolves.toEqual(Buffer.from('cached-pdf'));
     expect(fs.readFile).toHaveBeenCalledTimes(2);
     expect(fs.writeFile).toHaveBeenCalledTimes(1);
+});
+
+test('certificate PDF cache removes the temporary file if rename fails', async () => {
+    const failure = Object.assign(new Error('rename failed'), { code: 'EACCES' });
+    fs.readFile.mockRejectedValueOnce(Object.assign(new Error('miss'), { code: 'ENOENT' }));
+    fs.rename.mockRejectedValueOnce(failure);
+
+    await expect(renderCertificatePdf(4, { render: async () => Buffer.from('pdf') })).rejects.toBe(failure);
+
+    const [temporary] = fs.writeFile.mock.calls[0];
+    expect(temporary).toMatch(/\.tmp$/);
+    expect(fs.rename).toHaveBeenCalledWith(temporary, expect.stringMatching(/4-v2\.pdf$/));
+    expect(fs.rm).toHaveBeenCalledWith(temporary, { force: true });
+    expect(prisma.certificate.update).not.toHaveBeenCalled();
 });

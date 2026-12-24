@@ -1,3 +1,5 @@
+import { isProgressContentionError } from '@/lib/server/db-retry';
+
 export function bookError(code, message, status = 400, details = null) {
   const error = new Error(message);
   error.code = code;
@@ -14,6 +16,14 @@ export function bookJsonError(error) {
     message: known && Number(error.status) < 500 ? error.message : 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง',
     ...(known && error.details ? error.details : {}),
   } }, { status: known ? error.status : 500 });
+}
+
+export function progressBusyError() {
+  return bookError('PROGRESS_BUSY', 'มีการบันทึกความคืบหน้าพร้อมกัน กรุณาลองใหม่', 409);
+}
+
+export function packageProgressJsonError(error) {
+  return bookJsonError(isProgressContentionError(error) ? progressBusyError() : error);
 }
 
 export function positiveId(value, name = 'id') {

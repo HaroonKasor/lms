@@ -6,6 +6,7 @@ import { bookError } from './errors';
 import { getBookStorageDir } from './storage';
 
 const HEADER_LIMIT = 16 * 1024;
+const HEADER_END = Buffer.from('\r\n\r\n');
 
 function boundaryFrom(request) {
   const value = String(request.headers.get('content-type') || '');
@@ -46,11 +47,10 @@ function headersFrom(value) {
 
 async function write(stream, chunk) {
   if (!chunk.length) return;
-  if (!stream.write(chunk)) await new Promise((resolve, reject) => { stream.once('drain', resolve); stream.once('error', reject); });
-}
-
-async function close(stream) {
-  await new Promise((resolve, reject) => { stream.end(() => resolve()); stream.once('error', reject); });
+  // Wait for the write callback so disk errors reach the parser immediately.
+  await new Promise((resolve, reject) => {
+    stream.write(chunk, (error) => error ? reject(error) : resolve());
+  });
 }
 
 /**
@@ -72,16 +72,22 @@ export async function parseMultipartFiles(request, { parts, maxBodyBytes }) {
   let total = 0;
   let phase = 'first-boundary';
   let current = null;
-  let complete = false;
 
   async function removeTemps() {
+    if (current) {
+      // A rejected upload can still have writes or an open in progress.
+      current.stream.destroy();
+      await current.closed;
+    }
     await Promise.all(Object.values(uploads).map((upload) => fs.promises.unlink(upload.tempPath).catch(() => {})));
     if (current?.tempPath) await fs.promises.unlink(current.tempPath).catch(() => {});
     await fs.promises.rmdir(tempDir).catch(() => {});
   }
   async function finishCurrent() {
     if (!current) return;
-    await close(current.stream);
+    current.stream.end();
+    await current.closed;
+    if (current.stream.errored) throw current.stream.errored;
     uploads[current.name] = { name: current.name, tempPath: current.tempPath, size: current.size, head: Buffer.concat(current.head), filename: current.filename };
     current = null;
   }
@@ -98,18 +104,22 @@ export async function parseMultipartFiles(request, { parts, maxBodyBytes }) {
     await write(current.stream, chunk);
   }
   async function startPart() {
-    const marker = buffer.indexOf(Buffer.from('\r\n\r\n'));
-    if (marker < 0) {
-      if (buffer.length > HEADER_LIMIT) throw bookError('INVALID_MULTIPART', 'ส่วนหัวอัปโหลดมีขนาดใหญ่เกินกำหนด');
-      return false;
-    }
+    const marker = buffer.indexOf(HEADER_END);
+    const headerBytes = marker < 0 ? buffer.length - (HEADER_END.length - 1) : marker;
+    if (headerBytes > HEADER_LIMIT) throw bookError('INVALID_MULTIPART', 'ส่วนหัวอัปโหลดมีขนาดใหญ่เกินกำหนด');
+    if (marker < 0) return false;
     const headers = headersFrom(buffer.subarray(0, marker));
-    buffer = buffer.subarray(marker + 4);
+    buffer = buffer.subarray(marker + HEADER_END.length);
     const name = partName(headers);
-    const rule = parts[name];
+    const rule = Object.hasOwn(parts, name) ? parts[name] : undefined;
     if (!name || !rule || uploads[name]) throw bookError('INVALID_MULTIPART', 'ฟิลด์อัปโหลดไม่ถูกต้อง');
     const tempPath = path.join(tempDir, crypto.randomUUID());
-    current = { name, filename: partFilename(headers), maxBytes: rule.maxBytes, tempPath, stream: fs.createWriteStream(tempPath, { flags: 'wx' }), size: 0, head: [], headLength: 0 };
+    const stream = fs.createWriteStream(tempPath, { flags: 'wx' });
+    // Errors are handled by write() and finishCurrent(). Keep a listener even between
+    // chunks and during destruction so a late error cannot go unhandled.
+    stream.on('error', () => {});
+    const closed = new Promise((resolve) => stream.once('close', resolve));
+    current = { name, filename: partFilename(headers), maxBytes: rule.maxBytes, tempPath, stream, closed, size: 0, head: [], headLength: 0 };
     phase = 'body';
     return true;
   }
@@ -118,6 +128,7 @@ export async function parseMultipartFiles(request, { parts, maxBodyBytes }) {
       const chunk = Buffer.from(raw);
       total += chunk.length;
       if (total > maxBodyBytes) throw bookError('UPLOAD_TOO_LARGE', 'ไฟล์มีขนาดใหญ่เกินกำหนด', 413);
+      if (phase === 'done') continue;
       buffer = buffer.length ? Buffer.concat([buffer, chunk]) : chunk;
       let progress = true;
       while (progress) {
@@ -137,26 +148,22 @@ export async function parseMultipartFiles(request, { parts, maxBodyBytes }) {
           }
           await append(buffer.subarray(0, marker));
           buffer = buffer.subarray(marker + delimiter.length);
-          if (buffer.length < 2) { phase = 'boundary-tail'; continue; }
-          await finishCurrent();
-          if (buffer.subarray(0, 2).equals(Buffer.from('--'))) { buffer = buffer.subarray(2); phase = 'done'; complete = true; }
-          else if (buffer.subarray(0, 2).equals(Buffer.from('\r\n'))) { buffer = buffer.subarray(2); phase = 'headers'; }
-          else throw bookError('INVALID_MULTIPART', 'ขอบเขตอัปโหลดไม่ถูกต้อง');
+          phase = 'boundary-tail';
           progress = true;
         } else if (phase === 'boundary-tail') {
           if (buffer.length < 2) continue;
           await finishCurrent();
-          if (buffer.subarray(0, 2).equals(Buffer.from('--'))) { buffer = buffer.subarray(2); phase = 'done'; complete = true; }
+          if (buffer.subarray(0, 2).equals(Buffer.from('--'))) { buffer = Buffer.alloc(0); phase = 'done'; }
           else if (buffer.subarray(0, 2).equals(Buffer.from('\r\n'))) { buffer = buffer.subarray(2); phase = 'headers'; }
           else throw bookError('INVALID_MULTIPART', 'ขอบเขตอัปโหลดไม่ถูกต้อง');
           progress = true;
         }
       }
     }
-    if (!complete || phase !== 'done') throw bookError('INVALID_MULTIPART', 'ข้อมูลอัปโหลดไม่สมบูรณ์');
+    if (phase !== 'done') throw bookError('INVALID_MULTIPART', 'ข้อมูลอัปโหลดไม่สมบูรณ์');
     return { uploads, cleanup: removeTemps };
   } catch (error) {
-    await removeTemps();
+    await removeTemps().catch(() => {});
     throw error;
   }
 }

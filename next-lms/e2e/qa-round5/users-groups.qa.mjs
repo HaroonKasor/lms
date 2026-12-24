@@ -1,3 +1,8 @@
+// Required environment variables: QA_CHANGED_PASSWORD, QA_PASSWORD.
+const QA_CHANGED_PASSWORD = process.env.QA_CHANGED_PASSWORD;
+if (!QA_CHANGED_PASSWORD) throw new Error('QA_CHANGED_PASSWORD is required.');
+const QA_PASSWORD = process.env.QA_PASSWORD;
+if (!QA_PASSWORD) throw new Error('QA_PASSWORD is required.');
 /*
  * QA round 5 (copy of the round-4 script, run with QA_TAG=r5): Codex users/groups lane — /api/users (GET/POST/PUT/PATCH/DELETE), /api/users/[id],
  * /api/groups (+ options), /api/admin/users/[id]/logins.
@@ -17,7 +22,7 @@ const q = (sql, p = []) => withDb((c) => c.query(sql, p));
 const admin = await session('demo-admin');
 const L = await makeR4Learner('ugl');
 const I = await makeR4Instructor('ugi');
-const PW = 'Qa4pass1234';
+const PW = QA_PASSWORD;
 const keysOf = (d) => [...new Set([...sensitiveKeys(d)].map((k) => k.replace(/\[\]/g, '')))];
 const mkUser = (body, cookie = admin, headers = {}) => req('/api/users', { method: 'POST', cookie, headers, body });
 
@@ -36,7 +41,7 @@ for (const [who, cookie] of [['anonymous', undefined], ['learner', L.cookie], ['
 }
 
 // ---------------------------------------------------------------- create: password policy, validation, host header
-for (const [label, extra] of [['weak password', { password: 'short' }], ['digits only', { password: '12345678' }], ['password with space', { password: 'abc 12345' }], ['password number type', { password: 12345678 }],
+for (const [label, extra] of [['weak password', { password: 'short' }], ['digits only', { password: '0'.repeat(8) }], ['password with space', { password: 'abc 12345' }], ['password number type', { password: Number.MAX_SAFE_INTEGER }],
     ['bad role', { role: 'SUPERADMIN', password: PW }], ['bad status', { status: 'god', password: PW }], ['email not an email', { email: 'not-an-email', password: PW }], ['username with space', { username: 'a b', password: PW }],
     ['username 300 chars', { username: 'a'.repeat(300), password: PW }], ['email array', { email: ['a@b.co'], password: PW }]]) {
     const r = await mkUser({ username: `qa-r5-v-${uniq()}`, email: `qa-r5-v-${uniq()}@example.test`, ...extra });
@@ -95,7 +100,7 @@ check('unknown key isAdmin did not escalate', !/admin/i.test(JSON.stringify(role
 
 // ---------------------------------------------------------------- closed account not reopened via PUT
 const C = await makeR4Learner('closed');
-await req('/api/me/close-account', { method: 'POST', cookie: C.cookie, body: { password: 'Qa2pass1234' } });
+await req('/api/me/close-account', { method: 'POST', cookie: C.cookie, body: { password: QA_PASSWORD } });
 const cst = (await q('SELECT status FROM users WHERE id=?', [C.id]))[0].status;
 const reopen = await put(C.id, { status: 'active' });
 check('PUT closed -> active refused', reopen.status === 409, `closedStatus=${cst} ${reopen.status} ${errCode(reopen)}`);
@@ -111,17 +116,17 @@ check('admin password reset does not reopen a closed account', !loginClosed.cook
 
 // ---------------------------------------------------------------- session effects
 const S1 = (await login(tName, PW)).cookie;
-const pw = await req(`/api/users?id=${T}`, { method: 'PATCH', cookie: admin, body: { password: 'Qa4other123' } });
+const pw = await req(`/api/users?id=${T}`, { method: 'PATCH', cookie: admin, body: { password: QA_CHANGED_PASSWORD } });
 const meAfterPw = await req('/api/auth/me', { cookie: S1 });
 check('admin password reset revokes the target\'s existing sessions', pw.status === 200 && (meAfterPw.status === 401 || !meAfterPw.data?.user), `patch=${pw.status} me=${meAfterPw.status}`);
 const weak = await req(`/api/users?id=${T}`, { method: 'PATCH', cookie: admin, body: { password: 'short' } });
 check('admin password reset enforces policy', weak.status === 400, `${weak.status} ${errCode(weak)}`);
-const S2 = (await login(tName, 'Qa4other123')).cookie;
+const S2 = (await login(tName, QA_CHANGED_PASSWORD)).cookie;
 await put(T, { status: 'suspended' });
 const meSusp = await req('/api/admin/question-bank/banks', { cookie: S2 });
 check('suspended user\'s session is refused at once', meSusp.status === 401 || meSusp.status === 403, `${meSusp.status}`);
 await put(T, { status: 'active' });
-const S3 = (await login(tName, 'Qa4other123')).cookie;
+const S3 = (await login(tName, QA_CHANGED_PASSWORD)).cookie;
 await put(T, { role: 'LEARNER' });
 const demoted = await req('/api/admin/question-bank/banks', { cookie: S3 });
 check('demoted instructor loses instructor API access at once', demoted.status === 401 || demoted.status === 403, `${demoted.status}`);

@@ -1,3 +1,6 @@
+// Required environment variables: QA_PASSWORD.
+const QA_PASSWORD = process.env.QA_PASSWORD;
+if (!QA_PASSWORD) throw new Error('QA_PASSWORD is required.');
 /*
  * QA round 2: CSV user import (admin-only, importId binding to the creating admin, encodings,
  * formula injection, duplicate/race confirm). Run from next-lms/ (dev server + Mailpit):
@@ -84,7 +87,7 @@ imported.forEach((u) => created.push(`${u.id}:${u.username}`));
 const fRow = imported.find((u) => u.username === `qa-r2-imp-a-${t}`);
 const fName = fRow ? (await withDb((c) => c.query('SELECT first_name, last_name FROM user_profiles WHERE user_id=?', [fRow.id]).catch(() => [])))[0] : null;
 note('formula full_name stored as', JSON.stringify(fName));
-const noPw = await login(`qa-r2-imp-a-${t}`, 'Qa2pass1234');
+const noPw = await login(`qa-r2-imp-a-${t}`, QA_PASSWORD);
 check('imported user has no usable password', !noPw.cookie, `${noPw.status} ${errCode(noPw)}`);
 
 // importId binding: second admin (imported) cannot use admin 1's import
@@ -93,8 +96,8 @@ const link = mails.flatMap(linksIn).find((l) => l.includes('reset-password?token
 check('invitation mail for imported admin arrives', !!link, link ? new URL(link).origin : 'none');
 if (link) {
     const token = new URL(link).searchParams.get('token');
-    const rs = await req('/api/auth/reset-password', { method: 'POST', headers: { 'x-forwarded-for': randIp() }, body: { token, password: 'Qa2pass1234', confirmPassword: 'Qa2pass1234' } });
-    const a2 = (await login(adminUser, 'Qa2pass1234')).cookie;
+    const rs = await req('/api/auth/reset-password', { method: 'POST', headers: { 'x-forwarded-for': randIp() }, body: { token, password: QA_PASSWORD, confirmPassword: QA_PASSWORD } });
+    const a2 = (await login(adminUser, QA_PASSWORD)).cookie;
     check('imported admin can set password and log in', rs.status === 200 && !!a2, `${rs.status}`);
     const p2 = await preview(admin, `username,full_name,email\nqa-r2-imp-z-${t},ซี,qa-r2-imp-z-${t}@example.test\n`);
     const foreign = await req(`/api/admin/users/import/${p2.data?.importId}/confirm`, { method: 'POST', cookie: a2, body: { sendInvitations: false } });

@@ -25,7 +25,7 @@ export async function GET(request, { params }) {
     if (!(await canPlayMedia({ session, mediaItemId: id, mediaItem: item })))
       throw mediaError(
         "FORBIDDEN",
-        "Enrollment is required to stream this media",
+        "คุณไม่มีสิทธิ์เข้าถึงคอร์สสื่อนี้",
         403,
       );
     const filename = resolveMediaPath(item.filePath);

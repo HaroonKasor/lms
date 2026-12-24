@@ -2,15 +2,22 @@
 
 `node scripts/seed-demo.mjs` creates idempotent, local-only demo data in the MySQL database configured by `DATABASE_URL` in `.env.local`. It refuses `NODE_ENV=production` and any database host other than `127.0.0.1` or `localhost`.
 
-These credentials are intentionally fake and are only for a local development database. Do not use them in any deployed environment. The password `12345678` does not meet the register/reset policy on purpose: the seed writes the hash directly, and every re-run resets the hash of every `demo-*` account.
+These accounts are for a local development database. Set DEMO_PASSWORD in the operator environment before seeding. Do not use them in any deployed environment. The seed reads `DEMO_PASSWORD` from the environment and bypasses the register/reset policy: the seed writes the hash directly, and every re-run resets the hash of every `demo-*` account.
 
 | Account | Username | Password |
 | --- | --- | --- |
-| Admin | `demo-admin` | `12345678` |
-| Instructor | `demo-instructor` | `12345678` |
-| Learner | `demo-learner` | `12345678` |
-| Second learner | `demo-learner-2` | `12345678` |
-| Review learner | `demo-reviewer` | `12345678` |
+| Admin | `demo-admin` | `DEMO_PASSWORD` |
+| Instructor | `demo-instructor` | `DEMO_PASSWORD` |
+| Learner | `demo-learner` | `DEMO_PASSWORD` |
+| Second learner | `demo-learner-2` | `DEMO_PASSWORD` |
+| Review learner | `demo-reviewer` | `DEMO_PASSWORD` |
+
+QA and smoke scripts read their required credentials from the environment. Use the
+current seeded password for `DEMO_PASSWORD`. Set distinct, policy-compliant values
+for `QA_PASSWORD`, `QA_CHANGED_PASSWORD`, `QA_SECOND_PASSWORD`, and
+`QA_OTHER_PASSWORD` wherever the script header requires them. Set
+`QA_WRONG_PASSWORD` to a value that differs from the account passwords being tested.
+
 
 The script reports the generated course IDs after each run. Use those IDs in `/courses/<id>` when checking Figma B1.3 states:
 

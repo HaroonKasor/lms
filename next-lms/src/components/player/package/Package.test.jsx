@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  * @jest-environment-options {"customExportConditions": ["node", "require", "default"]}
  */
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ToastProvider } from '@/components/ui/Toast';
 import { apiFetch } from '@/lib/client/apiFetch';
@@ -248,5 +248,151 @@ describe('PackageView', () => {
         );
         expect(await screen.findByText('ต้องลงทะเบียนหลักสูตรนี้ก่อน')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: pk.retry })).toBeInTheDocument();
+    });
+
+    describe('answer: 409 PROGRESS_BUSY', () => {
+        const BUSY_MSG = 'มีการบันทึกความคืบหน้าพร้อมกัน กรุณาลองใหม่';
+        const busy = () => Promise.resolve({ ok: false, status: 409, data: null, error: { status: 409, code: 'PROGRESS_BUSY', message: BUSY_MSG } });
+        const answered = (extra = {}) => ok({ correct: true, feedback: [{ questionId: 11, correct: true, feedback: null }], score: 100, completed: false, ...extra });
+
+        // `answerResults` are consumed in order by POST …/answer; everything else succeeds.
+        async function setup(answerResults) {
+            const queue = [...answerResults];
+            apiFetch.mockImplementation((path, options = {}) => {
+                if (path === '/api/lesson-packages/7' && !options.method) return ok({ package: { id: 7, title: 'สูตรพื้นฐาน', pages: PAGES }, progress: { currentPage: 2, completed: false } });
+                if (/progress$/.test(path)) return ok({ progress: { currentPage: 2, completed: false } });
+                if (/answer$/.test(path)) return queue.shift()();
+                return ok({});
+            });
+            render(
+                <ToastProvider>
+                    <PackageView course={{ id: 9, title: 'Excel' }} packageId={7} />
+                </ToastProvider>,
+            );
+            await act(async () => {
+                await jest.advanceTimersByTimeAsync(0);
+            });
+            fireEvent.click(screen.getByRole('radio', { name: '=A1+B1' }));
+            await act(async () => {
+                fireEvent.click(screen.getByRole('button', { name: pk.check }));
+                await jest.advanceTimersByTimeAsync(0);
+            });
+        }
+        const advance = (ms) =>
+            act(async () => {
+                await jest.advanceTimersByTimeAsync(ms);
+            });
+
+        beforeEach(() => jest.useFakeTimers({ doNotFake: ['queueMicrotask', 'nextTick', 'setImmediate'] }));
+        afterEach(() => jest.useRealTimers());
+
+        test('409 then 200 succeeds silently after a short backoff', async () => {
+            await setup([busy, () => answered()]);
+            expect(calls('POST', /answer$/)).toHaveLength(1);
+            expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+            await advance(500);
+            expect(calls('POST', /answer$/)).toHaveLength(2);
+            expect(screen.getByText(pk.correct)).toBeInTheDocument();
+            expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+            expect(screen.queryByText(BUSY_MSG)).not.toBeInTheDocument();
+        });
+
+        test('3 x 409 shows the server message in the red box; the retry button sends again and succeeds', async () => {
+            await setup([busy, busy, busy, () => answered()]);
+            await advance(3000);
+            expect(calls('POST', /answer$/)).toHaveLength(3);
+            expect(screen.getByRole('alert')).toHaveTextContent(BUSY_MSG);
+            // The answer may already be stored: the inputs stay locked while the box is shown.
+            expect(screen.getByRole('radio', { name: '=A1&B1' })).toBeDisabled();
+            expect(screen.getByRole('radio', { name: '=A1+B1' })).toBeDisabled();
+            // One clear action: the submit button is hidden next to ลองใหม่.
+            expect(screen.queryByRole('button', { name: pk.check })).not.toBeInTheDocument();
+            await act(async () => {
+                fireEvent.click(screen.getByRole('button', { name: pk.retry }));
+                await jest.advanceTimersByTimeAsync(0);
+            });
+            expect(calls('POST', /answer$/)).toHaveLength(4);
+            expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+            expect(screen.getByText(pk.firstAnswerCounts)).toBeInTheDocument();
+        });
+
+        test('other error codes are not retried', async () => {
+            const forbidden = () => Promise.resolve({ ok: false, status: 403, data: null, error: { status: 403, code: 'NOT_ENROLLED', message: 'ต้องลงทะเบียนหลักสูตรนี้ก่อน' } });
+            const conflict = () => Promise.resolve({ ok: false, status: 409, data: null, error: { status: 409, code: 'SOMETHING_ELSE', message: 'อย่างอื่น' } });
+            await setup([forbidden, () => answered(), conflict]);
+            await advance(5000);
+            expect(calls('POST', /answer$/)).toHaveLength(1);
+            expect(screen.queryByRole('button', { name: pk.retry })).not.toBeInTheDocument();
+            // a 409 with another code behaves the same: one call only
+            apiFetch.mockClear();
+            const { sendAnswer } = jest.requireActual('./api');
+            apiFetch.mockImplementation(conflict);
+            await act(async () => {
+                const pending = sendAnswer(7, 2, { 11: ['x'] });
+                await jest.advanceTimersByTimeAsync(5000);
+                expect((await pending).error.code).toBe('SOMETHING_ELSE');
+            });
+            expect(apiFetch).toHaveBeenCalledTimes(1);
+        });
+
+        test('a busy progress beacon is not retried once a newer beacon was sent', async () => {
+            const { sendProgress } = jest.requireActual('./api');
+            apiFetch.mockImplementation(() => busy());
+            let latest = 1;
+            await act(async () => {
+                const first = sendProgress(7, { currentPage: 2, watchedDelta: 1 }, () => latest !== 1);
+                latest = 2; // beacon B was sent while A waits to retry
+                await jest.advanceTimersByTimeAsync(5000);
+                expect((await first).status).toBe(409);
+            });
+            expect(apiFetch).toHaveBeenCalledTimes(1);
+            // A beacon that is still the latest keeps the 3-attempt retry.
+            apiFetch.mockClear();
+            await act(async () => {
+                const second = sendProgress(7, { currentPage: 3, watchedDelta: 1 }, () => false);
+                await jest.advanceTimersByTimeAsync(5000);
+                await second;
+            });
+            expect(apiFetch).toHaveBeenCalledTimes(3);
+        });
+
+        test('PackageView: a busy beacon is not retried after the learner moved on (2 PUTs, last is page 3)', async () => {
+            const four = [1, 2, 3, 4].map((id) => ({ id, orderNo: id, type: 'content', markdown: `# หน้า ${id}`, imageRefs: [], questions: [] }));
+            let first = true;
+            apiFetch.mockImplementation((path, options = {}) => {
+                if (path === '/api/lesson-packages/7' && !options.method) return ok({ package: { id: 7, title: 'สูตรพื้นฐาน', pages: four }, progress: { currentPage: 2, completed: false } });
+                if (/progress$/.test(path)) {
+                    if (first) {
+                        first = false;
+                        return busy();
+                    }
+                    return ok({ progress: { currentPage: options.body.currentPage, completed: false } });
+                }
+                return ok({});
+            });
+            render(
+                <ToastProvider>
+                    <PackageView course={{ id: 9, title: 'Excel' }} packageId={7} />
+                </ToastProvider>,
+            );
+            await act(async () => {
+                await jest.advanceTimersByTimeAsync(0);
+            });
+            expect(calls('PUT', /progress$/)).toHaveLength(1);
+            await act(async () => {
+                fireEvent.click(screen.getByRole('button', { name: pk.nextPage }));
+                await jest.advanceTimersByTimeAsync(3000);
+            });
+            const puts = calls('PUT', /progress$/);
+            expect(puts).toHaveLength(2);
+            expect(puts[1][1].body.currentPage).toBe(3);
+        });
+
+        test('course: null in a 200 keeps rendering and counts the answer', async () => {
+            await setup([() => answered({ course: null, completed: true })]);
+            expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+            expect(screen.getByText(pk.firstAnswerCounts)).toBeInTheDocument();
+            expect(screen.getByRole('heading', { name: 'ลองทำ' })).toBeInTheDocument();
+        });
     });
 });

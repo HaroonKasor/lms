@@ -95,14 +95,24 @@ describe('BookShelf', () => {
     });
 
     test('a book in progress asks to resume (L7.3); start over goes to page 1', async () => {
-        apiFetch.mockImplementation(() => ok({ items: BOOKS, total: 3 }));
-        wrap(<BookShelf initial={parseShelfQuery({})} />);
-        const list = await screen.findByRole('list', { name: 'ชั้นหนังสือ' });
-        await userEvent.click(within(list).getByRole('link', { name: /คู่มือความปลอดภัย/ }));
-        const dialog = await screen.findByRole('dialog', { name: 'อ่านต่อจากหน้า 40?' });
-        expect(within(dialog).getByText('อ่านล่าสุดเมื่อวาน 20:14', { exact: false })).toBeInTheDocument();
-        await userEvent.click(within(dialog).getByRole('button', { name: 'อ่านต่อหน้า 40' }));
-        expect(mockPush).toHaveBeenCalledWith('/books/1?page=40');
+        jest.useFakeTimers({ now: Date.parse('2026-11-14T05:00:00Z') });
+        try {
+            const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+            apiFetch.mockImplementation(() => ok({ items: BOOKS, total: 3 }));
+            wrap(<BookShelf initial={parseShelfQuery({})} />);
+            const list = await screen.findByRole('list', { name: 'ชั้นหนังสือ' });
+            await user.click(within(list).getByRole('link', { name: /คู่มือความปลอดภัย/ }));
+            const dialog = await screen.findByRole('dialog', { name: 'อ่านต่อจากหน้า 40?' });
+            expect(within(dialog).getByText('อ่านล่าสุดเมื่อวาน 20:14', { exact: false })).toBeInTheDocument();
+            await user.click(within(dialog).getByRole('button', { name: 'อ่านต่อหน้า 40' }));
+            expect(mockPush).toHaveBeenCalledWith('/books/1?page=40');
+            await user.click(within(list).getByRole('link', { name: /คู่มือความปลอดภัย/ }));
+            const reopened = await screen.findByRole('dialog', { name: 'อ่านต่อจากหน้า 40?' });
+            await user.click(within(reopened).getByRole('button', { name: 'เริ่มจากหน้าแรก' }));
+            expect(mockPush).toHaveBeenLastCalledWith('/books/1?page=1');
+        } finally {
+            jest.useRealTimers();
+        }
     });
 
     test('empty, no-results and error states', async () => {

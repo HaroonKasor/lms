@@ -28,6 +28,9 @@ import { enrollInAuthoringRound } from '@/lib/course-authoring/service';
 import { issueLegacyAutoCertificate, requestCourseCertificate } from '@/lib/course-authoring/certificates';
 import { resolveLegacyStatus } from '@/lib/server/enrollment-status';
 import { writeAdminAudit } from '@/lib/server/admin-audit';
+import { lockCompletionEnrollment, recordCompletionNotification, recordCourseCompleted } from '@/lib/server/learning-db';
+import { isProgressContentionError, isRetryableProgressError, PROGRESS_BUSY_MESSAGE, withDeadlockRetry } from '@/lib/server/db-retry';
+import { progressUnavailableResponse } from '@/lib/question-bank/errors';
 import { codedError, parsePositiveInt } from '@/lib/server/api-errors';
 import { likeLiteral } from '@/lib/server/like';
 import {
@@ -1435,8 +1438,7 @@ export async function PATCH(request) {
             }
         }
 
-        const existingProgress = Number(existing.progressPercent || 0);
-        const incomingProgress = progress !== undefined ? Number(progress) : undefined;
+        const incomingProgress = session.isAdmin && progress !== undefined ? Number(progress) : undefined;
         const safeIncomingProgress = Number.isFinite(incomingProgress)
             ? Math.max(0, Math.min(100, incomingProgress))
             : undefined;
@@ -1444,45 +1446,66 @@ export async function PATCH(request) {
             incomingStatus === 'FAILED'
             || incomingStatus === 'PENDING'
             || incomingStatus === 'CANCELLED';
-        const shouldPreserveCompleted =
-            existingStatus === 'COMPLETED' &&
-            !!incomingStatus &&
-            incomingStatus !== 'COMPLETED' &&
-            !allowsCompletionDowngrade;
-        const isDowngradingCompleted =
-            existingStatus === 'COMPLETED' &&
-            !!incomingStatus &&
-            incomingStatus !== 'COMPLETED' &&
-            allowsCompletionDowngrade;
-        const shouldComplete =
-            incomingStatus === 'COMPLETED' ||
-            (!incomingStatus && existingStatus === 'COMPLETED') ||
-            shouldPreserveCompleted;
+        const autoApprove = patchCompatMaps?.autoApproveByCourseId || {};
+        const updateEnrollment = async (db, current) => {
+            const statusBeforeUpdate = resolveLegacyStatus({ ...existing, ...current }, autoApprove);
+            const wasCompleted = statusBeforeUpdate === 'COMPLETED';
+            const isDowngradingCompleted = wasCompleted && allowsCompletionDowngrade;
+            const shouldComplete = incomingStatus === 'COMPLETED' || (wasCompleted && !isDowngradingCompleted);
+            const existingProgress = Number(current.progressPercent || 0);
+            const data = {};
 
-        const updateData = {};
-        if (shouldComplete) {
-            updateData.status = 'completed';
-            updateData.progressPercent = 100;
-            if (!existing.completedAt) {
-                updateData.completedAt = new Date();
+            if (shouldComplete) {
+                data.status = 'completed';
+                data.progressPercent = 100;
+                if (!current.completedAt) data.completedAt = new Date();
+            } else {
+                if (incomingStatus) {
+                    data.status = toDbStatus(incomingStatus);
+                    if (incomingStatus === 'LEARNING') data.startedAt = new Date();
+                }
+                if (isDowngradingCompleted) data.completedAt = null;
+                if (safeIncomingProgress !== undefined) {
+                    const cappedProgress = Math.min(99, safeIncomingProgress);
+                    data.progressPercent = isDowngradingCompleted ? cappedProgress : Math.max(existingProgress, cappedProgress);
+                } else if (isDowngradingCompleted) {
+                    data.progressPercent = Math.min(99, Math.max(0, existingProgress || 99));
+                }
             }
-        } else {
-            if (incomingStatus) {
-                updateData.status = toDbStatus(incomingStatus);
-                if (incomingStatus === 'LEARNING') updateData.startedAt = new Date();
+
+            const select = { ...SAFE_ENROLLMENT_SELECT, cohorts: { select: { id: true, start_at: true, end_at: true } } };
+            if (!session.isAdmin || shouldComplete) {
+                const course = SAFE_ENROLLMENT_SELECT.courses.select;
+                const sections = course.sections;
+                select.courses = { select: {
+                    ...course,
+                    coverImagePath: false,
+                    sections: { ...sections, select: { ...sections.select, asset: {
+                        select: { ...sections.select.asset.select, storagePath: false, metadataJson: false },
+                    } } },
+                } };
+                select.certificates = { select: { ...SAFE_ENROLLMENT_SELECT.certificates.select, certificateUrl: false } };
             }
-            if (isDowngradingCompleted) {
-                updateData.completedAt = null;
+            if (!session.isAdmin) {
+                const where = { id: enrollmentId, userId: existing.userId };
+                if (!wasCompleted && incomingStatus === 'LEARNING') {
+                    // Recheck eligibility and set the first start time atomically.
+                    const learningWhere = { ...where, status: { in: ['enrolled', 'in_progress'] }, completedAt: null };
+                    const { count } = await db.enrollment.updateMany({
+                        where: { ...learningWhere, startedAt: null },
+                        data,
+                    });
+                    if (count === 0) {
+                        await db.enrollment.updateMany({
+                            where: { ...learningWhere, startedAt: { not: null } },
+                            data: { status: 'in_progress' },
+                        });
+                    }
+                }
+                return db.enrollment.findUnique({ where, select });
             }
-            if (safeIncomingProgress !== undefined) {
-                const cappedProgress = Math.min(99, safeIncomingProgress);
-                updateData.progressPercent = isDowngradingCompleted
-                    ? cappedProgress
-                    : Math.max(existingProgress, cappedProgress);
-            } else if (isDowngradingCompleted) {
-                updateData.progressPercent = Math.min(99, Math.max(0, existingProgress || 99));
-            }
-        }
+            return db.enrollment.update({ where: { id: enrollmentId }, data, select });
+        };
 
         if (session.isAdmin && (incomingStatus || progress !== undefined)) {
             await writeAdminAudit({
@@ -1497,20 +1520,45 @@ export async function PATCH(request) {
             }).catch(() => console.error('[enrollments/PATCH] audit write failed'));
         }
 
-        const enrollment = await prisma.enrollment.update({
-            where: { id: enrollmentId },
-            data: updateData,
-            select: {
-                ...SAFE_ENROLLMENT_SELECT,
-                cohorts: {
-                    select: {
-                        id: true,
-                        start_at: true,
-                        end_at: true,
-                    },
-                },
-            },
-        });
+        let enrollment;
+        if (session.isAdmin) {
+            try {
+                enrollment = await withDeadlockRetry(() => prisma.$transaction(async (tx) => {
+                    const current = await lockCompletionEnrollment(tx, enrollmentId);
+                    if (!current) return null;
+
+                    const updated = await updateEnrollment(tx, current);
+                    if (current.status !== 'completed' && !current.completedAt && updated.status === 'completed') {
+                        await requestCourseCertificate(tx, updated);
+                        await issueAdminLegacyCertificate(tx, updated);
+                        await recordCourseCompleted(tx, {
+                            organizationId, enrollmentId: updated.id, courseId: updated.courseId,
+                            userId: updated.userId, courseTitle: updated.courses?.title,
+                        });
+                    }
+                    return updated;
+                }, { isolationLevel: 'ReadCommitted' }), { isRetryable: isRetryableProgressError });
+            } catch (error) {
+                const unavailable = progressUnavailableResponse(error, 'enrollments/PATCH');
+                if (unavailable) return unavailable;
+                if (isProgressContentionError(error)) return codedError(409, 'PROGRESS_BUSY', PROGRESS_BUSY_MESSAGE);
+                if (error?.code === 'P2025') return codedError(404, 'ENROLLMENT_NOT_FOUND', 'ไม่พบการลงทะเบียน');
+                console.error('[enrollments/PATCH] update failed', { name: error?.name, code: error?.code });
+                return codedError(500, 'INTERNAL_ERROR', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง');
+            }
+            if (!enrollment) return codedError(404, 'ENROLLMENT_NOT_FOUND', 'ไม่พบการลงทะเบียน');
+        } else {
+            try {
+                enrollment = await updateEnrollment(prisma, existing);
+            } catch (error) {
+                const unavailable = progressUnavailableResponse(error, 'enrollments/PATCH');
+                if (unavailable) return unavailable;
+                if (isProgressContentionError(error)) return codedError(409, 'PROGRESS_BUSY', PROGRESS_BUSY_MESSAGE);
+                console.error('[enrollments/PATCH] update failed', { name: error?.name, code: error?.code });
+                return codedError(500, 'INTERNAL_ERROR', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง');
+            }
+            if (!enrollment) return codedError(404, 'ENROLLMENT_NOT_FOUND', 'ไม่พบการลงทะเบียน');
+        }
 
         if (session.isAdmin && existingStatus === 'PENDING' && incomingStatus === 'APPROVED') {
             await createNotification({
@@ -1555,108 +1603,6 @@ export async function PATCH(request) {
         const updatedLegacyStatus = String(
             resolveLegacyStatus(enrollment, patchCompatMaps?.autoApproveByCourseId || {})
         ).toUpperCase();
-        const transitionedToCompleted = existingStatus !== 'COMPLETED' && updatedLegacyStatus === 'COMPLETED';
-        if (transitionedToCompleted) {
-            await prisma.$transaction((tx) => requestCourseCertificate(tx, enrollment));
-            await createNotification({
-                organizationId,
-                type: 'COURSE_COMPLETED',
-                title: 'Course Completed',
-                message: `You completed "${String(enrollment?.courses?.title || 'Course').trim()}". Great job!`,
-                payload: {
-                    kind: 'course_completed',
-                    enrollmentId: Number(enrollment.id || 0),
-                    courseId: Number(enrollment.courseId || 0),
-                    actionUrl: '/training-results',
-                },
-                severity: 'info',
-                category: 'COURSE',
-                createdBy: session.uid,
-                recipientUserIds: [Number(enrollment.userId || 0)],
-            });
-        }
-        const selectedProgressRow = await prisma.learningProgress.findFirst({
-            where: { enrollmentId: enrollment.id },
-            orderBy: { id: 'desc' },
-            select: { sectionId: true },
-        });
-        const selectedSectionId = Number(selectedProgressRow?.sectionId || 0);
-        const sectionCompatMaps = await getSectionCompatMaps(
-            Number.isInteger(selectedSectionId) && selectedSectionId > 0 ? [selectedSectionId] : []
-        );
-        const effectiveCertificate = resolveEffectiveCertificateConfig({
-            courseHasCertificate: enrollment?.courses?.hasCertificate,
-            courseCertificateMode: enrollment?.courses?.certificateMode,
-            sectionId: Number.isInteger(selectedSectionId) && selectedSectionId > 0 ? selectedSectionId : null,
-            sectionSettingsBySectionId: sectionCompatMaps?.sectionSettingsBySectionId || {},
-        });
-
-        if (
-            transitionedToCompleted
-            && updatedLegacyStatus === 'COMPLETED'
-            && effectiveCertificate.required
-            && effectiveCertificate.mode === 'auto'
-        ) {
-            const user = await prisma.user.findUnique({
-                where: { id: enrollment.userId },
-                select: {
-                    id: true,
-                    email: true,
-                    username: true,
-                    profile: { select: { firstName: true, lastName: true } },
-                },
-            });
-            const issued = await issueLegacyAutoCertificate(prisma, { ...enrollment, organization_users: { users: user } });
-            if (!issued.pending) await createNotification({
-                organizationId,
-                type: 'CERTIFICATE_ISSUED',
-                title: 'Certificate Issued',
-                message: `Your certificate for "${String(enrollment?.courses?.title || 'Course').trim()}" is ready.`,
-                payload: {
-                    kind: 'certificate_issued',
-                    enrollmentId: Number(enrollment.id || 0),
-                    courseId: Number(enrollment.courseId || 0),
-                    actionUrl: '/training-results',
-                },
-                severity: 'info',
-                category: 'COURSE',
-                createdBy: session.uid,
-                recipientUserIds: [Number(enrollment.userId || 0)],
-            });
-        } else if (
-            transitionedToCompleted
-            && effectiveCertificate.required
-            && effectiveCertificate.mode === 'manual'
-            && !session.isAdmin
-        ) {
-            const learner = await prisma.user.findUnique({
-                where: { id: enrollment.userId },
-                select: {
-                    id: true,
-                    email: true,
-                    username: true,
-                    profile: { select: { firstName: true, lastName: true } },
-                },
-            });
-            const learnerName = resolveDisplayName(learner);
-            await createAdminNotification({
-                organizationId,
-                type: 'CERTIFICATE_APPROVAL_REQUESTED',
-                title: 'Certificate Approval Requested',
-                message: `${learnerName} requested certificate approval for "${String(enrollment?.courses?.title || 'Course').trim()}".`,
-                payload: {
-                    kind: 'certificate_approval_requested',
-                    enrollmentId: Number(enrollment.id || 0),
-                    courseId: Number(enrollment.courseId || 0),
-                    userId: Number(enrollment.userId || 0),
-                    actionUrl: '/admin-dashboard/report/certificate-report',
-                },
-                severity: 'info',
-                category: 'COURSE',
-                createdBy: session.uid,
-            });
-        }
-
         return NextResponse.json({
             success: true,
             enrollment: {
@@ -1671,5 +1617,35 @@ export async function PATCH(request) {
         }
         console.error('[enrollments/PATCH] failed', err);
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    }
+}
+
+async function issueAdminLegacyCertificate(tx, enrollment) {
+    const progress = await tx.learningProgress.findFirst({
+        where: { enrollmentId: enrollment.id },
+        orderBy: { id: 'desc' },
+        select: { sectionId: true },
+    });
+    const sectionId = Number(progress?.sectionId) || null;
+    const maps = sectionId ? await getSectionCompatMaps([sectionId], tx) : null;
+    const config = resolveEffectiveCertificateConfig({
+        courseHasCertificate: enrollment.courses?.hasCertificate,
+        courseCertificateMode: enrollment.courses?.certificateMode,
+        sectionId,
+        sectionSettingsBySectionId: maps?.sectionSettingsBySectionId || {},
+    });
+    if (!config.required || config.mode !== 'auto') return;
+
+    const user = await tx.user.findUnique({
+        where: { id: enrollment.userId },
+        select: { id: true, username: true, profile: { select: { firstName: true, lastName: true } } },
+    });
+    const result = await issueLegacyAutoCertificate(tx, { ...enrollment, organization_users: { users: user } });
+    if (result.issued) {
+        await recordCompletionNotification(tx, {
+            organizationId: enrollment.organization_id, enrollmentId: enrollment.id, courseId: enrollment.courseId,
+            userId: enrollment.userId, type: 'CERTIFICATE_ISSUED', kind: 'certificate_issued',
+            title: 'Certificate Issued', message: `Your certificate for "${String(enrollment.courses?.title || 'Course').trim()}" is ready.`,
+        });
     }
 }

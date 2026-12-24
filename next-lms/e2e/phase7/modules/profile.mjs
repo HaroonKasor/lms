@@ -1,3 +1,8 @@
+// Required environment variables: QA_CHANGED_PASSWORD, QA_WRONG_PASSWORD.
+const QA_CHANGED_PASSWORD = process.env.QA_CHANGED_PASSWORD;
+if (!QA_CHANGED_PASSWORD) throw new Error('QA_CHANGED_PASSWORD is required.');
+const QA_WRONG_PASSWORD = process.env.QA_WRONG_PASSWORD;
+if (!QA_WRONG_PASSWORD) throw new Error('QA_WRONG_PASSWORD is required.');
 /*
  * Phase 7 — Learner account self-service under /api/me (docs/testing/cases/profile.md).
  * Every mutation uses a fresh qa-p7 learner; demo-learner is only read.
@@ -64,21 +69,21 @@ export default {
         t('TC-PRO-0031', 'POST /api/me/password changes the password and ends other sessions', async () => {
             const u = await fx.learner('pw');
             const other = (await login(u.username, QA_PW)).cookie;
-            const r = await req('/api/me/password', { method: 'POST', cookie: u.cookie, body: { currentPassword: QA_PW, newPassword: 'Qa7Changed!88' } });
+            const r = await req('/api/me/password', { method: 'POST', cookie: u.cookie, body: { currentPassword: QA_PW, newPassword: QA_CHANGED_PASSWORD } });
             st(r, 200);
             st(await req('/api/auth/me', { cookie: other }), 401);
-            st(await login(u.username, 'Qa7Changed!88'), 200);
-            u.password = 'Qa7Changed!88';
+            st(await login(u.username, QA_CHANGED_PASSWORD), 200);
+            u.password = QA_CHANGED_PASSWORD;
         }, { role: 'Learner', expected: 'HTTP 200; another existing session gets 401; the new password logs in.' }),
         t('TC-PRO-0032', 'POST /api/me/password with the wrong current password is refused', async () => {
             const u = await fx.learner('pw2');
-            st(await req('/api/me/password', { method: 'POST', cookie: u.cookie, body: { currentPassword: 'wrong-pass-1', newPassword: 'Qa7Changed!88' } }), 400, 'WRONG_PASSWORD');
+            st(await req('/api/me/password', { method: 'POST', cookie: u.cookie, body: { currentPassword: QA_WRONG_PASSWORD, newPassword: QA_CHANGED_PASSWORD } }), 400, 'WRONG_PASSWORD');
             st(await req('/api/me/password', { method: 'POST', cookie: u.cookie, body: { currentPassword: QA_PW, newPassword: QA_PW } }), 400, 'PASSWORD_UNCHANGED');
             st(await req('/api/me/password', { method: 'POST', cookie: u.cookie, body: { currentPassword: QA_PW, newPassword: 'short1' } }), 400, 'INVALID_PASSWORD');
         }, { role: 'Learner', type: 'validation', expected: 'Wrong current → 400 `WRONG_PASSWORD`; same password → 400 `PASSWORD_UNCHANGED`; 6 characters → 400 `INVALID_PASSWORD`.' }),
         t('TC-PRO-0031R', 'POST /api/me/password rate-limits the 6th attempt in 10 minutes', async () => {
             const u = await fx.learner('pwr');
-            st(await flood(6, () => req('/api/me/password', { method: 'POST', cookie: u.cookie, body: { currentPassword: 'wrong-pass-1', newPassword: 'Qa7Changed!88' } })), 429, 'RATE_LIMITED');
+            st(await flood(6, () => req('/api/me/password', { method: 'POST', cookie: u.cookie, body: { currentPassword: QA_WRONG_PASSWORD, newPassword: QA_CHANGED_PASSWORD } })), 429, 'RATE_LIMITED');
         }, { role: 'Learner', type: 'boundary', expected: 'The 6th attempt is HTTP 429 `RATE_LIMITED` (brute-force guard).' }),
 
         t('TC-PRO-0001', 'POST /api/me/sign-out-everywhere revokes every session', async () => {
@@ -144,7 +149,7 @@ export default {
 
         t('TC-PRO-0012', 'POST /api/me/close-account with a wrong password is refused', async () => {
             const u = await fx.learner('ca');
-            st(await req('/api/me/close-account', { method: 'POST', cookie: u.cookie, body: { password: 'wrong-pass-1' } }), 400);
+            st(await req('/api/me/close-account', { method: 'POST', cookie: u.cookie, body: { password: QA_WRONG_PASSWORD } }), 400);
             eq((await one('SELECT status FROM users WHERE id=?', [u.id])).status, 'active', 'still active');
         }, { role: 'Learner', type: 'validation', expected: 'HTTP 400; the account stays active.' }),
         t('TC-PRO-0011', 'POST /api/me/close-account with the password closes the account and ends the session', async () => {
@@ -157,7 +162,7 @@ export default {
         }, { role: 'Learner', type: 'state transition', expected: 'HTTP 200 `{ok:true}`; status `closed`; the session gets 401; login → 403 `ACCOUNT_CLOSED`.' }),
         t('TC-PRO-0011R', 'POST /api/me/close-account rate-limits the 6th attempt in an hour', async () => {
             const u = await fx.learner('cr');
-            st(await flood(6, () => req('/api/me/close-account', { method: 'POST', cookie: u.cookie, body: { password: 'wrong-pass-1' } })), 429, 'RATE_LIMITED');
+            st(await flood(6, () => req('/api/me/close-account', { method: 'POST', cookie: u.cookie, body: { password: QA_WRONG_PASSWORD } })), 429, 'RATE_LIMITED');
         }, { role: 'Learner', type: 'boundary', expected: 'The 6th attempt is HTTP 429 `RATE_LIMITED`.' }),
         perm('TC-PRO-0003', 'POST', '/api/me/sign-out-everywhere', 'anonymous'),
         perm('TC-PRO-0006', 'GET', '/api/me/learning-time', 'anonymous'),

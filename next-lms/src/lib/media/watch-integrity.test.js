@@ -100,3 +100,24 @@ describe('updateProgress anti-fraud', () => {
         expect(db.row.maxPositionSec).toBeLessThanOrEqual(15 + 2 + BEACON_TOLERANCE_SEC + 5);
     });
 });
+
+test.each([2147483647, 2147483648, 1e308])('FREE progress clamps %p to the stored clip duration', async (position) => {
+    const db = fakeDb();
+    const result = await beacon(db, { position, watchedDelta: 2, durationSec: 600 });
+    expect(result.progress.maxPositionSec).toBe(120);
+    expect(result.progress.completed).toBe(false);
+});
+
+test.each([undefined, 1e308])('unknown duration (%p) still caps progress to the signed Int range', async (durationSec) => {
+    const db = fakeDb({ durationSec: null });
+    const result = await beacon(db, { position: 1e308, watchedDelta: 2, durationSec });
+    expect(result.progress.maxPositionSec).toBe(2147483647);
+});
+
+test('bounds a legacy position beyond the stored duration on its next save', async () => {
+    const db = fakeDb();
+    await db.mediaProgress.upsert({ create: { maxPositionSec: 2147483647, watchedSeconds: 1, completed: true } });
+    const result = await beacon(db, { position: 8, watchedDelta: 1 });
+    expect(result.progress.maxPositionSec).toBe(120);
+    expect(result.progress.completed).toBe(true);
+});

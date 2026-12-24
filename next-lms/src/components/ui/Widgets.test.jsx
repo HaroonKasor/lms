@@ -175,6 +175,18 @@ describe('Markdown renderer', () => {
         expect(safeHref(' JAVASCRIPT:alert(1)')).toBeNull();
     });
 
+    it.each([
+        '/\\evil.example', '\\evil.example', '/\t/evil.example', '/\n/evil.example',
+        '/a/..//evil.example', '/%5Cevil.example', '/%2Fevil.example', 'java\tscript:alert(1)',
+        'data:text/html,evil', 'https:evil.example', 'https://', 'vbscript:bad',
+    ])('rejects unsafe href %p', (href) => {
+        expect(safeHref(href)).toBeNull();
+    });
+
+    it.each(['/help/register?show=1#step', 'https://example.com/a', 'mailto:help@example.com', 'tel:+6612345678', '#section'])('keeps safe href %p', (href) => {
+        expect(safeHref(href)).toBe(href);
+    });
+
     it('renders headings, lists and quotes', () => {
         render(<Markdown source={'# หัวข้อ\n\n- หนึ่ง\n- สอง\n\n1. แรก\n2. ที่สอง\n\n> คำแนะนำ'} />);
         expect(screen.getByRole('heading', { level: 2, name: 'หัวข้อ' })).toBeInTheDocument();

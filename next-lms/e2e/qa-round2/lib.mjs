@@ -1,3 +1,6 @@
+// Required environment variables: DEMO_PASSWORD.
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD;
+if (!DEMO_PASSWORD) throw new Error('DEMO_PASSWORD is required.');
 /*
  * QA round 2 shared helpers (live HTTP against the dev server, no mocks).
  * Not a test on its own; imported by the *.qa.mjs scripts in this folder.
@@ -10,7 +13,7 @@
 import crypto from 'node:crypto';
 
 export const BASE = process.env.QA_BASE || 'http://localhost:3000';
-export const PW = '12345678';
+export const PW = DEMO_PASSWORD;
 export const SENSITIVE = /password|hash|token|secret|email|phone|username|filePath/i;
 export const results = [];
 

@@ -26,11 +26,12 @@ function parseArgs(argv = []) {
 }
 
 function getDbConfig() {
+    if (!process.env.DB_USER || !process.env.DB_PASSWORD) throw new Error('DB_USER and DB_PASSWORD are required.');
     return {
         host: process.env.DB_HOST || '127.0.0.1',
         port: String(process.env.DB_PORT || '3306'),
-        user: process.env.DB_USER || 'root',
-        password: process.env.DB_PASSWORD || '',
+        user: process.env.DB_USER,
+        password: process.env.DB_PASSWORD,
         database: process.env.DB_NAME || 'lms_enterprise',
     };
 }

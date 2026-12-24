@@ -86,7 +86,7 @@ await managedCourse(section.courseId, organizationId, session); // throws COURSE
   - **Precondition confirmed live.** `POST /api/auth/register` for `qa-sec-hosthdr@example.test` created an active, unverified account with a password I chose. Logging in with that password returns `403 EMAIL_NOT_VERIFIED`.
   - **The Google step is code-only.** It needs Google.
 - **Exploit:**
-  1. The attacker registers `victim@gmail.com` with password `P`. They cannot verify the address, so nothing happens yet.
+  1. The attacker registers `victim@gmail.com` with password `<QA_PASSWORD>`. They cannot verify the address, so nothing happens yet.
   2. Later the victim clicks "Sign in with Google". The callback finds the existing row, marks it verified and logs the victim in. The victim then uses this account for their courses and certificates.
   3. `P` now passes `login/route.js:107`, so the attacker logs in at any time. The victim is never asked to set a password, and has no reason to change one.
 - **Blast radius:** full takeover of any learner who signs up with Google after someone squatted their email. That gives access to profile PII, results and certificates.

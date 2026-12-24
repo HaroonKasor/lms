@@ -5,6 +5,7 @@ import { consumePasswordResetToken, cleanupPasswordResetTokens } from '@/lib/ser
 import { readJsonBody } from '@/lib/server/request-validation';
 import { codedError } from '@/lib/server/api-errors';
 import { checkPasswordPolicy } from '@/lib/validation/register';
+import { clearLoginFailures, clearLoginRateLimitKeys, loginAccountKey } from '@/lib/server/login-backoff';
 
 const BAD_LINK_MESSAGE = 'ลิงก์ตั้งรหัสผ่านใหม่ไม่ถูกต้องหรือหมดอายุแล้ว กรุณาขอลิงก์ใหม่';
 const MAX_TOKEN_LENGTH = 256;
@@ -50,7 +51,14 @@ export async function POST(request) {
             data: { passwordHash, passwordSetAt: new Date(), tokenVersion: { increment: 1 } },
         });
 
-        await cleanupPasswordResetTokens(user.id);
+        const accountKey = loginAccountKey('', user.id);
+        clearLoginFailures(accountKey);
+        clearLoginRateLimitKeys(accountKey);
+        try {
+            await cleanupPasswordResetTokens(user.id);
+        } catch (err) {
+            console.error('[auth/reset-password] cleanup failed', { name: err?.name, code: err?.code });
+        }
 
         return NextResponse.json({
             success: true,

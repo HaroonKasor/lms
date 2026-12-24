@@ -169,7 +169,12 @@ const th = {
         fullNameLength: 'ชื่อ-นามสกุลยาว 2–100 ตัวอักษร',
         termsRequired: 'ยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัวก่อนสมัคร',
         credentialsRequired: 'กรอกอีเมลและรหัสผ่าน',
-        invalidCredentials: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
+        // Same neutral meaning as the login API's 401 INVALID_CREDENTIALS: never
+        // says whether the account exists or is locked.
+        invalidCredentials: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง หากลองหลายครั้งแล้ว กรุณารอสักครู่ หรือใช้ “ลืมรหัสผ่าน”',
+        wrongCurrentPassword: 'รหัสผ่านปัจจุบันไม่ถูกต้อง',
+        loginNetworkBusy: 'มีการเข้าสู่ระบบจากเครือข่ายนี้จำนวนมาก กรุณารอสักครู่',
+        loginNetworkBusyFor: (wait) => `มีการเข้าสู่ระบบจากเครือข่ายนี้จำนวนมาก ลองใหม่ได้ในอีก ${wait}`,
         accountClosed: 'บัญชีนี้ถูกปิดแล้ว ติดต่อผู้ดูแลระบบถ้าต้องการเปิดใช้อีกครั้ง',
         rateLimited: 'ลองบ่อยเกินไป รอสักครู่แล้วลองใหม่',
         rateLimitedFor: (wait) => `ลองบ่อยเกินไป ลองใหม่ได้ในอีก ${wait}`,
@@ -192,6 +197,14 @@ const th = {
         google_email_unverified: 'อีเมล Google นี้ยังไม่ได้ยืนยันกับ Google ยืนยันก่อนแล้วลองใหม่',
         google_identity_conflict: 'อีเมลนี้ผูกกับบัญชีอื่นอยู่ เข้าสู่ระบบด้วยอีเมลและรหัสผ่าน',
         fallback: 'เข้าสู่ระบบด้วย Google ไม่สำเร็จ ลองใหม่อีกครั้ง',
+    },
+};
+
+// English wording for the login errors above (full dictionary comes later).
+export const en = {
+    errors: {
+        invalidCredentials: 'Incorrect username or password. If you have tried several times, please wait a moment or use “Forgot password”.',
+        loginNetworkBusy: 'There are many sign-in attempts from this network. Please wait a moment.',
     },
 };
 

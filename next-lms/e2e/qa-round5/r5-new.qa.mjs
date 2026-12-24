@@ -1,3 +1,8 @@
+// Required environment variables: QA_CHANGED_PASSWORD, QA_PASSWORD.
+const QA_CHANGED_PASSWORD = process.env.QA_CHANGED_PASSWORD;
+if (!QA_CHANGED_PASSWORD) throw new Error('QA_CHANGED_PASSWORD is required.');
+const QA_PASSWORD = process.env.QA_PASSWORD;
+if (!QA_PASSWORD) throw new Error('QA_PASSWORD is required.');
 /*
  * QA round 5: new surfaces since round 4.
  *  A. completion paths: book section (page-paced + last page), mixed book + document, media-bound course
@@ -98,7 +103,7 @@ const mcan = await prog(Mc.cookie, { position: 5, watchedDelta: 5 });
 check('cancelled enrolment: media progress refused', mcan.status === 403, `${mcan.status} ${errCode(mcan)}`);
 
 // ================================================================ B. forced password change (mcp)
-const U = `qa-r5-mcp-${uniq()}`; const PW = 'Qa5pass1234';
+const U = `qa-r5-mcp-${uniq()}`; const PW = QA_PASSWORD;
 const cu = await req('/api/users', { method: 'POST', cookie: admin, body: { username: U, email: `${U}@example.test`, password: PW, mustChangePassword: true } });
 createdUsers.push(`${cu.data?.user?.id}:${U}`);
 const m = (await login(U, PW));
@@ -123,7 +128,7 @@ const bad = await req('/api/me/password', { method: 'POST', cookie: mc1, body: {
 check('mcp: weak new password refused', bad.status === 400, `${bad.status} ${errCode(bad)}`);
 const same = await req('/api/me/password', { method: 'POST', cookie: mc1, body: { currentPassword: PW, newPassword: PW } });
 note('mcp: new password equal to the old one', `${same.status} ${errCode(same) || ''}`);
-const NEW = 'Qa5other123';
+const NEW = QA_CHANGED_PASSWORD;
 const chg = await req('/api/me/password', { method: 'POST', cookie: same.status === 200 ? `lms_session=${(same.setCookie.join(',').match(/lms_session=([^;\s,]+)/) || [])[1]}` : mc1, body: { currentPassword: PW, newPassword: NEW } });
 const newCookie = `lms_session=${(chg.setCookie.join(',').match(/lms_session=([^;\s,]+)/) || [])[1]}`;
 const after = await req('/api/notes', { cookie: newCookie });

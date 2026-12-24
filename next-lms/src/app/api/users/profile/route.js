@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { requireSession } from '@/lib/server/auth';
+import { codedError } from '@/lib/server/api-errors';
 import {
     ensureDefaultOrganization,
     getUserDisplayName,
@@ -24,33 +25,36 @@ export async function GET(request) {
 
         const numericId = Number(userIdParam);
         const hasNumericId = Number.isInteger(numericId) && numericId > 0;
-        const currentUsername = String(session.user.username || '').toLowerCase();
-        const currentEmail = String(session.user.email || '').toLowerCase();
-        const requestedUsername = String(username || '').trim().toLowerCase();
-        const isSelfById = hasNumericId && numericId === session.uid;
-        const isSelfByUsername =
-            requestedUsername
-            && (requestedUsername === currentUsername || requestedUsername === currentEmail);
-
-        if (!session.isAdmin && (userIdParam || username) && !isSelfById && !isSelfByUsername) {
-            return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+        let where;
+        if (session.isAdmin) {
+            where = hasNumericId
+                ? { OR: [{ id: numericId }, ...(username ? [{ username }] : [])] }
+                : { username: username || session.user.username };
+        } else {
+            const currentUsername = String(session.user.username || '').toLowerCase();
+            const currentEmail = String(session.user.email || '').toLowerCase();
+            const conflictingId = searchParams.getAll('userId').some((id) =>
+                id !== '' && (!/^\d+$/.test(id) || !Number.isSafeInteger(Number(id)) || String(Number(id)) !== String(session.uid)));
+            const conflictingUsername = searchParams.getAll('username').some((value) => {
+                const requested = value.trim().toLowerCase();
+                return value !== '' && requested !== currentUsername && requested !== currentEmail;
+            });
+            if (conflictingId || conflictingUsername) {
+                return codedError(403, 'FORBIDDEN', 'คุณสามารถดูได้เฉพาะโปรไฟล์ของตนเอง');
+            }
+            where = { id: session.uid };
         }
-
-        const useId = session.isAdmin
-            ? hasNumericId
-            : true;
-        const effectiveUserId = useId ? (hasNumericId ? numericId : session.uid) : null;
-        const where = useId
-            ? { OR: [{ id: effectiveUserId }, ...(username ? [{ username }] : [])] }
-            : { username: username || session.user.username };
 
         const user = await prisma.user.findFirst({
             where,
-            include: { profile: true },
+            select: {
+                id: true, username: true, email: true, status: true, lastLoginAt: true,
+                profile: { select: { firstName: true, lastName: true, avatarUrl: true } },
+            },
         });
 
         if (!user) {
-            return NextResponse.json({ error: 'User not found' }, { status: 404 });
+            return codedError(404, 'NOT_FOUND', 'ไม่พบผู้ใช้');
         }
 
         const roleCodes = await listUserRoleCodes(user.id, organizationId);
@@ -89,7 +93,7 @@ export async function GET(request) {
             certificates,
         });
     } catch (err) {
-        console.error('[users/profile] failed', err);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        console.error('[users/profile] failed', { name: err?.name, code: err?.code });
+        return codedError(500, 'INTERNAL_ERROR', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง');
     }
 }

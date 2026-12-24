@@ -34,8 +34,8 @@ describe('YouTube ids', () => {
         expect(parseYouTubeId('javascript:alert(1)')).toBeNull();
     });
 
-    test('thumbnails are real: a local path or the YouTube still, never a remote stored path', () => {
-        expect(thumbnailOf({ thumbnailPath: '/images/a.png', type: 'MP4' })).toBe('/images/a.png');
+    test('thumbnails use uploaded images or the YouTube still', () => {
+        expect(thumbnailOf({ thumbnailPath: '/api/uploads/image?file=1760000000000-0f8fad5b-d9cb-469f-a165-70867728950e.png', type: 'MP4' })).toBe('/api/uploads/image?file=1760000000000-0f8fad5b-d9cb-469f-a165-70867728950e.png');
         expect(thumbnailOf({ thumbnailPath: '//evil.example/x.png', type: 'MP4' })).toBeNull();
         expect(thumbnailOf({ type: 'YOUTUBE', youtubeId: 'M7lc1UVf-VE' })).toBe('https://i.ytimg.com/vi/M7lc1UVf-VE/mqdefault.jpg');
         expect(thumbnailOf({ type: 'YOUTUBE', youtubeId: '"><x' })).toBeNull();
@@ -161,4 +161,23 @@ describe('media course form', () => {
         expect(courseBody(form, { withCategory: false, categoryId: 4 }).categoryId).toBe(4);
         expect(courseBody({ ...form, completionMode: 'ALL_ITEMS' }).completionPercent).toBeNull();
     });
+});
+
+test.each([
+    '/api/auth/logout',
+    '/api/anything',
+    'https://evil.example/pixel.gif',
+    '//evil',
+    '/uploads/../x',
+    '/api/uploads/image?file=%2e%2e.png',
+    '/api/uploads/image?file=folder\\x.png',
+    '/api/uploads/image?file=x.png&other=1',
+    '/api/uploads/image?file=x.png#fragment',
+    '/api/uploads/image?file=x.svg',
+    '/api/uploads/image?file=x.png\n',
+    '/images/course.png',
+    null,
+    '',
+])('legacy cover %j renders no image', (thumbnailPath) => {
+    expect(thumbnailOf({ thumbnailPath })).toBeNull();
 });

@@ -2,6 +2,7 @@ import { adminMediaError } from '../errors';
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireSession } from "@/lib/server/auth";
+import { TRANSCRIPT_SELECT } from "@/lib/media/projections";
 
 export async function GET(request) {
   try {
@@ -23,8 +24,9 @@ export async function GET(request) {
     return NextResponse.json(
       await prisma.transcript.findMany({
         where,
-        include: {
-          mediaItem: { select: { id: true, title: true, createdById: true } },
+        select: {
+          ...TRANSCRIPT_SELECT,
+          mediaItem: { select: { id: true, title: true } },
         },
         orderBy: { updatedAt: "desc" },
       }),

@@ -4,10 +4,12 @@ import { requireSession } from '@/lib/server/auth';
 import { readJsonBody } from '@/lib/server/request-validation';
 import { ensureDefaultOrganization } from '@/lib/server/enterprise-context';
 import { attemptsLeft, canSubmitAttempt, GRACE_MS, legacyOptionId, normalizeLegacyChoices } from '@/lib/design-gaps/quiz';
-import { effectiveSettings } from '@/lib/question-bank/attempts';
-import { applyQuizResult } from '@/lib/server/quiz-completion';
-import { findSectionEnrollment } from '@/lib/learning/section-progress';
-import { codedError } from '@/lib/server/api-errors';
+import { effectiveSettings, requireQuizEnrollment } from '@/lib/question-bank/attempts';
+import { applyQuizResult, withQuizCompletionTransaction } from '@/lib/server/quiz-completion';
+import { codedError, parsePositiveInt } from '@/lib/server/api-errors';
+import { respondQbError } from '@/lib/question-bank/errors';
+import { withProgressWriteQueue, withQuizWriteSlot } from '@/lib/server/db-retry';
+import { takeRateLimitToken } from '@/lib/server/rate-limit';
 
 function toNumber(value, fallback = 0) {
     const n = Number(value);
@@ -44,12 +46,14 @@ function isLegacyAnswerCorrect(q, provided) {
 
 function toLegacyQuestions(questions = [], { includeAnswers = true } = {}) {
     return questions.map((q) => {
-        const base = {
-            id: q.id,
-            question: q.questionText,
-            options: Array.isArray(q.choicesJson) ? q.choicesJson : [],
-        };
-        return includeAnswers ? { ...base, correctAnswer: toQuestionAnswers(q) } : base;
+        const options = Array.isArray(q.choicesJson) ? q.choicesJson : [];
+        const base = { id: q.id, question: q.questionText };
+        if (includeAnswers) return { ...base, options, correctAnswer: toQuestionAnswers(q) };
+
+        const safeOptions = normalizeLegacyChoices(options).options;
+        return { ...base, options: options.map((choice, index) =>
+            choice && typeof choice === 'object' ? safeOptions[index] : choice
+        ) };
     });
 }
 
@@ -59,13 +63,6 @@ function hasStaffAccess(session) {
 
 // Learners may only touch quizzes of courses they are actively enrolled in.
 const INACTIVE_ENROLLMENT_STATUSES = ['cancelled', 'dropped'];
-const QUIZ_ACCESS_MESSAGES = {
-    NOT_ENROLLED: 'ต้องลงทะเบียนหลักสูตรนี้ก่อนทำแบบทดสอบ',
-    NOT_ACTIVE: 'การลงทะเบียนนี้ไม่สามารถเรียนได้',
-    PENDING_APPROVAL: 'การลงทะเบียนยังรอการอนุมัติ',
-    LEARN_WINDOW_NOT_STARTED: 'ยังไม่ถึงช่วงเวลาเรียนของรอบนี้',
-    LEARN_WINDOW_EXPIRED: 'หมดช่วงเวลาเรียนของรอบนี้แล้ว',
-};
 
 function toLegacyQuizSummary(quiz) {
     return {
@@ -111,7 +108,14 @@ function toLegacyQuizDetail(quiz, { includeAnswers = true } = {}) {
     };
 }
 
-const BANK_SHAPE_INCLUDE = {
+const QUIZ_DETAIL_SELECT = {
+    id: true, courseId: true, sectionId: true, title: true, status: true, passingScore: true, timeLimitMin: true,
+    maxAttempts: true, shuffleQuestions: true, shuffleOptions: true, reviewMode: true,
+};
+const LEARNER_ATTEMPT_SELECT = {
+    id: true, enrollmentId: true, attemptNo: true, score: true, passed: true, submittedAt: true, startedAt: true, timedOut: true,
+};
+const BANK_SHAPE_SELECT = {
     drawRules: { select: { count: true } },
     _count: { select: { drawRules: true, fixedQuestions: true } },
 };
@@ -129,29 +133,55 @@ export async function GET(request) {
         const courseId = searchParams.get('courseId');
         const quizId = searchParams.get('id');
 
-        if (quizId) {
-            const parsedQuizId = parseInt(quizId, 10);
-            if (!Number.isInteger(parsedQuizId)) return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
-            const quiz = await prisma.quiz.findUnique({
-                where: { id: parsedQuizId },
-                include: {
-                    questions: { orderBy: { orderNo: 'asc' } },
-                    quiz_attempts: true,
-                    ...BANK_SHAPE_INCLUDE,
-                },
-            });
-            if (!quiz) return NextResponse.json({ error: 'Quiz not found' }, { status: 404 });
-            if (staff) return NextResponse.json(toLegacyQuizDetail(quiz));
+        if (quizId !== null) {
+            const { value: parsedQuizId } = parsePositiveInt(quizId, { field: 'id' });
+            if (!parsedQuizId) {
+                if (session.isAdmin) return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
+                return codedError(404, 'QUIZ_NOT_FOUND', 'ไม่พบแบบทดสอบ');
+            }
 
-            const enrollment = await prisma.enrollment.findFirst({
-                where: {
-                    userId: session.uid,
-                    courseId: quiz.courseId,
-                    status: { notIn: INACTIVE_ENROLLMENT_STATUSES },
+            if (staff) {
+                const organizationId = session.isAdmin ? null : session.organizationId || await ensureDefaultOrganization();
+                const managed = await prisma.quiz.findUnique({
+                    where: {
+                        id: parsedQuizId,
+                        ...(!session.isAdmin && { course: {
+                            organization_id: organizationId,
+                            OR: [
+                                { createdById: session.uid },
+                                { course_instructors: { some: { organization_id: organizationId, userId: session.uid } } },
+                            ],
+                        } }),
+                    },
+                    select: {
+                        ...QUIZ_DETAIL_SELECT,
+                        questions: {
+                            orderBy: { orderNo: 'asc' },
+                            select: { id: true, questionText: true, choicesJson: true, correct_answer_ids: true },
+                        },
+                        quiz_attempts: {
+                            select: { ...LEARNER_ATTEMPT_SELECT, quizId: true, course_id: true, answersJson: true, expiresAt: true },
+                        },
+                        ...BANK_SHAPE_SELECT,
+                    },
+                });
+                if (managed) return NextResponse.json(toLegacyQuizDetail(managed));
+                if (session.isAdmin) return NextResponse.json({ error: 'Quiz not found' }, { status: 404 });
+            }
+
+            const quiz = await prisma.quiz.findUnique({
+                where: { id: parsedQuizId, status: 'published' },
+                select: {
+                    ...QUIZ_DETAIL_SELECT,
+                    course: { select: { organization_id: true } },
+                    questions: { orderBy: { orderNo: 'asc' }, select: { id: true, questionText: true, choicesJson: true } },
+                    quiz_attempts: { where: { enrollments: { userId: session.uid } }, select: LEARNER_ATTEMPT_SELECT },
+                    ...BANK_SHAPE_SELECT,
                 },
-                select: { id: true, cohorts: { select: { examConfig: true } } },
             });
-            if (!enrollment) return NextResponse.json({ error: 'Enrollment required' }, { status: 403 });
+            if (!quiz) return codedError(404, 'QUIZ_NOT_FOUND', 'ไม่พบแบบทดสอบ');
+
+            const enrollment = await requireQuizEnrollment({ userId: session.uid, quiz });
             const settings = effectiveSettings(quiz, enrollment.cohorts?.examConfig);
             const open = await prisma.quizAttempt.findFirst({
                 where: { quizId: quiz.id, enrollmentId: enrollment.id, submittedAt: null, questions: { some: {} } },
@@ -207,8 +237,38 @@ export async function GET(request) {
 
         return NextResponse.json(quizzes.map(toLegacyQuizSummary));
     } catch (err) {
-        console.error('[quizzes/GET] failed', err);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        return respondQbError(err, 'quizzes/GET');
+    }
+}
+
+// Share overlapping reads for the same learner and quiz. Each write still
+// checks enrollment eligibility again under the lock.
+const pendingLegacySubmitReads = new Map();
+
+async function loadLegacySubmitContext(userId, quizId) {
+    const key = userId + ':' + quizId;
+    const pending = pendingLegacySubmitReads.get(key);
+    if (pending) return pending;
+
+    const load = (async () => {
+        const quiz = await prisma.quiz.findUnique({
+            where: { id: quizId, status: 'published' },
+            select: {
+                ...QUIZ_DETAIL_SELECT,
+                questions: { orderBy: { orderNo: 'asc' }, select: { question_type: true, choicesJson: true, correct_answer_ids: true } },
+                course: { select: { id: true, hasCertificate: true, certificateMode: true, title: true, organization_id: true } },
+                _count: { select: { drawRules: true, fixedQuestions: true } },
+            },
+        });
+        if (!quiz || isBankBacked(quiz)) return { quiz };
+        const enrollment = await requireQuizEnrollment({ userId, quiz });
+        return { quiz, enrollment };
+    })();
+    pendingLegacySubmitReads.set(key, load);
+    try {
+        return await load;
+    } finally {
+        pendingLegacySubmitReads.delete(key);
     }
 }
 
@@ -219,8 +279,6 @@ export async function POST(request) {
     try {
         const { session, response } = await requireSession(request);
         if (response) return response;
-        const organizationId = await ensureDefaultOrganization();
-
         const { data: body, response: invalidBodyResponse } = await readJsonBody(request);
         if (invalidBodyResponse) return invalidBodyResponse;
 
@@ -241,6 +299,7 @@ export async function POST(request) {
                 return NextResponse.json({ error: 'questions required' }, { status: 400 });
             }
 
+            const organizationId = await ensureDefaultOrganization();
             const course = await prisma.course.findFirst({
                 where: { id: courseId, organization_id: organizationId },
                 select: { id: true },
@@ -292,45 +351,33 @@ export async function POST(request) {
             return NextResponse.json({ success: true, quiz: toLegacyQuizDetail(quiz) });
         }
 
-        // Otherwise, it's an answer submission
+        // Share the per-user submit bucket with the attempt flow.
+        const rate = takeRateLimitToken({ key: `quiz-submit:${session.uid}`, windowMs: 60_000, maxAttempts: 60 });
+        if (!rate.allowed) {
+            return codedError(429, 'RATE_LIMITED', 'ทำรายการบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่', null, {
+                'Retry-After': String(rate.retryAfterSeconds),
+            });
+        }
+
         const { quizId, answers } = body;
-        if (!quizId || !answers) {
+        if (quizId === undefined || !answers) {
             return NextResponse.json({ error: 'quizId and answers required' }, { status: 400 });
         }
 
+        const parsedQuizId = typeof quizId === 'number' || typeof quizId === 'string'
+            ? parsePositiveInt(quizId).value
+            : undefined;
+        if (!parsedQuizId) return codedError(404, 'QUIZ_NOT_FOUND', 'ไม่พบแบบทดสอบ');
         const numericUserId = session.uid;
 
-        const quiz = await prisma.quiz.findUnique({
-            where: { id: parseInt(quizId, 10) },
-            include: {
-                questions: { orderBy: { orderNo: 'asc' } },
-                course: { select: { id: true, hasCertificate: true, certificateMode: true, title: true, organization_id: true } },
-                _count: { select: { drawRules: true, fixedQuestions: true } },
-            },
-        });
-        if (!quiz) return NextResponse.json({ error: 'Quiz not found' }, { status: 404 });
+        const { quiz, enrollment } = await loadLegacySubmitContext(numericUserId, parsedQuizId);
+        if (!quiz) return codedError(404, 'QUIZ_NOT_FOUND', 'ไม่พบแบบทดสอบ');
         if (isBankBacked(quiz)) {
             return NextResponse.json({
                 error: { code: 'ATTEMPT_FLOW_REQUIRED', message: 'แบบทดสอบนี้ต้องเริ่มทำผ่าน POST /api/quizzes/:id/attempts' },
             }, { status: 409 });
         }
 
-        const enrollment = await prisma.enrollment.findFirst({
-            where: {
-                userId: numericUserId,
-                courseId: quiz.courseId,
-                organization_id: quiz.course.organization_id,
-            },
-            select: { id: true, status: true, completedAt: true, cohorts: { select: { examConfig: true } } },
-        });
-        if (!enrollment || INACTIVE_ENROLLMENT_STATUSES.includes(String(enrollment.status || '').toLowerCase())) {
-            return NextResponse.json({ error: 'Enrollment required' }, { status: 403 });
-        }
-        // Security review M5: the player's access rule (approval, learning window).
-        const access = await findSectionEnrollment({ userId: numericUserId, courseId: quiz.courseId });
-        if (!access.allowed) {
-            return codedError(403, access.reason in QUIZ_ACCESS_MESSAGES ? access.reason : 'NOT_ACTIVE', QUIZ_ACCESS_MESSAGES[access.reason] || QUIZ_ACCESS_MESSAGES.NOT_ACTIVE);
-        }
         const settings = effectiveSettings(quiz, enrollment.cohorts?.examConfig);
 
         const questions = quiz.questions || [];
@@ -353,51 +400,44 @@ export async function POST(request) {
 
         const score = Math.round((correct / questions.length) * 100);
         const passed = score >= settings.passingScore;
-        const maxAttempt = await prisma.quizAttempt.aggregate({
-            where: { quizId: quiz.id, enrollmentId: enrollment.id },
-            _max: { attemptNo: true },
-            _count: { _all: true },
-        });
-        const attemptsUsed = Number(maxAttempt?._count?._all || 0);
-        if (!canSubmitAttempt(settings.maxAttempts, attemptsUsed)) {
-            return NextResponse.json({ error: 'Attempts exhausted', code: 'ATTEMPTS_EXHAUSTED' }, { status: 409 });
-        }
         // A client-sent startedAt is ignored (the server clock wins). This legacy
         // one-shot submit cannot enforce a time limit; the attempt flow
         // (POST /api/quizzes/:id/attempts) does, with a server-side expiresAt.
         const startedAt = new Date();
         const timedOut = false;
-        const nextAttemptNo = (maxAttempt?._max?.attemptNo || 0) + 1;
-
-        const attempt = await prisma.quizAttempt.create({
-            data: {
-                quizId: quiz.id,
-                enrollmentId: enrollment.id,
-                course_id: quiz.courseId,
-                attemptNo: nextAttemptNo,
-                score,
-                passed,
-                answersJson: answers,
-                submittedAt: new Date(),
-                startedAt,
-                timedOut,
-            },
-        });
-
-        if (timedOut) {
-            return NextResponse.json({
-                error: 'Quiz time limit exceeded',
-                code: 'TIME_LIMIT_EXCEEDED',
-                attempt: {
-                    id: attempt.id,
-                    timedOut: true,
-                    attemptsUsed: attemptsUsed + 1,
-                    attemptsLeft: attemptsLeft(settings.maxAttempts, attemptsUsed + 1),
-                },
-            }, { status: 409 });
+        const result = await withProgressWriteQueue(`quiz:${enrollment.id}`, () =>
+            withQuizCompletionTransaction({ quiz, enrollment, withSlot: withQuizWriteSlot }, async (transaction) => {
+                const { tx } = transaction;
+                const maxAttempt = await tx.quizAttempt.aggregate({
+                    where: { quizId: quiz.id, enrollmentId: enrollment.id },
+                    _max: { attemptNo: true },
+                    _count: { _all: true },
+                });
+                const attemptsUsed = Number(maxAttempt?._count?._all || 0);
+                if (!canSubmitAttempt(settings.maxAttempts, attemptsUsed)) return null;
+                const attempt = await tx.quizAttempt.create({
+                    data: {
+                        quizId: quiz.id,
+                        enrollmentId: enrollment.id,
+                        course_id: quiz.courseId,
+                        attemptNo: (maxAttempt?._max?.attemptNo || 0) + 1,
+                        score,
+                        passed,
+                        answersJson: answers,
+                        submittedAt: startedAt,
+                        startedAt,
+                        timedOut,
+                    },
+                    select: { id: true },
+                });
+                const certificateState = await applyQuizResult({ quiz, enrollment, userId: numericUserId, passed }, transaction);
+                return { attempt, attemptsUsed, certificateState };
+            }),
+        );
+        if (!result) {
+            return NextResponse.json({ error: 'Attempts exhausted', code: 'ATTEMPTS_EXHAUSTED' }, { status: 409 });
         }
-
-        const certificateState = await applyQuizResult({ quiz, enrollment, userId: numericUserId, passed });
+        const { attempt, attemptsUsed, certificateState } = result;
 
         return NextResponse.json({
             success: true,
@@ -414,7 +454,6 @@ export async function POST(request) {
             },
         });
     } catch (err) {
-        console.error('[quizzes/POST] failed', err);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        return respondQbError(err, 'quizzes/POST');
     }
 }

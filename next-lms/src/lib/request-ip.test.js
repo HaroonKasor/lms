@@ -1,6 +1,6 @@
 /** @jest-environment node */
 // Security review M1: X-Forwarded-For is trusted only when TRUSTED_PROXY_HOPS says so.
-import { accountLimiterIp, getTrustedRequestIp, isTrustedClientIp } from './request-ip';
+import { accountLimiterIp, getTrustedRequestIp, isTrustedClientIp, loginLimiterIp } from './request-ip';
 
 const req = (headers) => ({ headers: new Headers(headers) });
 const ORIGINAL = { ...process.env };
@@ -46,4 +46,24 @@ test('cf-connecting-ip only with TRUST_CF_CONNECTING_IP=true', () => {
     expect(getTrustedRequestIp(req({ 'cf-connecting-ip': '7.7.7.7' }))).toBe('untrusted:unknown');
     process.env.TRUST_CF_CONNECTING_IP = 'true';
     expect(getTrustedRequestIp(req({ 'cf-connecting-ip': '7.7.7.7' }))).toBe('7.7.7.7');
+});
+
+test('Cloudflare through Caddy gives the app a single resolved XFF address', () => {
+    process.env.TRUSTED_PROXY_HOPS = '1';
+    process.env.TRUST_CF_CONNECTING_IP = 'false';
+    expect(getTrustedRequestIp(req({ 'x-forwarded-for': '203.0.113.7', 'cf-connecting-ip': '203.0.113.7' }))).toBe('203.0.113.7');
+    // For a direct connection Caddy resolves the peer address and overwrites XFF.
+    expect(getTrustedRequestIp(req({ 'x-forwarded-for': '192.0.2.10', 'cf-connecting-ip': '203.0.113.7' }))).toBe('192.0.2.10');
+});
+
+test.each([
+    ['2001:0DB8:0000:1234:000a:0000:1234:0001', '2001:db8:0:1234::/64'],
+    ['2001:db8:0:1234::99', '2001:db8:0:1234::/64'],
+    ['2001:db8::1', '2001:db8:0:0::/64'],
+    ['::1', '0:0:0:0::/64'],
+    ['::ffff:192.0.2.10', '192.0.2.10'],
+    ['untrusted:2001:db8::1', 'untrusted:2001:db8:0:0::/64'],
+    ['192.0.2.10', '192.0.2.10'],
+])('uses %s as login network %s', (input, expected) => {
+    expect(loginLimiterIp(input)).toBe(expected);
 });

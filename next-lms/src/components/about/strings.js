@@ -45,9 +45,9 @@ export const aboutStrings = {
     now: {
         title: 'ตอนนี้เรากำลังทำอะไร',
         items: [
-            { title: 'แอปมือถือ', status: 'กำลังออกแบบ', tone: 'brand' },
+            { title: 'ใช้งานบนมือถือและแท็บเล็ตได้เต็มรูปแบบ', status: 'กำลังทำ', tone: 'brand' },
             { title: 'เส้นทางการเรียนเพิ่ม', status: 'กำลังจัดทำเนื้อหา', tone: 'brand' },
-            { title: 'เนื้อหาและหน้าเว็บภาษาอังกฤษ', status: 'วางแผน', tone: 'muted' },
+            { title: 'หน้าเว็บและเนื้อหาภาษาไทย/อังกฤษ', status: 'วางแผน', tone: 'muted' },
         ],
     },
     help: {

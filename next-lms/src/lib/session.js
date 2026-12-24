@@ -1,6 +1,5 @@
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
-const DEFAULT_SESSION_SECRET = 'change-this-session-secret';
 
 export const SESSION_COOKIE_NAME = 'lms_session';
 export const LOGOUT_MARKER_COOKIE_NAME = 'lms_logged_out';
@@ -109,10 +108,15 @@ async function sign(value, secret) {
 }
 
 export function getSessionSecret() {
-    const secret = process.env.SESSION_SECRET || process.env.NEXTAUTH_SECRET || DEFAULT_SESSION_SECRET;
-    const isWeakDefault = !secret || secret === DEFAULT_SESSION_SECRET || String(secret).length < 32;
-    if (process.env.NODE_ENV === 'production' && isWeakDefault) {
-        throw new Error('SESSION_SECRET is missing or too weak in production');
+    const secret = process.env.SESSION_SECRET || process.env.NEXTAUTH_SECRET;
+    const trimmed = secret?.trim();
+    if (!trimmed) throw new Error('SESSION_SECRET is required');
+    // Keep the production validation in sync with docker/entrypoint.sh.
+    if (process.env.NODE_ENV === 'production' && (
+        trimmed.length < 32 || /^(.)\1*$/su.test(trimmed)
+        || /^(?:change[-_ ]?(?:me|this)|replace[-_ ]?(?:me|with)|your[-_ ]?(?:(?:session|nextauth)[-_ ]?)?secret|(?:dev|example|default|dummy|test)[-_ ]?(?:session[-_ ]?)?secret|placeholder)(?:$|[-_ ])/i.test(trimmed)
+    )) {
+        throw new Error('SESSION_SECRET must be at least 32 characters and must not be a placeholder or repeated character in production');
     }
     return secret;
 }
@@ -165,13 +169,34 @@ export function getCandidateCookieDomains(request) {
     if (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0') return [];
     if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return [];
 
-    const labels = host.split('.').filter(Boolean);
+    const labels = host.split('.');
+    if (host.length > 253 || labels.some((label) => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) return [];
     const rootDomain = labels.length >= 2 ? labels.slice(-2).join('.') : host;
     const values = [host, `.${host}`];
     if (rootDomain && rootDomain !== host) {
         values.push(rootDomain, `.${rootDomain}`);
     }
     return Array.from(new Set(values));
+}
+
+// NextResponse.cookies keys by name. Append each scope directly so earlier
+// Set-Cookie headers survive, including the host-only cookie.
+export function appendScopedCookie(headers, request, name, value, options) {
+    const attributes = [
+        name + '=' + encodeURIComponent(value),
+        'Path=' + options.path,
+        'SameSite=' + options.sameSite,
+    ];
+    if (options.httpOnly) attributes.push('HttpOnly');
+    if (options.secure) attributes.push('Secure');
+    if (Number.isFinite(options.maxAge)) attributes.push('Max-Age=' + options.maxAge);
+    if (options.expires) attributes.push('Expires=' + options.expires.toUTCString());
+
+    const cookie = attributes.join('; ');
+    headers.append('Set-Cookie', cookie);
+    for (const domain of getCandidateCookieDomains(request)) {
+        headers.append('Set-Cookie', cookie + '; Domain=' + domain);
+    }
 }
 
 export async function createSessionToken(payload, options = {}) {
@@ -208,7 +233,12 @@ export async function createSessionToken(payload, options = {}) {
 
 export async function verifySessionToken(token, options = {}) {
     if (!token || typeof token !== 'string') return null;
-    const secret = options.secret || getSessionSecret();
+    let secret;
+    try {
+        secret = options.secret || getSessionSecret();
+    } catch {
+        return null;
+    }
     const [encodedPayload, signature] = token.split('.');
     if (!encodedPayload || !signature) return null;
 

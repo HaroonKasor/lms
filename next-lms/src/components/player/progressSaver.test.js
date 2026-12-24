@@ -126,6 +126,46 @@ describe('progress save scheduler', () => {
         expect(h.calls).toHaveLength(2);
     });
 
+    it('honours Retry-After on 503', async () => {
+        const h = harness([{ ok: false, status: 503, error: { code: 'MAINTENANCE', retryAfter: 30 } }]);
+        await h.play(0, 15);
+        await h.advance(BACKOFF_MS[0]);
+        expect(h.calls).toHaveLength(1);
+        await h.advance(30000);
+        expect(h.calls).toHaveLength(2);
+    });
+
+    it('caps a huge Retry-After at 120 s', async () => {
+        const h = harness([{ ok: false, status: 503, error: { code: 'MAINTENANCE', retryAfter: 3600 } }]);
+        await h.play(0, 15);
+        await h.advance(119000);
+        expect(h.calls).toHaveLength(1);
+        await h.advance(1500);
+        expect(h.calls).toHaveLength(2);
+    });
+
+    it('409 PROGRESS_BUSY retries with backoff, keeps the watched time, then saves it', async () => {
+        const h = harness([{ ok: false, status: 409, error: { code: 'PROGRESS_BUSY', message: 'busy' } }]);
+        await h.play(0, 15);
+        expect(h.calls).toHaveLength(1);
+        expect(h.statuses.at(-1)).toMatchObject({ status: 'retrying' });
+        expect(h.saver.snapshot().stopped).toBe(false);
+        expect(h.saver.snapshot().pendingDelta).toBeGreaterThan(14);
+        await h.advance(BACKOFF_MS[0]);
+        expect(h.calls).toHaveLength(2);
+        expect(h.calls[1].payload.watchedDelta).toBeGreaterThanOrEqual(h.calls[0].payload.watchedDelta);
+        expect(h.statuses.at(-1).status).toBe('ok');
+        expect(h.saved).toHaveLength(1);
+    });
+
+    it('a 409 with another code is still permanent (stopped)', async () => {
+        const h = harness([{ ok: false, status: 409, error: { code: 'CONFLICT', message: 'x' } }]);
+        await h.play(0, 15);
+        expect(h.statuses.at(-1)).toMatchObject({ status: 'stopped' });
+        await h.advance(120000);
+        expect(h.calls).toHaveLength(1);
+    });
+
     it('gives up after the backoff list and waits for a manual retry', async () => {
         const fail = { ok: false, status: 500, error: { code: 'INTERNAL_ERROR' } };
         const h = harness(Array(BACKOFF_MS.length + 1).fill(fail));

@@ -20,7 +20,11 @@ function rateLimited(result) {
 export function loginFailure(result) {
     const status = Number(result?.status) || 0;
     const code = result?.error?.code || '';
-    if (status === 429 || code === 'RATE_LIMITED') return { message: rateLimited(result), kind: 'rate' };
+    if (status === 429 || code === 'RATE_LIMITED') {
+        // Network/capacity limit: say so, never "failed" or anything about the account.
+        const wait = waitText(result?.error?.retryAfter);
+        return { message: wait ? s.errors.loginNetworkBusyFor(wait) : s.errors.loginNetworkBusy, kind: 'rate' };
+    }
     if (code === 'EMAIL_NOT_VERIFIED') return { message: s.unverifiedBody, kind: 'unverified' };
     if (code === 'ACCOUNT_CLOSED') return { message: s.errors.accountClosed, kind: 'closed' };
     if (status === 401 || status === 403) return { message: s.errors.invalidCredentials };
@@ -115,7 +119,7 @@ export function changePasswordFailure(result) {
     const code = result?.error?.code || '';
     const message = result?.error?.message || '';
     if (status === 429 || code === 'RATE_LIMITED') return { message: rateLimited(result) };
-    if (code === 'WRONG_PASSWORD') return { field: 'current', message: message || s.errors.invalidCredentials };
+    if (code === 'WRONG_PASSWORD') return { field: 'current', message: message || s.errors.wrongCurrentPassword };
     if (code === 'INVALID_PASSWORD' && result?.error?.field === 'newPassword') return { field: 'next', message: message || s.errors.passwordLength };
     if (code === 'NO_PASSWORD_SET') return { message: s.errors.noPasswordSet };
     if (status === 0) return { message: message || s.errors.generic };

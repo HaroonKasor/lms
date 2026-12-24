@@ -86,8 +86,8 @@ export async function GET(request) {
             limit: result.limit,
             filters: result.filters,
         });
-    } catch (err) {
-        console.error('[admin/cookie-consent-logs/GET] failed', err);
+    } catch {
+        console.error('[admin/cookie-consent-logs/GET] failed');
         return codedError(500, 'CONSENT_LOG_READ_FAILED', 'ไม่สามารถอ่านบันทึกการยินยอมได้');
     }
 }

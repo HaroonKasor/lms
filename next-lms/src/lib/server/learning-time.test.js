@@ -2,13 +2,17 @@
 
 jest.mock('@/lib/prisma', () => ({ __esModule: true, default: { $transaction: jest.fn(), $executeRaw: jest.fn(), learningTimeDaily: { findMany: jest.fn() } } }));
 jest.mock('@/lib/server/auth', () => ({ requireSession: jest.fn() }));
-jest.mock('@/lib/media/access', () => ({ findActiveMediaEnrollment: jest.fn(async () => ({ allowed: true })), isPrivileged: jest.fn(() => false) }));
+jest.mock('@/lib/media/access', () => ({
+    ...jest.requireActual('@/lib/media/access'),
+    requireMediaCourseAccess: jest.fn(async () => undefined),
+}));
 jest.mock('@/lib/server/rate-limit', () => ({ takeRateLimitToken: jest.fn(() => ({ allowed: true })) }));
 jest.mock('@/lib/media/completion', () => ({ completeBoundCourse: jest.fn() }));
 jest.mock('@/lib/media/service', () => ({ updateProgress: jest.fn(async () => ({ progress: { mediaItemId: 1, watchedSeconds: 12, maxPositionSec: 30, completed: false }, courseCompleted: false, courseProgressPercent: 10, creditedSeconds: 12 })) }));
 
 import prisma from '@/lib/prisma';
 import { requireSession } from '@/lib/server/auth';
+import { updateProgress } from '@/lib/media/service';
 import { bangkokDay, creditLearningTime, readLearningTime, FIRST_CREDIT_SEC, MAX_CREDIT_PER_REQUEST_SEC } from './learning-time';
 import { GET as getLearningTime } from '@/app/api/me/learning-time/route';
 import { POST as postProgress } from '@/app/api/media/progress/route';
@@ -19,7 +23,6 @@ const valuesOf = (call) => call.slice(1);
 beforeEach(() => {
     jest.clearAllMocks();
     requireSession.mockResolvedValue({ session: { uid: 7, role: 'learner', isAdmin: false }, response: null });
-    prisma.$transaction.mockImplementation(async (work) => work({}));
     prisma.$executeRaw.mockResolvedValue(1);
 });
 
@@ -90,11 +93,29 @@ describe('GET /api/me/learning-time', () => {
 });
 
 describe('POST /api/media/progress credits learning time', () => {
+    const lockedState = { status: 'in_progress', progressPercent: 10, completedAt: null };
+    const enrollment = { ...lockedState, id: 21, userId: 7, courseId: 46, courses: { mediaCourseId: 5 } };
+    const tx = {
+        enrollment: {
+            findFirst: jest.fn(async () => enrollment),
+            findUnique: jest.fn(async () => enrollment),
+        },
+        $queryRaw: jest.fn(async () => [lockedState]),
+    };
+
+    beforeEach(() => {
+        prisma.$transaction.mockImplementation(async (work) => work(tx));
+    });
+
     const post = (body) => postProgress(new Request('http://localhost/api/media/progress', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }));
 
     test('a saved progress credits the delta for the session user', async () => {
         const response = await post({ mediaCourseId: 5, mediaItemId: 1, position: 30, watchedDelta: 15 });
         expect(response.status).toBe(200);
+        expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Function), { isolationLevel: 'ReadCommitted' });
+        expect(sqlOf(tx.$queryRaw.mock.calls[0])).toContain('FOR UPDATE');
+        expect(valuesOf(tx.$queryRaw.mock.calls[0])).toEqual([enrollment.id]);
+        expect(updateProgress).toHaveBeenCalledWith(expect.objectContaining({ lockedEnrollment: enrollment }), tx);
         expect(valuesOf(prisma.$executeRaw.mock.calls[0])[0]).toBe(7);
         // The server-credited seconds (12), not the claimed watchedDelta (15).
         expect(valuesOf(prisma.$executeRaw.mock.calls[0])[2]).toBe(12);
@@ -102,6 +123,10 @@ describe('POST /api/media/progress credits learning time', () => {
 
     test('a failed credit never fails the progress save', async () => {
         prisma.$executeRaw.mockRejectedValueOnce(new Error('table missing'));
-        expect((await post({ mediaCourseId: 5, mediaItemId: 1, position: 30, watchedDelta: 15 })).status).toBe(200);
+        const response = await post({ mediaCourseId: 5, mediaItemId: 1, position: 30, watchedDelta: 15 });
+        expect(response.status).toBe(200);
+        expect((await response.json()).progress).toMatchObject({ mediaItemId: 1, watchedSeconds: 12 });
+        expect(prisma.$executeRaw).toHaveBeenCalledTimes(1);
+        expect(updateProgress.mock.invocationCallOrder[0]).toBeLessThan(prisma.$executeRaw.mock.invocationCallOrder[0]);
     });
 });

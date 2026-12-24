@@ -131,7 +131,7 @@ describe('flow', () => {
         await act(async () => {
             fireEvent.click(within(dialog).getByRole('button', { name: 'เข้าสู่ระบบและบันทึกผล' }));
         });
-        expect(await screen.findByText('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง')).toBeInTheDocument();
+        expect(await screen.findByText('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง หากลองหลายครั้งแล้ว กรุณารอสักครู่ หรือใช้ “ลืมรหัสผ่าน”')).toBeInTheDocument();
         expect(screen.getByRole('dialog')).toBeInTheDocument();
         expect(apiFetch).not.toHaveBeenCalledWith(expect.stringContaining('/results'), expect.anything());
     });
@@ -187,7 +187,7 @@ describe('error text', () => {
         expect(flowError({ status: 500, error: { code: 'INTERNAL_ERROR' } })).toMatch(/ระบบขัดข้อง/);
         expect(flowError({ status: 0, error: { code: 'NETWORK_ERROR', message: 'offline' } })).toMatch(/ระบบขัดข้อง/);
         expect(loginError({ status: 403, error: { code: 'EMAIL_NOT_VERIFIED' } })).toMatch(/ยืนยันอีเมล/);
-        expect(loginError({ status: 429, error: {} })).toMatch(/บ่อยเกินไป/);
+        expect(loginError({ status: 429, error: {} })).toBe('มีการเข้าสู่ระบบจากเครือข่ายนี้จำนวนมาก กรุณารอสักครู่');
         expect(loginError({ status: 500, error: { message: 'Internal server error' } })).toMatch(/ระบบขัดข้อง/);
     });
 });

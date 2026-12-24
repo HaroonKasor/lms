@@ -473,12 +473,6 @@ export default function Navbar() {
                 cache: 'no-store',
                 keepalive: true,
             });
-            await fetch('/api/auth/logout', {
-                method: 'GET',
-                credentials: 'include',
-                cache: 'no-store',
-                keepalive: true,
-            });
         } catch { }
         clearUser();
         localStorage.removeItem('lms_ui_chat_open');

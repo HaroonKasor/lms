@@ -1,3 +1,6 @@
+// Required environment variables: QA_PASSWORD.
+const QA_PASSWORD = process.env.QA_PASSWORD;
+if (!QA_PASSWORD) throw new Error('QA_PASSWORD is required.');
 /*
  * QA round 2: generic attacks (proxy path variants, HEAD, trailing/double slash, encoded segments,
  * x-middleware-subrequest, method override, content types, oversized bodies, cookie flags) and a deep
@@ -14,7 +17,7 @@ const admin = await session('demo-admin');
 const certCode = (await withDb((c) => c.query('SELECT verify_code FROM certificates WHERE id=6')))[0].verify_code;
 
 // ---------------------------------------------------------------- cookie flags
-const lg = await login(L.username, 'Qa2pass1234');
+const lg = await login(L.username, QA_PASSWORD);
 const sc = lg.setCookie.find((c) => c.startsWith('lms_session=')) || '';
 check('session cookie HttpOnly + SameSite', /HttpOnly/i.test(sc) && /SameSite=(Lax|Strict)/i.test(sc), sc.replace(/lms_session=[^;]+/, 'lms_session=<redacted>'));
 

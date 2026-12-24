@@ -174,18 +174,25 @@ describe('banks, categories and questions', () => {
     });
 
     test('list never returns answer keys', async () => {
-        prisma.bankQuestion.findMany.mockResolvedValue([{ id: 9n, categoryId: 3n, type: 'single_choice', difficulty: 'easy', stem: 's', points: '1', tags: [], status: 'active', version: 1, usageCount: 0, updatedAt: new Date() }]);
+        prisma.bankQuestion.findMany.mockResolvedValue([{ id: 9n, categoryId: 3n, type: 'single_choice', difficulty: 'easy', stem: 's', points: '1', tags: [], status: 'active', version: 1, updatedAt: new Date() }]);
         prisma.bankQuestion.count.mockResolvedValue(1);
+        prisma.quizAttemptQuestion.groupBy.mockResolvedValue([{ bankQuestionId: 9n, _count: { _all: 3 } }]);
         const response = await questionsRoute.GET(req('GET', undefined, { url: 'http://localhost/api/admin/question-bank/banks/5/questions?page=1&pageSize=10' }), params({ bankId: '5' }));
         expect(response.status).toBe(200);
         expect(Object.keys(prisma.bankQuestion.findMany.mock.calls[0][0].select)).not.toContain('answerKey');
+        const { items } = await response.json();
+        expect(items[0]).toMatchObject({ id: 9, usageCount: 3 });
+        expect(items[0]).not.toHaveProperty('answerKey');
     });
 
     test('editing content bumps the version; tags only does not', async () => {
+        prisma.quizAttemptQuestion.count.mockResolvedValue(0);
         prisma.bankQuestion.update.mockImplementation(async ({ data }) => ({ ...QUESTION, ...data, version: data.version ? 2 : 1 }));
-        await questionRoute.PATCH(req('PATCH', { stem: 'โจทย์ใหม่' }), params({ questionId: '9' }));
+        const contentEdit = await questionRoute.PATCH(req('PATCH', { stem: 'โจทย์ใหม่' }), params({ questionId: '9' }));
+        expect(contentEdit.status).toBe(200);
         expect(prisma.bankQuestion.update.mock.calls[0][0].data.version).toEqual({ increment: 1 });
-        await questionRoute.PATCH(req('PATCH', { tags: ['excel'] }), params({ questionId: '9' }));
+        const tagsEdit = await questionRoute.PATCH(req('PATCH', { tags: ['excel'] }), params({ questionId: '9' }));
+        expect(tagsEdit.status).toBe(200);
         expect(prisma.bankQuestion.update.mock.calls[1][0].data.version).toBeUndefined();
         expect(writeAdminAudit).toHaveBeenCalledTimes(2);
     });

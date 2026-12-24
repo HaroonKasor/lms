@@ -26,11 +26,11 @@ jest.mock('@/lib/server/chat-safety', () => ({
     detectPromptInjection: jest.fn(() => ({ matched: false })),
     buildSafetyReply: jest.fn((kind) => `safety:${kind}`),
 }));
-jest.mock('@/lib/media/access', () => ({ findActiveMediaEnrollment: jest.fn(async () => ({ allowed: true })), isPrivileged: jest.fn(() => false) }));
+jest.mock('@/lib/media/access', () => ({ requireMediaCourseAccess: jest.fn(async () => undefined) }));
 
 import prisma from '@/lib/prisma';
 import { evaluateRateLimit } from '@/lib/server/chat-safety';
-import { findActiveMediaEnrollment } from '@/lib/media/access';
+import { requireMediaCourseAccess } from '@/lib/media/access';
 import { POST } from './route';
 
 const SEGMENTS = [
@@ -61,6 +61,7 @@ describe('stub provider', () => {
         expect(first.meta.provider).toBe('stub');
         expect(first.content).toMatch(/01:05 สบตาผู้ฟัง/);
         expect(first.content).toMatch(/00:05|02:10/);
+        expect(requireMediaCourseAccess).toHaveBeenCalledWith({ session: globalThis.__chatSession, mediaCourseId: 6, courseId: null });
         expect(prisma.mediaCourseItem.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { mediaCourseId: 6, mediaItemId: 6 } }));
     });
 
@@ -113,18 +114,22 @@ describe('order and access', () => {
         evaluateRateLimit.mockReturnValueOnce({ allowed: false, resetInMs: 1000 });
         await ask('x', { mediaCourseId: 6, mediaItemId: 6 });
         expect(prisma.mediaCourseItem.findFirst).not.toHaveBeenCalled();
-        expect(findActiveMediaEnrollment).not.toHaveBeenCalled();
+        expect(requireMediaCourseAccess).not.toHaveBeenCalled();
     });
 
     test('media questions need the player access rule', async () => {
-        findActiveMediaEnrollment.mockResolvedValueOnce({ allowed: false, reason: 'PENDING_APPROVAL' });
+        requireMediaCourseAccess.mockRejectedValueOnce(Object.assign(new Error('การลงทะเบียนยังรอการอนุมัติ'), { code: 'PENDING_APPROVAL', status: 403 }));
         const forbidden = await ask('x', { mediaCourseId: 6, mediaItemId: 6, courseId: 54 });
         expect(forbidden.status).toBe(403);
-        expect(findActiveMediaEnrollment).toHaveBeenCalledWith({ userId: 7, mediaCourseId: 6, courseId: 54 });
+        expect(await forbidden.json()).toMatchObject({ error: { code: 'FORBIDDEN' } });
+        expect(requireMediaCourseAccess).toHaveBeenCalledWith({ session: globalThis.__chatSession, mediaCourseId: 6, courseId: 54 });
         expect(prisma.mediaCourseItem.findFirst).not.toHaveBeenCalled();
 
+        requireMediaCourseAccess.mockClear();
         globalThis.__chatSession = null;
         expect((await ask('x', { mediaCourseId: 6, mediaItemId: 6 })).status).toBe(401);
+        expect(requireMediaCourseAccess).not.toHaveBeenCalled();
+        expect(prisma.mediaCourseItem.findFirst).not.toHaveBeenCalled();
     });
 
     test('an item outside the media course is 404; bad or half ids are 400', async () => {

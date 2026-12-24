@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { codedError } from '@/lib/server/api-errors';
 import { getRequestIp } from '@/lib/server/auth';
 import { hasMailConfig, sendNewsletterSubscriptionNotification } from '@/lib/server/mailer';
 import { subscribeNewsletter } from '@/lib/server/newsletter';
@@ -7,62 +8,70 @@ import { readJsonBody } from '@/lib/server/request-validation';
 
 const SUBSCRIBE_WINDOW_MS = 15 * 60 * 1000;
 const SUBSCRIBE_MAX_ATTEMPTS = 8;
-const DEFAULT_NOTIFY_TO = '6651630466@rumail.ru.ac.th';
+const SOURCE_PATTERN = /^[a-z0-9_-]{1,64}$/i;
+
+// The footer renders the top-level error as text. Keep the shared code and
+// field alongside it until the footer consumes the nested error contract.
+async function footerError(response) {
+    const { error: { code, message, field } } = await response.json();
+    return NextResponse.json({ error: message, code, ...(field ? { field } : {}) }, {
+        status: response.status,
+        headers: response.headers,
+    });
+}
 
 function isValidEmail(value) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
 export async function POST(request) {
     try {
         const { data: body, response: invalidBodyResponse } = await readJsonBody(request);
-        if (invalidBodyResponse) return invalidBodyResponse;
-
-        const email = String(body?.email || '').trim().toLowerCase();
-        const source = String(body?.source || 'footer').trim() || 'footer';
-
-        if (!email) {
-            return NextResponse.json({ error: 'Email is required' }, { status: 400 });
+        if (invalidBodyResponse) {
+            const response = invalidBodyResponse.status === 413
+                ? invalidBodyResponse
+                : codedError(invalidBodyResponse.status, 'INVALID_JSON', 'รูปแบบข้อมูลที่ส่งมาไม่ถูกต้อง');
+            return footerError(response);
         }
-        if (!isValidEmail(email)) {
-            return NextResponse.json({ error: 'Invalid email format' }, { status: 400 });
+
+        const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+        if (!email || email.length > 320 || !isValidEmail(email)) {
+            return footerError(codedError(400, 'INVALID_EMAIL', 'กรุณากรอกอีเมลให้ถูกต้อง', 'email'));
+        }
+
+        const source = typeof body.source === 'string' ? body.source.trim() || 'footer' : body.source ?? 'footer';
+        if (typeof source !== 'string' || !SOURCE_PATTERN.test(source)) {
+            return footerError(codedError(400, 'INVALID_SOURCE', 'แหล่งที่มาของการสมัครไม่ถูกต้อง', 'source'));
         }
 
         const ip = getRequestIp(request);
-        const limiterKey = `newsletter:${ip}`;
         const rate = takeRateLimitToken({
-            key: limiterKey,
+            key: 'newsletter:' + ip,
             windowMs: SUBSCRIBE_WINDOW_MS,
             maxAttempts: SUBSCRIBE_MAX_ATTEMPTS,
         });
         if (!rate.allowed) {
-            return NextResponse.json(
-                { error: 'Too many requests. Please try again later.' },
-                {
-                    status: 429,
-                    headers: {
-                        'Retry-After': String(rate.retryAfterSeconds),
-                    },
-                }
-            );
+            return footerError(codedError(429, 'RATE_LIMITED', 'มีการส่งคำขอมากเกินไป กรุณาลองใหม่ภายหลัง', null, {
+                'Retry-After': String(rate.retryAfterSeconds),
+            }));
         }
 
-        const result = await subscribeNewsletter({
+        const { state } = await subscribeNewsletter({
             email,
             source,
             requestedIp: ip,
-            userAgent: request?.headers?.get('user-agent') || '',
+            userAgent: request.headers.get('user-agent') || '',
         });
 
-        if (hasMailConfig()) {
-            const notifyTo = String(process.env.NEWSLETTER_NOTIFY_TO || process.env.CONTACT_FORM_TO || DEFAULT_NOTIFY_TO).trim() || DEFAULT_NOTIFY_TO;
-            sendNewsletterSubscriptionNotification({
-                notifyTo,
-                subscriberEmail: email,
-                source,
-            }).catch((mailErr) => {
-                console.error('[newsletter/subscribe] notify email failed', mailErr);
-            });
+        if ((state === 'subscribed' || state === 'reactivated') && hasMailConfig()) {
+            const notifyTo = String(process.env.NEWSLETTER_NOTIFY_TO || '').trim();
+            if (notifyTo) {
+                sendNewsletterSubscriptionNotification({ notifyTo, subscriberEmail: email, source }).catch(() => {
+                    console.error('[newsletter/subscribe] notify email failed');
+                });
+            } else {
+                console.warn('[newsletter/subscribe] NEWSLETTER_NOTIFY_TO is not configured');
+            }
         }
 
         return NextResponse.json({
@@ -70,9 +79,8 @@ export async function POST(request) {
             state: 'subscribed',
             message: 'Subscription successful.',
         });
-    } catch (err) {
-        console.error('[newsletter/subscribe] failed', err);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    } catch {
+        console.error('[newsletter/subscribe] failed');
+        return footerError(codedError(500, 'INTERNAL_ERROR', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง'));
     }
 }
-

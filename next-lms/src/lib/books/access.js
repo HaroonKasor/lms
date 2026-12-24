@@ -15,9 +15,17 @@ export async function canReadBook({ book, userId, session, db = prisma }) {
     if (String(session?.role || '').toLowerCase() !== 'learner') return false;
     if (book.status !== 'published' || book.visibility === 'hidden') return false;
     if (book.visibility === 'public_learners') return true;
-    const bindings = await db.bookCourse.findMany({ where: { bookId: book.id }, select: { courseId: true } });
-    for (const binding of bindings) {
-        const access = await findSectionEnrollment({ userId, courseId: binding.courseId, db });
+    const [direct, sections] = await Promise.all([
+        db.bookCourse.findMany({ where: { bookId: book.id }, select: { courseId: true } }),
+        db.section.findMany({
+            where: { bookId: book.id, isActive: true, course: { deletedAt: null } },
+            select: { courseId: true },
+            distinct: ['courseId'],
+        }),
+    ]);
+    const courseIds = new Set([...direct, ...sections].map((binding) => Number(binding.courseId)));
+    for (const courseId of courseIds) {
+        const access = await findSectionEnrollment({ userId, courseId, db });
         if (access.allowed) return true;
     }
     return false;

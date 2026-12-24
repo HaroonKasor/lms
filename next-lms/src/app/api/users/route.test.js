@@ -38,7 +38,7 @@ test('GET excludes trash and exposes real login timestamps without password hash
     const active = { id: 2n, username: 'learner', email: 'l@example.test', emailVerified: true, status: 'active', createdAt: new Date('2026-01-01'), updatedAt: new Date('2026-01-02'), lastLoginAt: new Date('2026-01-03'), mustChangePassword: false, deletedAt: null, purgedAt: null, profile: null };
     prisma.user.findMany.mockResolvedValue([active]); prisma.userRole.findMany.mockResolvedValue([]);
     const json = await (await GET(request('GET', 'http://localhost/api/users'))).json();
-    expect(json).toHaveLength(1); expect(json[0]).toMatchObject({ id: 2, lastLoginAt: '2026-01-03T00:00:00.000Z', updatedAt: '2026-01-02T00:00:00.000Z' }); expect(JSON.stringify(json)).not.toMatch(/passwordHash|password_hash/i);
+    expect(json).toHaveLength(1); expect(json[0]).toMatchObject({ id: 2, deletedAt: null, createdAt: '2026-01-01T00:00:00.000Z', lastLoginAt: '2026-01-03T00:00:00.000Z', updatedAt: '2026-01-02T00:00:00.000Z' }); expect(JSON.stringify(json)).not.toMatch(/passwordHash|password_hash/i);
     expect(prisma.user.findMany.mock.calls[0][0].where).toMatchObject({ deletedAt: null, purgedAt: null });
 });
 
@@ -226,5 +226,73 @@ describe('P7-BUG-002 parallel create', () => {
         prisma.$transaction.mockImplementation(async (work) => { calls += 1; if (calls % 2 === 0) throw deadlock(); return work(prisma); });
         const responses = await Promise.all([0, 1, 2, 3].map((i) => POST(request('POST', 'http://localhost/api/users', { ...body, username: `qa-bf-race-${i}`, email: `qa-bf-race-${i}@example.test` }))));
         expect(responses.map((r) => r.status)).toEqual([200, 200, 200, 200]);
+    });
+});
+
+
+test('GET normalizes the trash filter and returns deletedAt for trashed users', async () => {
+    const deletedAt = new Date('2026-01-03');
+    prisma.user.findMany.mockResolvedValueOnce([{ id: 2n, username: 'qa-cxa-trash', status: 'suspended', deletedAt }]);
+    prisma.user.count.mockResolvedValueOnce(1);
+    prisma.userRole.findMany.mockResolvedValueOnce([]);
+    const response = await GET(request('GET', 'http://localhost/api/users?status=TRASH&page=1&pageSize=10'));
+    expect(response.status).toBe(200);
+    expect(prisma.user.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { deletedAt: { not: null }, purgedAt: null }, take: 10 }));
+    expect(await response.json()).toMatchObject({ total: 1, items: [{ deletedAt: deletedAt.toISOString() }] });
+});
+
+test('POST rejects a password that is not a string', async () => {
+    const response = await POST(request('POST', 'http://localhost/api/users', { username: 'qa-cxa-types', email: 'qa-cxa-types@example.test', password: ['letters123'] }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: { code: 'INVALID_PASSWORD' } });
+    expect(prisma.user.create).not.toHaveBeenCalled();
+});
+
+describe('invitation URL configuration', () => {
+    const previous = { APP_URL: process.env.APP_URL, NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL };
+    const mailer = require('@/lib/server/mailer');
+    const reset = require('@/lib/server/password-reset');
+    const inviteRequest = () => new Request('http://attacker.example.test/api/users', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', host: 'attacker.example.test', 'x-forwarded-host': 'forwarded.example.test' },
+        body: JSON.stringify({ username: 'invite-fixture', email: 'invite@example.test', invite: true }),
+    });
+
+    beforeEach(() => {
+        delete process.env.APP_URL;
+        delete process.env.NEXT_PUBLIC_APP_URL;
+        mailer.hasMailConfig.mockReturnValue(true);
+        prisma.user.findFirst.mockResolvedValue(null);
+        prisma.user.create.mockResolvedValue({ id: 9n, username: 'invite-fixture', email: 'invite@example.test', status: 'active' });
+        reset.createPasswordResetToken.mockResolvedValue({ token: 'mock-reset-token' });
+    });
+
+    afterEach(() => {
+        for (const [key, value] of Object.entries(previous)) {
+            if (value === undefined) delete process.env[key];
+            else process.env[key] = value;
+        }
+        mailer.hasMailConfig.mockReturnValue(false);
+    });
+
+    test('ignores request and forwarded host in the email link', async () => {
+        process.env.APP_URL = 'https://lms.example.test';
+        process.env.NEXT_PUBLIC_APP_URL = 'https://secondary.example.test';
+        const response = await POST(inviteRequest());
+        expect(response.status).toBe(200);
+        expect(await response.json()).toMatchObject({ invitationSent: true });
+        expect(mailer.sendPasswordResetEmail).toHaveBeenCalledWith(expect.objectContaining({
+            resetUrl: 'https://lms.example.test/reset-password?token=mock-reset-token',
+        }));
+    });
+
+    test.each([undefined, 'invalid URL', 'ftp://lms.example.test', 'https://fixture@lms.example.test'])('missing or invalid configuration fails before account creation or token issuance (%s)', async (configured) => {
+        if (configured !== undefined) process.env.APP_URL = configured;
+        const response = await POST(inviteRequest());
+        expect(response.status).toBe(503);
+        expect(await response.json()).toHaveProperty('error.code', 'INTERNAL_ERROR');
+        expect(prisma.user.create).not.toHaveBeenCalled();
+        expect(reset.createPasswordResetToken).not.toHaveBeenCalled();
+        expect(mailer.sendPasswordResetEmail).not.toHaveBeenCalled();
     });
 });

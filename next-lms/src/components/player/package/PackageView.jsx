@@ -7,7 +7,7 @@ import PlayerShell from '@/components/shells/PlayerShell';
 import { Button, ErrorState, Skeleton, buttonClasses, cx, useToast } from '@/components/ui';
 import { colorTransition } from '@/components/ui/cx';
 import PackagePage, { pageTitle } from './PackagePage';
-import { getLearnerPackage, sendAnswer, sendProgress, sendProgressOnLeave } from './api';
+import { getLearnerPackage, isProgressBusy, sendAnswer, sendProgress, sendProgressOnLeave } from './api';
 import { pk } from './strings';
 
 const BEACON_MS = 15_000;
@@ -77,6 +77,7 @@ export default function PackageView({ course, packageId }) {
     const [completed, setCompleted] = useState(false);
     const visibleSince = useRef(null);
     const indexRef = useRef(0);
+    const beaconSeq = useRef(0);
 
     const fetchPackage = useCallback(() => {
         getLearnerPackage(packageId).then((result) => {
@@ -108,7 +109,8 @@ export default function PackageView({ course, packageId }) {
             const now = Date.now();
             const delta = visibleSince.current ? (now - visibleSince.current) / 1000 : 0;
             visibleSince.current = document.visibilityState === 'visible' ? now : null;
-            sendProgress(packageId, { currentPage: nextPage, watchedDelta: delta }).then((result) => {
+            const seq = ++beaconSeq.current;
+            sendProgress(packageId, { currentPage: nextPage, watchedDelta: delta }, () => seq !== beaconSeq.current).then((result) => {
                 const progress = result.ok ? result.data?.progress : null;
                 if (!progress) return;
                 if (Array.isArray(progress.pages)) setDone(pageStates(progress));
@@ -162,9 +164,12 @@ export default function PackageView({ course, packageId }) {
     const check = async (page, answers) => {
         const result = await sendAnswer(packageId, page.id, answers);
         if (!result.ok) {
+            // Still busy after the retries: PackagePage shows the red box with a retry button.
+            if (isProgressBusy(result)) return { error: result.error?.message || pk.busyMessage };
             toast.error(result.error?.message || pk.checkFailed);
             return null;
         }
+        // `course` may be null (answer saved, course projection deferred): it is not needed here.
         const feedback = Array.isArray(result.data?.feedback) ? result.data.feedback : [];
         // The page counts as answered once every question on it has a first answer.
         if (feedback.length >= (page.questions?.length || 0)) setDone((prev) => ({ ...prev, [page.id]: true }));

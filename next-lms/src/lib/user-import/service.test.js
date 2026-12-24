@@ -32,6 +32,7 @@ jest.mock('@/lib/server/mailer', () => ({
     sendPasswordResetEmail: jest.fn(async () => null),
 }));
 
+import { NextRequest } from 'next/server';
 import prisma from '@/lib/prisma';
 import { writeAdminAudit } from '@/lib/server/admin-audit';
 import { createPasswordResetToken } from '@/lib/server/password-reset';
@@ -50,7 +51,14 @@ function request() {
 }
 
 beforeEach(() => {
+    jest.replaceProperty(process, 'env', {
+        ...process.env,
+        APP_URL: 'https://lms.example.test',
+        NEXT_PUBLIC_APP_URL: 'https://fallback.example.test',
+        PASSWORD_RESET_BASE_URL: 'https://legacy.example.test',
+    });
     jest.clearAllMocks();
+    hasMailConfig.mockReturnValue(true);
     clearImportStore();
     prisma.user.findMany.mockResolvedValue([]);
     prisma.user.findFirst.mockResolvedValue(null);
@@ -67,6 +75,48 @@ beforeEach(() => {
             deleteMany: jest.fn(),
         },
     }));
+});
+
+afterEach(() => jest.restoreAllMocks());
+
+function forgedRequest() {
+    return new NextRequest('https://attacker.example.test/api/admin/users/import/abc/confirm', {
+        method: 'POST',
+        headers: {
+            host: 'forged-host.example.test',
+            'x-forwarded-host': 'forged-forwarded.example.test',
+        },
+    });
+}
+
+test.each([
+    ['APP_URL', 'https://lms.example.test'],
+    ['NEXT_PUBLIC_APP_URL', 'https://fallback.example.test'],
+])('invitation links use configured %s despite forged request hosts', async (source, expectedOrigin) => {
+    if (source === 'NEXT_PUBLIC_APP_URL') delete process.env.APP_URL;
+    const preview = await previewImport(csvFile('username,full_name,email\nuser01,หนึ่ง,a@example.com\n'), 7);
+    const result = await confirmImport(preview.importId, 7, forgedRequest(), true);
+    expect(result.invitationsSent).toBe(1);
+    const url = new URL(sendPasswordResetEmail.mock.calls[0][0].resetUrl);
+    expect(url.origin).toBe(expectedOrigin);
+    expect(url.pathname).toBe('/reset-password');
+    expect(url.searchParams.has('token')).toBe(true);
+});
+
+test.each(['request headers only', 'legacy reset URL', 'invalid APP_URL'])('missing valid configured origin (%s) rejects before side effects and permits retry', async (scenario) => {
+    delete process.env.APP_URL;
+    delete process.env.NEXT_PUBLIC_APP_URL;
+    if (scenario !== 'legacy reset URL') delete process.env.PASSWORD_RESET_BASE_URL;
+    if (scenario === 'invalid APP_URL') process.env.APP_URL = 'ftp://invalid.example.test';
+    const preview = await previewImport(csvFile('username,full_name,email\nuser01,หนึ่ง,a@example.com\n'), 7);
+    await expect(confirmImport(preview.importId, 7, forgedRequest(), true))
+        .rejects.toMatchObject({ status: 503, code: 'INTERNAL_ERROR', message: expect.any(String) });
+    expect(prisma.user.create).not.toHaveBeenCalled();
+    expect(createPasswordResetToken).not.toHaveBeenCalled();
+    expect(sendPasswordResetEmail).not.toHaveBeenCalled();
+    process.env.APP_URL = 'https://lms.example.test';
+    await expect(confirmImport(preview.importId, 7, forgedRequest(), true))
+        .resolves.toMatchObject({ imported: 1, invitationsSent: 1 });
 });
 
 test('confirm creates only valid rows', async () => {
@@ -110,12 +160,34 @@ test('mailer failure is counted and import still succeeds', async () => {
     expect(result.invitationsFailed).toBe(1);
 });
 
-test('sendInvitations false sends nothing', async () => {
+test('sendInvitations false sends nothing even without an app origin', async () => {
+    delete process.env.APP_URL;
+    delete process.env.NEXT_PUBLIC_APP_URL;
     const preview = await previewImport(csvFile('username,full_name,email\nuser01,หนึ่ง,a@example.com\n'), 7);
     const result = await confirmImport(preview.importId, 7, request(), false);
     expect(result.invitationsSent).toBe(0);
     expect(result.invitationsFailed).toBe(0);
     expect(createPasswordResetToken).not.toHaveBeenCalled();
+    expect(sendPasswordResetEmail).not.toHaveBeenCalled();
+});
+
+test('mail disabled permits importing without an app origin while counting undelivered invitations', async () => {
+    delete process.env.APP_URL;
+    delete process.env.NEXT_PUBLIC_APP_URL;
+    hasMailConfig.mockReturnValue(false);
+    const preview = await previewImport(csvFile('username,full_name,email\nuser01,หนึ่ง,a@example.com\n'), 7);
+    const result = await confirmImport(preview.importId, 7, forgedRequest(), true);
+    expect(result).toMatchObject({ imported: 1, invitationsSent: 0, invitationsFailed: 1 });
+    expect(createPasswordResetToken).not.toHaveBeenCalled();
+    expect(sendPasswordResetEmail).not.toHaveBeenCalled();
+});
+
+test('mail enabled needs no app origin if all rows are invalid', async () => {
+    delete process.env.APP_URL;
+    delete process.env.NEXT_PUBLIC_APP_URL;
+    const preview = await previewImport(csvFile('username,full_name,email\nx!,ผิด,b@example.com\n'), 7);
+    const result = await confirmImport(preview.importId, 7, forgedRequest(), true);
+    expect(result).toMatchObject({ imported: 0, invitationsSent: 0, invitationsFailed: 0 });
     expect(sendPasswordResetEmail).not.toHaveBeenCalled();
 });
 

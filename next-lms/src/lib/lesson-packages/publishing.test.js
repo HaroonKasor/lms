@@ -31,6 +31,7 @@ import { isSameOriginRequest } from '@/lib/server/qr-enroll';
 import { beginDraftEdit, learnerProgressView, publishedContent, snapshotOf, validateQuestions } from './service';
 import { GET as listPackages } from '@/app/api/admin/lesson-packages/route';
 import { DELETE as deletePackage, GET as getPackage } from '@/app/api/admin/lesson-packages/[id]/route';
+import { POST as createPage } from '@/app/api/admin/lesson-packages/[id]/pages/route';
 import { PATCH as patchPage } from '@/app/api/admin/lesson-packages/[id]/pages/[pageId]/route';
 import { POST as publish } from '@/app/api/admin/lesson-packages/[id]/publish/route';
 import { POST as unpublish } from '@/app/api/admin/lesson-packages/[id]/unpublish/route';
@@ -180,7 +181,54 @@ describe('admin: publish, unpublish, delete, usage (gaps 3/4/5)', () => {
         const body = await (await getPackage(json('/api/admin/lesson-packages/5', 'GET'), params())).json();
         expect(body.package.usage).toEqual([{ courseId: 46, courseTitle: 'คอร์ส', sectionId: 460, sectionTitle: 'บทที่ 1', active: true }]);
         expect(body.package.editedAfterPublish).toBe(true);
-        expect(prisma.lessonPackage.findUnique.mock.calls[0][0].omit).toEqual({ publishedSnapshot: true });
+        expect(prisma.lessonPackage.findUnique.mock.calls[0][0].select).not.toHaveProperty('publishedSnapshot');
+    });
+
+
+    test('published admin view uses the snapshot title, pages and keys, even with draft changes', async () => {
+        prisma.lessonPackage.findUnique.mockImplementationOnce(async ({ select }) => ({
+            ...pkgRow({ draftDirty: true }), pages: DRAFT,
+            publishedSnapshot: select?.publishedSnapshot ? PUBLISHED : undefined,
+        }));
+        const response = await getPackage(json('/api/admin/lesson-packages/5?version=published', 'GET'), params());
+        expect(response.status).toBe(200);
+        const { package: result } = await response.json();
+        expect(result).toMatchObject({ title: 'Published title', requestedVersion: 'published', editedAfterPublish: true });
+        expect(result.pages).toEqual(PUBLISHED.pages);
+        expect(result).not.toHaveProperty('publishedSnapshot');
+    });
+
+    test('published admin view reads the legacy live pages when no snapshot exists', async () => {
+        prisma.lessonPackage.findUnique.mockResolvedValueOnce(pkgRow({ publishedSnapshot: null }));
+        const response = await getPackage(json('/api/admin/lesson-packages/5?version=published', 'GET'), params());
+        expect(response.status).toBe(200);
+        expect((await response.json()).package.pages[0].markdown).toBe('draft text');
+    });
+
+    test('published admin view is available to an owner, but forbidden to another instructor', async () => {
+        requireSession.mockResolvedValueOnce({ session: { ...admin, isAdmin: false, role: 'instructor' } });
+        prisma.lessonPackage.findUnique.mockResolvedValueOnce(pkgRow());
+        expect((await getPackage(json('/x?version=published', 'GET'), params())).status).toBe(200);
+        requireSession.mockResolvedValueOnce({ session: { ...admin, uid: 9, isAdmin: false, role: 'instructor' } });
+        const forbidden = await getPackage(json('/x?version=published', 'GET'), params());
+        expect(forbidden.status).toBe(403);
+        expect((await forbidden.json()).error.code).toBe('LESSON_PACKAGE_FORBIDDEN');
+    });
+
+    test('published admin view of a draft is 404', async () => {
+        prisma.lessonPackage.findFirst.mockResolvedValueOnce(pkgRow({ status: 'draft' }));
+        const response = await getPackage(json('/x?version=published', 'GET'), params());
+        expect(response.status).toBe(404);
+        expect((await response.json()).error.code).toBe('LESSON_PACKAGE_NOT_PUBLISHED');
+    });
+
+    test('new quiz page returns question ids in request order', async () => {
+        prisma.lessonPage.create.mockResolvedValueOnce({ id: 33n, orderNo: 3, type: 'quiz' });
+        prisma.lessonQuizQuestion.create.mockResolvedValueOnce({ id: 72n }).mockResolvedValueOnce({ id: 89n });
+        const question = { type: 'single', question: 'Q', options: ['a', 'b'], correctAnswers: ['a'] };
+        const response = await createPage(json('/x/pages', 'POST', { type: 'quiz', questions: [question, question] }), params());
+        expect(response.status).toBe(201);
+        expect((await response.json()).page).toEqual({ id: 33, type: 'quiz', orderNo: 3, questionIds: [72, 89] });
     });
 
     test('publish copies the draft into a new snapshot and clears the edited flag', async () => {

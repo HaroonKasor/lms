@@ -1,3 +1,10 @@
+// Required environment variables: DEMO_PASSWORD, QA_CHANGED_PASSWORD, QA_WRONG_PASSWORD.
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD;
+if (!DEMO_PASSWORD) throw new Error('DEMO_PASSWORD is required.');
+const QA_CHANGED_PASSWORD = process.env.QA_CHANGED_PASSWORD;
+if (!QA_CHANGED_PASSWORD) throw new Error('QA_CHANGED_PASSWORD is required.');
+const QA_WRONG_PASSWORD = process.env.QA_WRONG_PASSWORD;
+if (!QA_WRONG_PASSWORD) throw new Error('QA_WRONG_PASSWORD is required.');
 /*
  * Phase 7 — Authentication (docs/testing/cases/authentication.md).
  * Throwaway qa-p7 accounts only; demo-* accounts are only logged in (read).
@@ -153,9 +160,9 @@ export default {
         }, { role: 'Anonymous', type: 'validation', data: '`{}`', expected: 'HTTP 400 `CREDENTIALS_REQUIRED`.' }),
 
         t('TC-AUTH-0108', 'POST /api/auth/login rejects a wrong password with the generic message', async () => {
-            const r = await req('/api/auth/login', { method: 'POST', ip: randIp(), body: { username: 'demo-learner', password: 'wrong-pass-1' } });
+            const r = await req('/api/auth/login', { method: 'POST', ip: randIp(), body: { username: 'demo-learner', password: QA_WRONG_PASSWORD } });
             st(r, 401, 'INVALID_CREDENTIALS'); ok(!cookieFrom(r.setCookie), 'no cookie');
-            const r2 = await req('/api/auth/login', { method: 'POST', ip: randIp(), body: { username: `nobody-${RUN}`, password: 'wrong-pass-1' } });
+            const r2 = await req('/api/auth/login', { method: 'POST', ip: randIp(), body: { username: `nobody-${RUN}`, password: QA_WRONG_PASSWORD } });
             st(r2, 401, 'INVALID_CREDENTIALS'); eq(r2.data.error.message, r.data.error.message, 'same message for unknown user');
         }, { role: 'Anonymous', type: 'error', expected: 'HTTP 401 `INVALID_CREDENTIALS` with the same message for a wrong password and an unknown user; no cookie.' }),
 
@@ -166,14 +173,14 @@ export default {
         }, { role: 'Anonymous', type: 'state transition', expected: 'HTTP 403 `EMAIL_NOT_VERIFIED`; no session cookie.' }),
 
         t('TC-AUTH-0110', 'POST /api/auth/login names a closed account only to the holder of its password', async () => {
-            const r = await req('/api/auth/login', { method: 'POST', ip: randIp(), body: { username: 'demo-closed', password: '12345678' } });
+            const r = await req('/api/auth/login', { method: 'POST', ip: randIp(), body: { username: 'demo-closed', password: DEMO_PASSWORD } });
             st(r, 403, 'ACCOUNT_CLOSED');
-            st(await req('/api/auth/login', { method: 'POST', ip: randIp(), body: { username: 'demo-closed', password: 'wrong-pass-1' } }), 401, 'INVALID_CREDENTIALS');
+            st(await req('/api/auth/login', { method: 'POST', ip: randIp(), body: { username: 'demo-closed', password: QA_WRONG_PASSWORD } }), 401, 'INVALID_CREDENTIALS');
         }, { role: 'Anonymous', type: 'security', data: 'seeded demo-closed (read only)', expected: 'Right password → HTTP 403 `ACCOUNT_CLOSED`; wrong password → HTTP 401 `INVALID_CREDENTIALS`.' }),
 
         t('TC-AUTH-0023R', 'POST /api/auth/login: the 11th wrong attempt for one IP+username is rate-limited', async () => {
             const ip = randIp();
-            const last = await flood(11, () => req('/api/auth/login', { method: 'POST', ip, body: { username: `nobody-${RUN}`, password: 'wrong-pass-1' } }));
+            const last = await flood(11, () => req('/api/auth/login', { method: 'POST', ip, body: { username: `nobody-${RUN}`, password: QA_WRONG_PASSWORD } }));
             st(last, 429, 'RATE_LIMITED'); ok(Number(last.headers.get('retry-after')) > 0, 'Retry-After');
         }, { role: 'Anonymous', type: 'boundary', data: '11 attempts, one IP, one username (limit 10 per 10 minutes)', expected: 'The 11th attempt is HTTP 429 `RATE_LIMITED` with a positive `Retry-After`.' }),
 
@@ -242,7 +249,7 @@ export default {
             st(await req('/api/auth/forgot-password', { method: 'POST', ip: randIp(), body: { email: u.email } }), 200);
             const token = await resetToken(u.email, since);
             ok(token, 'reset token');
-            const newPw = 'Qa7Reset!9876';
+            const newPw = QA_CHANGED_PASSWORD;
             const r = await req('/api/auth/reset-password', { method: 'POST', ip: randIp(), body: { token, password: newPw, confirmPassword: newPw } });
             st(r, 200); eq(r.data?.success, true, 'success');
             st(await req('/api/auth/me', { cookie: u.cookie }), 401);

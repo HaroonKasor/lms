@@ -9,12 +9,8 @@ import { generateCertificateVerifyCode } from '../src/lib/certificates/verificat
 import { seedQuestionBank } from './seed-question-bank.mjs';
 
 const execFileAsync = promisify(execFile);
-// Owner request (2026-11-14): every local demo account uses 12345678. The
-// seed hashes it directly, so the register/reset policy (letters + digits)
-// does not apply here and stays as strict as before. Local databases only:
-// the guards below refuse production and non-local hosts. Every re-run
-// rewrites the hash of every demo-* user (ON DUPLICATE KEY UPDATE).
-const DEV_PASSWORD = '12345678';
+// Local demo accounts use DEMO_PASSWORD from the environment.
+// The local-only guards below refuse production and remote databases.
 const YOUTUBE_ID = 'M7lc1UVf-VE';
 // Real length of that public video; used for both demo clips, and stored on the
 // section assets so legacy section watch time can be credited against it
@@ -22,6 +18,9 @@ const YOUTUBE_ID = 'M7lc1UVf-VE';
 const YOUTUBE_DURATION_SEC = 1344;
 
 dotenv.config({ path: '.env.local', quiet: true });
+
+const DEV_PASSWORD = process.env.DEMO_PASSWORD;
+if (!DEV_PASSWORD) throw new Error('DEMO_PASSWORD is required.');
 
 if (String(process.env.NODE_ENV || '').toLowerCase() === 'production') {
     throw new Error('Refusing to seed while NODE_ENV=production.');
@@ -369,13 +368,13 @@ async function ensureMedia(connection, instructorId) {
         if (existingItem?.id) {
             await connection.query(
                 `UPDATE media_items SET category_id = ?, description = ?, type = 'YOUTUBE', youtube_id = ?, duration_sec = ?,
-                 thumbnail_path = '/images/course.png', tags = ?, active = 1, created_by = ?, updated_at = NOW() WHERE id = ?`,
+                 thumbnail_path = NULL, tags = ?, active = 1, created_by = ?, updated_at = NOW() WHERE id = ?`,
                 [categoryId, clip.description, YOUTUBE_ID, YOUTUBE_DURATION_SEC, JSON.stringify(['การสื่อสาร', 'การนำเสนอ']), instructorId, existingItem.id],
             );
         } else {
             await connection.query(
                 `INSERT INTO media_items (category_id, title, description, type, youtube_id, duration_sec, thumbnail_path, tags, active, created_by, created_at, updated_at)
-                 VALUES (?, ?, ?, 'YOUTUBE', ?, ?, '/images/course.png', ?, 1, ?, NOW(), NOW())`,
+                 VALUES (?, ?, ?, 'YOUTUBE', ?, ?, NULL, ?, 1, ?, NOW(), NOW())`,
                 [categoryId, clip.title, clip.description, YOUTUBE_ID, YOUTUBE_DURATION_SEC, JSON.stringify(['การสื่อสาร', 'การนำเสนอ']), instructorId],
             );
         }
@@ -392,14 +391,14 @@ async function ensureMedia(connection, instructorId) {
     const existingMediaCourse = await one(connection, 'SELECT id FROM media_courses WHERE title = ? LIMIT 1', ['การนำเสนออย่างมั่นใจ']);
     if (existingMediaCourse?.id) {
         await connection.query(
-            `UPDATE media_courses SET category_id = ?, description = ?, cover_path = '/images/course.png', is_public = 1,
+            `UPDATE media_courses SET category_id = ?, description = ?, cover_path = NULL, is_public = 1,
              seek_policy = 'NO_SKIP_UNWATCHED', completion_mode = 'ALL_ITEMS', completion_percent = NULL, created_by = ?, updated_at = NOW() WHERE id = ?`,
             [categoryId, 'คอร์สสื่อพร้อมวิดีโอและข้อความถอดเสียงภาษาไทย', instructorId, existingMediaCourse.id],
         );
     } else {
         await connection.query(
             `INSERT INTO media_courses (category_id, title, description, cover_path, is_public, seek_policy, completion_mode, created_by, created_at, updated_at)
-             VALUES (?, 'การนำเสนออย่างมั่นใจ', 'คอร์สสื่อพร้อมวิดีโอและข้อความถอดเสียงภาษาไทย', '/images/course.png', 1, 'NO_SKIP_UNWATCHED', 'ALL_ITEMS', ?, NOW(), NOW())`,
+             VALUES (?, 'การนำเสนออย่างมั่นใจ', 'คอร์สสื่อพร้อมวิดีโอและข้อความถอดเสียงภาษาไทย', NULL, 1, 'NO_SKIP_UNWATCHED', 'ALL_ITEMS', ?, NOW(), NOW())`,
             [categoryId, instructorId],
         );
     }

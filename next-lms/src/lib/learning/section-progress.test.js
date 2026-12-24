@@ -1,10 +1,12 @@
 /** @jest-environment node */
 // Legacy section progress rules (QA round 2 F1 follow-up).
-jest.mock('@/lib/prisma', () => ({ __esModule: true, default: {} }));
+jest.mock('@/lib/prisma', () => ({ __esModule: true, default: { $queryRaw: jest.fn(), $executeRaw: jest.fn(), $transaction: jest.fn() } }));
 jest.mock('@/lib/server/compat-db', () => ({ getCourseCompatMaps: jest.fn(async () => ({ autoApproveByCourseId: {} })) }));
 jest.mock('@/lib/server/quiz-completion', () => ({ applyQuizResult: jest.fn() }));
 
+import prisma from '@/lib/prisma';
 import {
+    applySectionBeacon,
     DOCUMENT_MIN_DWELL_SEC,
     evaluateSectionBeacon,
     knownDurationSec,
@@ -124,4 +126,39 @@ describe('QA round 4 R4-1: package- and book-bound sections', () => {
         expect(paced({ pageCount: 10, lastPageReached: false }).completed).toBe(false);
         expect(paced({ pageCount: 10, lastPageReached: true }).completed).toBe(true);
     });
+});
+
+test.each([
+    { sectionType: 'lesson', bookId: 8n, lessonPackageId: null },
+    { sectionType: 'lesson', bookId: null, lessonPackageId: null },
+])('the first beacon rejects a stale binding %p under the section lock', async (binding) => {
+    const tx = { $queryRaw: jest.fn(async () => []), learningProgress: { create: jest.fn() } };
+    prisma.$queryRaw.mockResolvedValueOnce([]);
+    prisma.$transaction.mockImplementationOnce((work) => work(tx));
+
+    await expect(applySectionBeacon({
+        enrollment: { id: 21n, courseId: 46n }, section: { id: 11n, ...binding },
+        kind: binding.bookId ? 'book' : 'document', input: { watchedDelta: 15 },
+    })).rejects.toMatchObject({ code: 'PROGRESS_BUSY' });
+    const [sql, ...values] = tx.$queryRaw.mock.calls[0];
+    expect(sql.join('?')).toMatch(/lesson_package_id <=> \?.*book_id <=> \? FOR UPDATE/);
+    expect(values).toEqual([11n, 46n, 'lesson', binding.lessonPackageId, binding.bookId]);
+    expect(tx.learningProgress.create).not.toHaveBeenCalled();
+    expect(prisma.$executeRaw).not.toHaveBeenCalled();
+});
+
+test('the first beacon inserts progress through the transaction that holds the unchanged section binding', async () => {
+    const tx = { $queryRaw: jest.fn(async () => [{ id: 11 }]), learningProgress: { create: jest.fn() } };
+    prisma.$queryRaw.mockResolvedValueOnce([]).mockResolvedValueOnce([{ id: 43, status: 'in_progress', lastBeaconAt: null }]);
+    prisma.$transaction.mockImplementationOnce((work) => work(tx));
+    prisma.$executeRaw.mockResolvedValueOnce(1);
+
+    await expect(applySectionBeacon({
+        enrollment: { id: 21, courseId: 46 }, section: { id: 11, sectionType: 'lesson', bookId: 8 },
+        kind: 'book', input: { watchedDelta: 15 },
+    })).resolves.toMatchObject({ credit: 0, completed: false });
+    expect(tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(tx.learningProgress.create.mock.invocationCallOrder[0]);
+    expect(tx.learningProgress.create).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ enrollmentId: 21, sectionId: 11 }),
+    }));
 });

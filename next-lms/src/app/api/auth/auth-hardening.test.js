@@ -24,7 +24,7 @@ jest.mock('@/lib/server/email-verification', () => ({
     issueVerificationToken: jest.fn(async () => ({ token: 't'.repeat(43) })),
     verifyEmailToken: jest.fn(),
 }));
-jest.mock('@/lib/server/rate-limit', () => ({ takeRateLimitToken: jest.fn(() => ({ allowed: true })) }));
+jest.mock('@/lib/server/rate-limit', () => ({ takeRateLimitToken: jest.fn(() => ({ allowed: true })), clearRateLimitKey: jest.fn() }));
 jest.mock('@/lib/server/password-reset', () => ({
     consumePasswordResetToken: jest.fn(),
     cleanupPasswordResetTokens: jest.fn(async () => undefined),
@@ -34,9 +34,10 @@ jest.mock('@/lib/server/auth', () => ({ getRequestIp: jest.fn(() => '127.0.0.1')
 import prisma from '@/lib/prisma';
 import { sendAccountExistsEmail, sendEmailVerificationEmail } from '@/lib/server/mailer';
 import { issueVerificationToken, verifyEmailToken } from '@/lib/server/email-verification';
-import { consumePasswordResetToken } from '@/lib/server/password-reset';
-import { takeRateLimitToken } from '@/lib/server/rate-limit';
+import { consumePasswordResetToken, cleanupPasswordResetTokens } from '@/lib/server/password-reset';
+import { takeRateLimitToken, clearRateLimitKey } from '@/lib/server/rate-limit';
 import { hashPassword } from '@/lib/password';
+import { checkLoginBackoff, FREE_FAILURES, loginAccountKey, recordLoginFailure, resetLoginBackoff, trackLoginRateLimitKey } from '@/lib/server/login-backoff';
 import { POST as register } from './register/route';
 import { POST as resetPassword } from './reset-password/route';
 import { GET as verifyEmail } from './verify-email/route';
@@ -49,6 +50,8 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 beforeEach(() => {
     jest.clearAllMocks();
+    resetLoginBackoff();
+    prisma.user.update.mockReset();
     process.env.APP_URL = 'http://app.test';
     takeRateLimitToken.mockReturnValue({ allowed: true });
     prisma.user.findUnique.mockResolvedValue(null);
@@ -160,6 +163,11 @@ describe('POST /api/auth/register', () => {
 });
 
 describe('POST /api/auth/reset-password', () => {
+    const accountKey = loginAccountKey('', 7);
+    const lockAccount = (key = accountKey) => {
+        for (let i = 0; i < FREE_FAILURES + 5; i += 1) recordLoginFailure(key);
+        expect(checkLoginBackoff(key).allowed).toBe(false);
+    };
     test.each([
         ['', 'กรอกรหัสผ่าน'],
         ['abc12', 'รหัสผ่านต้องยาว 8–72 ตัวอักษร'],
@@ -167,10 +175,12 @@ describe('POST /api/auth/reset-password', () => {
         ['abcdefgh', 'รหัสผ่านต้องมีทั้งตัวอักษรและตัวเลข'],
         ['a1'.repeat(37), 'รหัสผ่านต้องยาว 8–72 ตัวอักษร'],
     ])('applies the register policy to %p without consuming the token', async (password, message) => {
+        lockAccount();
         const response = await resetPassword(json('http://localhost/api/auth/reset-password', { token: 'x'.repeat(43), password }));
         expect(response.status).toBe(400);
         expect((await response.json()).error).toEqual({ code: 'INVALID_PASSWORD', field: 'password', message });
         expect(consumePasswordResetToken).not.toHaveBeenCalled();
+        expect(checkLoginBackoff(accountKey).allowed).toBe(false);
     });
 
     test('mismatched confirmation is a field error', async () => {
@@ -179,20 +189,71 @@ describe('POST /api/auth/reset-password', () => {
     });
 
     test('a bad or used link is INVALID_RESET_TOKEN in Thai', async () => {
+        lockAccount();
         consumePasswordResetToken.mockResolvedValue(null);
         const response = await resetPassword(json('http://localhost/api/auth/reset-password', { token: 'x'.repeat(43), password: 'Pass1234' }));
         expect(response.status).toBe(400);
         const body = await response.json();
         expect(body.error.code).toBe('INVALID_RESET_TOKEN');
         expect(body.error.message).toMatch(THAI);
+        expect(checkLoginBackoff(accountKey).allowed).toBe(false);
     });
 
-    test('a valid link resets the password and bumps the token version', async () => {
+    test('a valid link resets the password, bumps the token version, and clears only the resolved account back-off', async () => {
+        const otherKey = loginAccountKey('', 8);
+        lockAccount();
+        lockAccount(otherKey);
         consumePasswordResetToken.mockResolvedValue({ userId: 7 });
         prisma.user.findUnique.mockResolvedValue({ id: 7n, status: 'active', deletedAt: null });
         const response = await resetPassword(json('http://localhost/api/auth/reset-password', { token: 'x'.repeat(43), password: 'Pass1234' }));
         expect(response.status).toBe(200);
         expect(prisma.user.update).toHaveBeenCalledWith(expect.objectContaining({ data: { passwordHash: 'hashed', passwordSetAt: expect.any(Date), tokenVersion: { increment: 1 } } }));
+        expect(checkLoginBackoff(accountKey).allowed).toBe(true);
+        expect(checkLoginBackoff(otherKey).allowed).toBe(false);
+    });
+
+    test('cleanup failure after updating the password still clears both account limiters and returns success', async () => {
+        lockAccount();
+        const otherKey = loginAccountKey('', 8);
+        lockAccount(otherKey);
+        const ownKeys = ['login:direct:user:7', 'login:198.51.100.230:user:7'];
+        const otherLimiter = 'login:198.51.100.230:user:8';
+        for (const key of ownKeys) trackLoginRateLimitKey(accountKey, key);
+        trackLoginRateLimitKey(otherKey, otherLimiter);
+        consumePasswordResetToken.mockResolvedValue({ userId: 7 });
+        prisma.user.findUnique.mockResolvedValue({ id: 7n, status: 'active', deletedAt: null });
+        cleanupPasswordResetTokens.mockRejectedValueOnce(Object.assign(new Error('cleanup unavailable'), { code: 'P2000' }));
+        const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+        try {
+            const response = await resetPassword(json('http://localhost/api/auth/reset-password', { token: 'x'.repeat(43), password: 'Pass1234' }));
+            expect(response.status).toBe(200);
+            expect(checkLoginBackoff(accountKey).allowed).toBe(true);
+            expect(checkLoginBackoff(otherKey).allowed).toBe(false);
+            expect(clearRateLimitKey.mock.calls).toEqual(ownKeys.map((key) => [key]));
+            expect(log).toHaveBeenCalledWith('[auth/reset-password] cleanup failed', { name: 'Error', code: 'P2000' });
+        } finally {
+            log.mockRestore();
+        }
+    });
+
+    test('a failed password update does not clear the account back-off', async () => {
+        lockAccount();
+        consumePasswordResetToken.mockResolvedValue({ userId: 7 });
+        prisma.user.findUnique.mockResolvedValue({ id: 7n, status: 'active', deletedAt: null });
+        prisma.user.update.mockRejectedValueOnce(new Error('database unavailable'));
+        const response = await resetPassword(json('http://localhost/api/auth/reset-password', { token: 'x'.repeat(43), password: 'Pass1234' }));
+        expect(response.status).toBe(500);
+        expect(checkLoginBackoff(accountKey).allowed).toBe(false);
+    });
+
+    test('a reset for a closed account does not clear the account back-off', async () => {
+        lockAccount();
+        consumePasswordResetToken.mockResolvedValue({ userId: 7 });
+        prisma.user.findUnique.mockResolvedValue({ id: 7n, status: 'closed', deletedAt: null });
+        const response = await resetPassword(json('http://localhost/api/auth/reset-password', { token: 'x'.repeat(43), password: 'Pass1234' }));
+        expect(response.status).toBe(400);
+        expect(checkLoginBackoff(accountKey).allowed).toBe(false);
+        expect(prisma.user.update).not.toHaveBeenCalled();
     });
 });
 

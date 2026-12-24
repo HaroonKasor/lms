@@ -2,8 +2,11 @@ import { adminMediaError } from '../errors';
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireSession } from "@/lib/server/auth";
-import { json } from "@/lib/media/http";
+import { dateOrNull, idFrom, json } from "@/lib/media/http";
 import { createMediaItem } from "@/lib/media/service";
+import { MEDIA_ITEM_SELECT, toMediaItem } from "@/lib/media/projections";
+import { writeAdminAudit } from "@/lib/server/admin-audit";
+import { parsePositiveInt } from "@/lib/server/api-errors";
 import {
   mediaError,
   parseMediaInput,
@@ -18,24 +21,27 @@ export async function GET(request) {
     });
     if (response) return response;
     const p = new URL(request.url).searchParams;
-    const page = Math.max(1, Number(p.get("page")) || 1);
+    const pageResult = parsePositiveInt(p.get("page"), { fallback: 1, max: 10000 });
+    const categoryResult = parsePositiveInt(p.get("categoryId"), { field: "categoryId" });
+    const type = p.get("type")?.toUpperCase();
+    if (pageResult.error) throw mediaError("INVALID_PAGE", "เลขหน้าไม่ถูกต้อง");
+    if (categoryResult.error) throw mediaError("INVALID_CATEGORY_ID", "รหัสหมวดหมู่สื่อไม่ถูกต้อง");
+    if (type && !["MP4", "YOUTUBE"].includes(type)) throw mediaError("INVALID_TYPE", "ประเภทสื่อไม่ถูกต้อง");
+    if (p.has("active") && !["true", "false"].includes(p.get("active"))) throw mediaError("INVALID_STATUS", "สถานะสื่อไม่ถูกต้อง");
+    if ((p.get("q") || "").length > 120) throw mediaError("INVALID_QUERY", "คำค้นหายาวเกินไป");
+    const page = pageResult.value;
     const where = {
       ...(session.isAdmin ? {} : { createdById: session.uid }),
       ...(p.get("q") ? { title: { contains: p.get("q") } } : {}),
-      ...(p.get("categoryId")
-        ? { categoryId: Number(p.get("categoryId")) }
-        : {}),
-      ...(p.get("type") ? { type: String(p.get("type")).toUpperCase() } : {}),
+      ...(categoryResult.value ? { categoryId: categoryResult.value } : {}),
+      ...(type ? { type } : {}),
       ...(p.has("active") ? { active: p.get("active") === "true" } : {}),
     };
     const [items, total] = await Promise.all([
       prisma.mediaItem.findMany({
         where,
         select: {
-          id: true, categoryId: true, title: true, description: true, type: true,
-          youtubeId: true, filePath: true, mimeType: true, sizeBytes: true,
-          durationSec: true, tags: true, active: true, availableFrom: true,
-          availableUntil: true, createdById: true, createdAt: true, updatedAt: true,
+          ...MEDIA_ITEM_SELECT,
           category: { select: { id: true, name: true } },
           transcript: { select: { id: true, status: true, updatedAt: true } },
           _count: { select: { courseItems: true } },
@@ -46,7 +52,7 @@ export async function GET(request) {
       }),
       prisma.mediaItem.count({ where }),
     ]);
-    return NextResponse.json({ items: items.map((item) => ({ ...item, id: Number(item.id), categoryId: item.categoryId == null ? null : Number(item.categoryId), createdById: Number(item.createdById), usageCount: item._count.courseItems })), page, total, pageSize: 20 });
+    return NextResponse.json({ items: items.map((item) => ({ ...item, id: Number(item.id), categoryId: item.categoryId == null ? null : Number(item.categoryId), usageCount: item._count.courseItems })), page, total, pageSize: 20 });
   } catch (error) {
     return adminMediaError(error);
   }
@@ -68,20 +74,23 @@ export async function POST(request) {
         "INVALID_YOUTUBE_ID",
         "A valid YouTube URL or video id is required",
       );
-    const item = await createMediaItem({
+    const data = {
       ...input,
       type: "YOUTUBE",
       youtubeId,
-      categoryId: body.categoryId ? Number(body.categoryId) : null,
+      categoryId: body.categoryId == null ? null : idFrom(body.categoryId),
       createdById: session.uid,
       active: body.active !== false,
-      availableFrom: body.availableFrom ? new Date(body.availableFrom) : null,
-      availableUntil: body.availableUntil
-        ? new Date(body.availableUntil)
-        : null,
+      availableFrom: dateOrNull(body.availableFrom),
+      availableUntil: dateOrNull(body.availableUntil),
+    };
+    const item = await prisma.$transaction(async (tx) => {
+      const created = await createMediaItem(data, tx);
+      await writeAdminAudit({ organizationId: session.organizationId, actorUserId: session.uid, action: 'CREATE', entity: 'MEDIA_ITEM', entityId: created.id, message: 'Created YouTube media item', request: { path: '/api/admin/media/items', method: 'POST' } }, tx);
+      return created;
     });
-    return NextResponse.json(item, { status: 201 });
+    return NextResponse.json(toMediaItem(item), { status: 201 });
   } catch (error) {
-    return adminMediaError(error, error?.code === "P2002" ? 409 : 500);
+    return adminMediaError(error);
   }
 }

@@ -4,20 +4,23 @@ import {
   creditedWatchSeconds,
   isCourseCompleted,
   isItemWatched,
+  MAX_PROGRESS_POSITION,
   mediaProjectionSection,
 } from "./progress";
 import { mediaError } from "./validators";
+import { MEDIA_ITEM_SELECT } from "./projections";
+import { findActiveMediaEnrollment } from "./access";
 
 export async function createMediaItem(data, db = prisma) {
-  const item = await db.mediaItem.create({ data });
-  await db.transcript.create({
+  return db.mediaItem.create({
     data: {
-      mediaItemId: item.id,
-      source: item.type === "YOUTUBE" ? "YOUTUBE" : "AI",
-      status: "QUEUED",
+      ...data,
+      transcript: {
+        create: { source: data.type === "YOUTUBE" ? "YOUTUBE" : "AI", status: "QUEUED" },
+      },
     },
+    select: MEDIA_ITEM_SELECT,
   });
-  return item;
 }
 
 export async function deleteMediaItem(id, db = prisma) {
@@ -36,7 +39,7 @@ export async function deleteMediaItem(id, db = prisma) {
 }
 
 export async function updateProgress(
-  { userId, mediaCourseId, mediaItemId, position, watchedDelta, durationSec, now = new Date() },
+  { userId, mediaCourseId, mediaItemId, position, watchedDelta, durationSec, lockedEnrollment, now = new Date() },
   db = prisma,
 ) {
   const [course, item, previous] = await Promise.all([
@@ -49,7 +52,7 @@ export async function updateProgress(
         },
       },
     }),
-    db.mediaItem.findUnique({ where: { id: mediaItemId } }),
+    db.mediaItem.findUnique({ where: { id: mediaItemId }, select: { durationSec: true } }),
     db.mediaProgress.findUnique({
       where: {
         userId_mediaCourseId_mediaItemId: {
@@ -68,9 +71,19 @@ export async function updateProgress(
     )
   )
     throw mediaError("NOT_FOUND", "Media course item not found", 404);
+  if (lockedEnrollment === null) {
+    // Staff preview access does not accrue credit that a later approval could inherit.
+    return {
+      progress: previous || { mediaItemId, watchedSeconds: 0, maxPositionSec: 0, completed: false },
+      courseCompleted: false, courseProgressPercent: 0, creditedSeconds: 0,
+    };
+  }
   // The server's duration wins. A client-reported one is only a fallback for
   // items without a stored duration (documented residual risk).
-  const effectiveDuration = Number(item.durationSec) > 0 ? Number(item.durationSec) : Math.max(0, Number(durationSec) || 0);
+  const storedDuration = Number(item.durationSec);
+  const reportedDuration = Number(durationSec);
+  const effectiveDuration = storedDuration > 0 ? storedDuration
+    : Number.isFinite(reportedDuration) ? Math.min(MAX_PROGRESS_POSITION, Math.max(0, reportedDuration)) : 0;
   // Never trust watchedDelta as-is: credit at most the wall-clock time since
   // this learner's previous beacon for this clip (+ tolerance), and at most
   // the clip length.
@@ -85,6 +98,7 @@ export async function updateProgress(
     previousMax: previous?.maxPositionSec,
     position,
     watchedDelta: creditedSeconds,
+    durationSec: effectiveDuration,
   });
   const watchedSeconds = Math.max(0, Number(previous?.watchedSeconds || 0) + creditedSeconds);
   const completed =
@@ -123,6 +137,7 @@ export async function updateProgress(
     userId,
     mediaCourseId,
     currentProgress: row,
+    lockedEnrollment,
     courseCompleted,
     courseProgressPercent,
     durationSec: effectiveDuration,
@@ -167,13 +182,15 @@ export async function syncBoundCourseProgress({
   userId,
   mediaCourseId,
   currentProgress,
+  lockedEnrollment,
   courseCompleted,
   courseProgressPercent,
   durationSec,
 }) {
   const boundCourse = await db.course.findFirst({
     where: { mediaCourseId },
-    include: {
+    select: {
+      id: true,
       sections: {
         where: { isActive: true },
         orderBy: [{ orderNo: "asc" }, { id: "asc" }],
@@ -185,11 +202,10 @@ export async function syncBoundCourseProgress({
   const section = mediaProjectionSection(boundCourse?.sections);
   if (!boundCourse || !section) return null;
 
-  const enrollment = await db.enrollment.findFirst({
-    where: { userId, courseId: boundCourse.id },
-    select: { id: true, status: true, progressPercent: true, startedAt: true },
-  });
-  if (!enrollment || ["cancelled", "dropped", "rejected", "suspended"].includes(String(enrollment.status))) return null;
+  const enrollment = lockedEnrollment === undefined
+    ? (await findActiveMediaEnrollment({ userId, mediaCourseId, courseId: boundCourse.id }, db)).enrollment
+    : lockedEnrollment;
+  if (!enrollment || String(enrollment.courseId) !== String(boundCourse.id)) return null;
 
   const nextPercent = courseCompleted ? 100 : Math.max(
     Number(enrollment.progressPercent || 0),

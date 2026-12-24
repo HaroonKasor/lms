@@ -162,7 +162,7 @@ export async function writeAdminAudit({
     severity = 'info',
     request = null,
     details = null,
-} = {}) {
+} = {}, db = prisma) {
     if (!organizationId) return null;
 
     const now = new Date();
@@ -182,7 +182,7 @@ export async function writeAdminAudit({
         createdAt: now.toISOString(),
     };
 
-    const row = await prisma.learningAsset.create({
+    const row = await db.learningAsset.create({
         data: {
             organization_id: organizationId,
             assetType: AUDIT_ASSET_TYPE,

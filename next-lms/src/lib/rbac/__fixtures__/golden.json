@@ -129,7 +129,7 @@
     "pendingLearner": "403",
     "instructorOwner": "403",
     "otherInstructor": "403",
-    "admin": "400"
+    "admin": "pass"
    }
   }
  },
@@ -187,7 +187,7 @@
     "pendingLearner": "403",
     "instructorOwner": "403",
     "otherInstructor": "403",
-    "admin": "400"
+    "admin": "pass"
    }
   }
  },
@@ -283,7 +283,7 @@
     "pendingLearner": "403",
     "instructorOwner": "403",
     "otherInstructor": "403",
-    "admin": "400"
+    "admin": "pass"
    }
   }
  },
@@ -341,7 +341,7 @@
     "pendingLearner": "403",
     "instructorOwner": "403",
     "otherInstructor": "403",
-    "admin": "400"
+    "admin": "pass"
    }
   }
  },
@@ -399,7 +399,7 @@
     "pendingLearner": "403",
     "instructorOwner": "403",
     "otherInstructor": "403",
-    "admin": "400"
+    "admin": "pass"
    }
   }
  },
@@ -457,7 +457,7 @@
     "pendingLearner": "403",
     "instructorOwner": "403",
     "otherInstructor": "403",
-    "admin": "400"
+    "admin": "pass"
    }
   }
  },
@@ -2849,9 +2849,9 @@
     "anonymous": "401",
     "learner": "403",
     "pendingLearner": "403",
-    "instructorOwner": "400",
-    "otherInstructor": "400",
-    "admin": "400"
+    "instructorOwner": "404",
+    "otherInstructor": "404",
+    "admin": "404"
    }
   }
  },
@@ -3226,12 +3226,30 @@
     "admin": "next"
    },
    "handler": {
-    "anonymous": "200",
-    "learner": "pass",
-    "pendingLearner": "pass",
-    "instructorOwner": "pass",
-    "otherInstructor": "pass",
-    "admin": "pass"
+    "anonymous": "405",
+    "learner": "405",
+    "pendingLearner": "405",
+    "instructorOwner": "405",
+    "otherInstructor": "405",
+    "admin": "405"
+   }
+  },
+  "HEAD": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "405",
+    "learner": "405",
+    "pendingLearner": "405",
+    "instructorOwner": "405",
+    "otherInstructor": "405",
+    "admin": "405"
    }
   },
   "POST": {
@@ -4101,6 +4119,26 @@
    },
    "handler": {
     "anonymous": "401",
+    "learner": "pass",
+    "pendingLearner": "pass",
+    "instructorOwner": "pass",
+    "otherInstructor": "pass",
+    "admin": "pass"
+   }
+  }
+ },
+ "/api/course-reviews/public": {
+  "GET": {
+   "proxy": {
+    "anonymous": "next",
+    "learner": "next",
+    "pendingLearner": "next",
+    "instructorOwner": "next",
+    "otherInstructor": "next",
+    "admin": "next"
+   },
+   "handler": {
+    "anonymous": "pass",
     "learner": "pass",
     "pendingLearner": "pass",
     "instructorOwner": "pass",

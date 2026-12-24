@@ -1,7 +1,8 @@
 import prisma from "@/lib/prisma";
 import { isPublicCourse, PUBLIC_VISIBILITY_SELECT } from "@/lib/server/public-catalogue";
-import { getCourseCompatMaps } from "@/lib/server/compat-db";
+import { lockCompletionEnrollment } from "@/lib/server/learning-db";
 import { resolveLegacyStatus } from "@/lib/server/enrollment-status";
+import { mediaError } from "@/lib/media/validators";
 
 export function isPrivileged(session) {
   return (
@@ -45,45 +46,59 @@ export function evaluateMediaEnrollment(enrollment, { autoApproveByCourseId = {}
   return { allowed: true, reason: null };
 }
 
+const MEDIA_ENROLLMENT_SELECT = {
+  id: true, userId: true, courseId: true, status: true, progressPercent: true, startedAt: true,
+  completedAt: true, learningStartAt: true, learningEndAt: true,
+  cohorts: { select: { start_at: true, end_at: true } },
+  courses: { select: { compatAutoApprove: true, mediaCourseId: true } },
+};
+
+function evaluateBoundMediaEnrollment(enrollment, now) {
+  return evaluateMediaEnrollment(enrollment, {
+    autoApproveByCourseId: { [enrollment.courseId]: enrollment.courses?.compatAutoApprove },
+    now,
+  });
+}
+
 /**
  * The caller's active enrolment in the course bound to this media course
  * (Course.mediaCourseId is unique, so there is at most one). `courseId`, when
  * given, must be that course. Returns { allowed, reason, enrollment }.
  */
-export async function findActiveMediaEnrollment({ userId, mediaCourseId, courseId = null, now = new Date() }) {
+export async function findActiveMediaEnrollment({ userId, mediaCourseId, courseId = null, now = new Date() }, db = prisma) {
   if (!userId || !mediaCourseId) return { allowed: false, reason: "NOT_ENROLLED", enrollment: null };
-  const enrollment = await prisma.enrollment.findFirst({
+  const enrollment = await db.enrollment.findFirst({
     where: {
       userId,
       status: { in: CANDIDATE_STATUSES },
       courses: { mediaCourseId, ...(courseId ? { id: courseId } : {}) },
     },
-    select: {
-      id: true,
-      userId: true,
-      courseId: true,
-      status: true,
-      progressPercent: true,
-      startedAt: true,
-      completedAt: true,
-      learningStartAt: true,
-      learningEndAt: true,
-      cohorts: { select: { start_at: true, end_at: true } },
-    },
+    select: MEDIA_ENROLLMENT_SELECT,
   });
   if (!enrollment) {
-    const pending = await prisma.enrollment.findFirst({
+    const pending = await db.enrollment.findFirst({
       where: { userId, status: "pending", courses: { mediaCourseId, ...(courseId ? { id: courseId } : {}) } },
       select: { id: true },
     });
     return { allowed: false, reason: pending ? "PENDING_APPROVAL" : "NOT_ENROLLED", enrollment: null };
   }
-  let autoApproveByCourseId = {};
-  if (enrollment.status === "enrolled") {
-    autoApproveByCourseId = (await getCourseCompatMaps([enrollment.courseId]))?.autoApproveByCourseId || {};
-  }
-  const decision = evaluateMediaEnrollment(enrollment, { autoApproveByCourseId, now });
+  const decision = evaluateBoundMediaEnrollment(enrollment, now);
   return { ...decision, enrollment: decision.allowed ? enrollment : null };
+}
+
+/** Lock learner progress before touching clips or report projections. */
+export async function lockActiveMediaEnrollment(args, tx) {
+  const access = await findActiveMediaEnrollment(args, tx);
+  if (!access.allowed) return null;
+  const current = await lockCompletionEnrollment(tx, access.enrollment.id);
+  if (!current) return null;
+  const row = await tx.enrollment.findUnique({
+    where: { id: access.enrollment.id },
+    select: MEDIA_ENROLLMENT_SELECT,
+  });
+  if (!row || String(row.courses.mediaCourseId) !== String(args.mediaCourseId)) return null;
+  const enrollment = { ...row, ...current };
+  return evaluateBoundMediaEnrollment(enrollment, args.now).allowed ? enrollment : null;
 }
 
 /** Backward-compatible boolean form (optional courseId). */
@@ -91,28 +106,67 @@ export async function assertMediaCourseEnrollment({ userId, mediaCourseId, cours
   return (await findActiveMediaEnrollment({ userId, mediaCourseId, courseId, now })).allowed;
 }
 
+const MEDIA_COURSE_ACCESS_SELECT = { id: true, createdById: true, learningStart: true, learningEnd: true };
+
+function isWithinMediaCourseWindow(course, now) {
+  return Boolean(course) &&
+    (!course.learningStart || new Date(course.learningStart) <= now) &&
+    (!course.learningEnd || new Date(course.learningEnd) >= now);
+}
+
+async function mediaCourseAccess({ session, mediaCourse, courseId = null, now }) {
+  if (!mediaCourse) return { allowed: false, reason: "NOT_FOUND" };
+  if (canManageOwned(session, mediaCourse)) return { allowed: true, reason: null };
+  if (isPrivileged(session) && mediaCourse.course?.course_instructors?.length &&
+      (!courseId || String(mediaCourse.course.id) === String(courseId))) {
+    return { allowed: true, reason: null };
+  }
+  const access = await findActiveMediaEnrollment({ userId: session?.uid, mediaCourseId: mediaCourse.id, courseId, now });
+  if (!access.allowed) return access;
+  if (!isWithinMediaCourseWindow(mediaCourse, now)) return { allowed: false, reason: "NOT_AVAILABLE" };
+  return { allowed: true, reason: null };
+}
+
+const ACCESS_MESSAGES = {
+  PENDING_APPROVAL: "การลงทะเบียนยังรอการอนุมัติ",
+  LEARN_WINDOW_NOT_STARTED: "ยังไม่ถึงช่วงเวลาเรียนของรอบนี้",
+  LEARN_WINDOW_EXPIRED: "หมดช่วงเวลาเรียนของรอบนี้แล้ว",
+  NOT_AVAILABLE: "คอร์สสื่อนี้ยังไม่เปิดให้เรียนในช่วงเวลานี้",
+  FORBIDDEN: "คุณไม่มีสิทธิ์เข้าถึงคอร์สสื่อนี้",
+};
+
+/** Authorize before loading player content or saving progress. */
+export async function requireMediaCourseAccess({ session, mediaCourseId, courseId = null, now = new Date() }) {
+  const mediaCourse = await prisma.mediaCourse.findUnique({
+    where: { id: mediaCourseId },
+    select: {
+      ...MEDIA_COURSE_ACCESS_SELECT,
+      ...(isPrivileged(session) && !session.isAdmin ? {
+        course: { select: { id: true, course_instructors: { where: { userId: session.uid }, select: { userId: true }, take: 1 } } },
+      } : {}),
+    },
+  });
+  const access = await mediaCourseAccess({ session, mediaCourse, courseId, now });
+  if (access.allowed) return;
+  if (access.reason === "NOT_FOUND") throw mediaError("NOT_FOUND", "ไม่พบคอร์สสื่อนี้", 404);
+  const code = Object.hasOwn(ACCESS_MESSAGES, access.reason) ? access.reason : "FORBIDDEN";
+  throw mediaError(code, ACCESS_MESSAGES[code], 403);
+}
+
 export async function canPlayMedia({
   session,
   mediaItemId,
   mediaCourseId = null,
   mediaItem = null,
+  now = new Date(),
 }) {
-  if (session?.isAdmin) return true;
-  // Staff access is not a blanket bypass: an instructor may stream only a
-  // media item they own.  Callers that already loaded it pass the allowlisted
-  // owner record, avoiding a second query.
-  if (String(session?.role || "").toLowerCase() === "instructor") {
-    const record = mediaItem || await prisma.mediaItem.findUnique({ where: { id: mediaItemId }, select: { createdById: true } });
-    return canManageOwned(session, record);
-  }
   if (!session?.uid) {
-    // QA round 2 F7: a preview section used to open EVERY clip of the media
-    // course to anonymous visitors. Media items have no preview flag of their
-    // own, so the preview is exactly the course's FIRST clip (lowest sortOrder,
-    // then id) of a public course with an active preview section.
+    // Anonymous previews are the first clip of a public course with an active
+    // preview section, and remain subject to the media course learning window.
     const links = await prisma.mediaCourseItem.findMany({
       where: {
         mediaItemId,
+        ...(mediaCourseId ? { mediaCourseId } : {}),
         mediaCourse: {
           course: {
             sections: { some: { isPreview: true, isActive: true } },
@@ -121,12 +175,12 @@ export async function canPlayMedia({
       },
       select: {
         mediaCourseId: true,
-        mediaCourse: { select: { course: { select: { ...PUBLIC_VISIBILITY_SELECT } } } },
+        mediaCourse: { select: { ...MEDIA_COURSE_ACCESS_SELECT, course: { select: { ...PUBLIC_VISIBILITY_SELECT } } } },
       },
       take: 20,
     });
     for (const link of links) {
-      if (!isPublicCourse(link.mediaCourse?.course)) continue;
+      if (!isPublicCourse(link.mediaCourse?.course) || !isWithinMediaCourseWindow(link.mediaCourse, now)) continue;
       const first = await prisma.mediaCourseItem.findFirst({
         where: { mediaCourseId: link.mediaCourseId },
         orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
@@ -136,17 +190,41 @@ export async function canPlayMedia({
     }
     return false;
   }
-  if (mediaCourseId)
-    return assertMediaCourseEnrollment({ userId: session.uid, mediaCourseId });
-  // No media course given: any media course holding this item that the
-  // learner may actively watch.
+  const linkScope = { mediaItemId, ...(mediaCourseId ? { mediaCourseId } : {}) };
+  if (isPrivileged(session)) {
+    // Admins and item owners may preview directly from the media library.
+    // Explicit course access still requires the item to belong to that course.
+    if (!mediaCourseId) {
+      if (session.isAdmin) return true;
+      const item = mediaItem || await prisma.mediaItem.findUnique({ where: { id: mediaItemId }, select: { createdById: true } });
+      if (canManageOwned(session, item)) return true;
+    }
+    // Filter by ownership or assignment before looking up a link, so a clip
+    // shared across many courses cannot hide a course this instructor manages.
+    const managedLink = await prisma.mediaCourseItem.findFirst({
+      where: {
+        ...linkScope,
+        ...(!session.isAdmin ? { mediaCourse: { OR: [
+          { createdById: session.uid },
+          { course: { course_instructors: { some: { userId: session.uid } } } },
+        ] } } : {}),
+      },
+      select: { mediaCourseId: true },
+    });
+    if (managedLink) return true;
+  }
+  // Instructors may also be enrolled as learners. Apply the same enrollment
+  // and learning-window rules to that access path for every authenticated user.
   const links = await prisma.mediaCourseItem.findMany({
-    where: { mediaItemId, mediaCourse: { course: { enrollments: { some: { userId: session.uid } } } } },
-    select: { mediaCourseId: true },
+    where: {
+      ...linkScope,
+      mediaCourse: { course: { enrollments: { some: { userId: session.uid } } } },
+    },
+    select: { mediaCourse: { select: MEDIA_COURSE_ACCESS_SELECT } },
     take: 20,
   });
   for (const link of links) {
-    if (await assertMediaCourseEnrollment({ userId: session.uid, mediaCourseId: link.mediaCourseId })) return true;
+    if ((await mediaCourseAccess({ session, mediaCourse: link.mediaCourse, now })).allowed) return true;
   }
   return false;
 }

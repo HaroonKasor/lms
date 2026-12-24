@@ -18,6 +18,17 @@ describe('course authoring certificates and approval', () => {
         expect(certificate.create).toHaveBeenCalledTimes(1);
     });
 
+    test('N2: a concurrent certificate insert uses the existing enrollment certificate', async () => {
+        const existing = { id: 11, status: 'issued' };
+        const certificate = {
+            findUnique: jest.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(existing),
+            create: jest.fn().mockRejectedValueOnce(Object.assign(new Error('unique enrollment constraint'), { code: 'P2002' })),
+        };
+        await expect(issueCertificate({ certificate }, baseEnrollment)).resolves.toEqual({ certificate: existing, issued: false });
+        expect(certificate.create).toHaveBeenCalledTimes(1);
+        expect(certificate.findUnique).toHaveBeenCalledTimes(2);
+    });
+
     test('a required questionnaire holds completion certificate issuance', async () => {
         const certificate = { findUnique: jest.fn().mockResolvedValueOnce(null).mockResolvedValue({ id: 11, status: 'issued' }), create: jest.fn().mockResolvedValue({ id: 11 }) };
         const questionnaireResponse = { findUnique: jest.fn().mockResolvedValue(null) };
@@ -83,12 +94,14 @@ describe('course authoring certificates and approval', () => {
     });
 
     test('certificate rejection accepts no reason argument', async () => {
-        const update = jest.fn().mockResolvedValue({ id: 3, status: 'rejected' });
-        const tx = { certificateRequest: { update }, certificate: { findUnique: jest.fn() } };
+        const updateMany = jest.fn().mockResolvedValue({ count: 1 });
+        const findUniqueOrThrow = jest.fn().mockResolvedValue({ id: 3, status: 'rejected' });
+        const tx = { certificateRequest: { updateMany, findUniqueOrThrow }, certificate: { findUnique: jest.fn() } };
 
         await decideCertificateRequest(tx, { id: 3, status: 'pending' }, 'rejected', 10);
 
-        expect(update).toHaveBeenCalledWith(expect.objectContaining({
+        expect(updateMany).toHaveBeenCalledWith(expect.objectContaining({
+            where: { id: 3, status: 'pending' },
             data: expect.not.objectContaining({ reason: expect.anything() }),
         }));
     });

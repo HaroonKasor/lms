@@ -32,6 +32,8 @@ services:
       NEXT_TELEMETRY_DISABLED: "1"
       SESSION_SECRET: ${SESSION_SECRET}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-0}
+      NEWSLETTER_NOTIFY_TO: ${NEWSLETTER_NOTIFY_TO:-}
       TRUST_CF_CONNECTING_IP: ${TRUST_CF_CONNECTING_IP:-false}
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://goskillup.me}
       APP_URL: ${APP_URL:-https://goskillup.me}
@@ -59,7 +61,11 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       DEMO_PROTECTED_USERNAMES: ${DEMO_PROTECTED_USERNAMES:-demo_instructor}
       DEMO_PROTECTED_EMAILS: ${DEMO_PROTECTED_EMAILS:-demo.instructor@skillup.local}
-      DATABASE_URL: mysql://${MYSQL_APP_USER:-lms_app}:${MYSQL_APP_PASSWORD}@db:3306/${MYSQL_DATABASE:-lms_enterprise}
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: ${MYSQL_APP_USER:-lms_app}
+      DB_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD}
+      DB_NAME: ${MYSQL_DATABASE:-lms_enterprise}
     volumes:
       - ./next-lms/data:/app/data
       - ./next-lms/public/content:/app/public/content
@@ -114,14 +120,14 @@ services:
       # Use cookie auth so phpMyAdmin always shows the login form.
       PMA_AUTH_TYPE: cookie
     ports:
-      - "${PHPMYADMIN_PORT:-8083}:80"
+      - "127.0.0.1:${PHPMYADMIN_PORT:-8083}:80"
 
   mailpit:
     image: axllent/mailpit:v1.27
     profiles: ["dev"]
     ports:
-      - "${MAILPIT_SMTP_PORT:-1025}:1025"
-      - "${MAILPIT_UI_PORT:-8025}:8025"
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
 
 volumes:
   mysql_data:

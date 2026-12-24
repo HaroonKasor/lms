@@ -34,7 +34,7 @@ export default function LoadScreen({
             return (
                 <div className="orbit-loader" aria-hidden="true">
                     <div className="orbit-center">
-                        <Image src="/skillup_logo.png" alt="" width={28} height={28} className="brand-mark" />
+                        <Image src="/brand/gsu-mark.svg" alt="" width={28} height={28} className="brand-mark" unoptimized />
                     </div>
                     <span className="orbit-dot dot-1"></span>
                     <span className="orbit-dot dot-2"></span>
@@ -60,7 +60,7 @@ export default function LoadScreen({
                 <span className="nova-ring ring-a"></span>
                 <span className="nova-ring ring-b"></span>
                 <div className="nova-core">
-                    <Image src="/skillup_logo.png" alt="" width={30} height={30} className="brand-mark" />
+                    <Image src="/brand/gsu-mark.svg" alt="" width={30} height={30} className="brand-mark" unoptimized />
                 </div>
             </div>
         );

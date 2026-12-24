@@ -120,11 +120,11 @@ describe('login (B7.1)', () => {
         const pw = screen.getByLabelText(/^รหัสผ่าน/, { selector: 'input' });
         await user.type(pw, 'x');
         await user.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }));
-        expect(await screen.findByText('อีเมลหรือรหัสผ่านไม่ถูกต้อง')).toBeInTheDocument();
+        expect(await screen.findByText('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง หากลองหลายครั้งแล้ว กรุณารอสักครู่ หรือใช้ “ลืมรหัสผ่าน”')).toBeInTheDocument();
         expect(pw).toHaveValue('');
         await user.type(pw, 'y');
         await user.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }));
-        expect(await screen.findByText('ลองบ่อยเกินไป ลองใหม่ได้ในอีก 5 นาที')).toBeInTheDocument();
+        expect(await screen.findByText('มีการเข้าสู่ระบบจากเครือข่ายนี้จำนวนมาก ลองใหม่ได้ในอีก 5 นาที')).toBeInTheDocument();
     });
 
     it('EMAIL_NOT_VERIFIED → resend action with a cooldown; the reply never says whether the account exists', async () => {

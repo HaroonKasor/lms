@@ -2,8 +2,9 @@ import { adminMediaError } from '../errors';
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireSession } from "@/lib/server/auth";
-import { json } from "@/lib/media/http";
+import { dateOrNull, idFrom, json } from "@/lib/media/http";
 import { parseCourseInput } from "@/lib/media/validators";
+import { writeAdminAudit } from "@/lib/server/admin-audit";
 export async function GET(request) {
   try {
     const { session, response } = await requireSession(request, {
@@ -44,24 +45,29 @@ export async function POST(request) {
     if (response) return response;
     const body = await json(request);
     const input = parseCourseInput(body);
-    return NextResponse.json(
-      await prisma.mediaCourse.create({
+    const row = await prisma.$transaction(async (tx) => {
+      const saved = await tx.mediaCourse.create({
         data: {
           ...input,
           description:
             body.description == null ? null : String(body.description),
-          coverPath: body.coverPath == null ? null : String(body.coverPath),
+          coverPath: input.coverPath ?? null,
           isPublic: Boolean(body.isPublic),
-          categoryId: body.categoryId ? Number(body.categoryId) : null,
-          learningStart: body.learningStart
-            ? new Date(body.learningStart)
-            : null,
-          learningEnd: body.learningEnd ? new Date(body.learningEnd) : null,
+          categoryId: body.categoryId == null ? null : idFrom(body.categoryId),
+          learningStart: dateOrNull(body.learningStart),
+          learningEnd: dateOrNull(body.learningEnd),
           createdById: session.uid,
         },
-      }),
-      { status: 201 },
-    );
+        select: {
+          id: true, categoryId: true, title: true, description: true, coverPath: true,
+          isPublic: true, learningStart: true, learningEnd: true, seekPolicy: true,
+          completionMode: true, completionPercent: true, createdById: true, createdAt: true, updatedAt: true,
+        },
+      });
+      await writeAdminAudit({ organizationId: session.organizationId, actorUserId: session.uid, action: "CREATE", entity: "MEDIA_COURSE", entityId: saved.id }, tx);
+      return saved;
+    });
+    return NextResponse.json(row, { status: 201 });
   } catch (e) {
     return adminMediaError(e);
   }

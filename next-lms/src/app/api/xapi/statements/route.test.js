@@ -1,15 +1,17 @@
 /** @jest-environment node */
 
-jest.mock('@/lib/prisma', () => ({ __esModule: true, default: {} }));
+jest.mock('@/lib/prisma', () => ({ __esModule: true, default: { enrollment: { findUnique: jest.fn() } } }));
 jest.mock('@/lib/server/learning-db', () => ({
     createXapiStatement: jest.fn(), listXapiStatements: jest.fn(), normalizeUserKey: jest.fn(), upsertLearningProgress: jest.fn(),
 }));
 jest.mock('@/lib/server/auth', () => ({ requireSession: jest.fn() }));
 jest.mock('@/lib/server/compat-db', () => ({ getSectionCompatMaps: jest.fn() }));
-jest.mock('@/lib/server/section-runtime', () => ({ resolveEffectiveCertificateConfig: jest.fn() }));
+jest.mock('@/lib/server/section-runtime', () => ({ resolveEffectiveCertificateConfig: jest.fn(() => ({ required: false, mode: 'none' })) }));
 jest.mock('@/lib/server/notifications', () => ({ createNotification: jest.fn() }));
 jest.mock('@/lib/course-authoring/certificates', () => ({ issueLegacyAutoCertificate: jest.fn() }));
 
+import prisma from '@/lib/prisma';
+import { createNotification } from '@/lib/server/notifications';
 import { requireSession } from '@/lib/server/auth';
 import { createXapiStatement, listXapiStatements, upsertLearningProgress } from '@/lib/server/learning-db';
 import { GET, POST } from './route';
@@ -20,7 +22,7 @@ beforeEach(() => {
     jest.clearAllMocks();
     delete process.env.TINCAN_ENABLED;
     delete process.env.TINCAN_CONTENT_ORIGIN;
-    requireSession.mockResolvedValue({ session: { uid: 7, role: 'learner', isAdmin: false }, response: null });
+    requireSession.mockResolvedValue({ session: { uid: 7, role: 'learner', isAdmin: false, user: { username: 'learner' } }, response: null });
 });
 
 afterAll(() => {
@@ -59,4 +61,57 @@ test('QA round 2 F24: TINCAN_ENABLED without a content origin still counts as di
     warn.mockRestore();
     expect(response.status).toBe(404);
     expect(createXapiStatement).not.toHaveBeenCalled();
+});
+
+test.each([true, false])('xAPI POST leaves COURSE_COMPLETED notification to the progress transaction (%s)', async (transitionedToCompleted) => {
+    process.env.TINCAN_ENABLED = 'true';
+    process.env.TINCAN_CONTENT_ORIGIN = 'https://fixture.example';
+    requireSession.mockResolvedValueOnce({ session: { uid: 7, user: { username: 'learner' } }, response: null });
+    createXapiStatement.mockResolvedValueOnce({ row: { id: 1 } });
+    upsertLearningProgress.mockResolvedValueOnce({ meta: { transitionedToCompleted, enrollmentId: 21, organizationId: 1 } });
+    prisma.enrollment.findUnique.mockResolvedValueOnce({
+        id: 21, userId: 7, courseId: 46, courses: { title: 'Course', hasCertificate: false }, learning_progress: [],
+    });
+    const response = await POST(new Request('http://localhost/api/xapi/statements', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...completed.statement, object: { id: 'https://fixture.example/content/46' } }),
+    }));
+    expect(response.status).toBe(200);
+    expect(upsertLearningProgress).toHaveBeenCalledTimes(1);
+    expect(prisma.enrollment.findUnique).toHaveBeenCalledTimes(transitionedToCompleted ? 1 : 0);
+    expect(createNotification).not.toHaveBeenCalled();
+});
+
+test('xAPI POST reports database pool exhaustion as temporary unavailability', async () => {
+    process.env.TINCAN_ENABLED = 'true';
+    process.env.TINCAN_CONTENT_ORIGIN = 'https://fixture.example';
+    createXapiStatement.mockRejectedValueOnce({ code: 'P2024' });
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+        const response = await POST(new Request('http://localhost/api/xapi/statements', {
+            method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ ...completed.statement, object: { id: 'https://fixture.example/content/46' } }),
+        }));
+        expect(response.status).toBe(503);
+        expect(response.headers.get('Retry-After')).toBe('1');
+        expect((await response.json()).error.code).toBe('SERVICE_UNAVAILABLE');
+        expect(upsertLearningProgress).not.toHaveBeenCalled();
+    } finally {
+        log.mockRestore();
+    }
+});
+
+test('xAPI GET reports database pool exhaustion as temporary unavailability', async () => {
+    process.env.TINCAN_ENABLED = 'true';
+    process.env.TINCAN_CONTENT_ORIGIN = 'https://fixture.example';
+    listXapiStatements.mockRejectedValueOnce({ code: 'P2024' });
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+        const response = await GET(new Request('http://localhost/api/xapi/statements'));
+        expect(response.status).toBe(503);
+        expect(response.headers.get('Retry-After')).toBe('1');
+        expect((await response.json()).error.code).toBe('SERVICE_UNAVAILABLE');
+    } finally {
+        log.mockRestore();
+    }
 });

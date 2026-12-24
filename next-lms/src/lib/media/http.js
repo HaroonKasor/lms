@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { mediaError } from "./validators";
 import { readJsonBody } from "@/lib/server/request-validation";
 
 /**
@@ -28,35 +29,26 @@ export function jsonError(error, fallback = 500) {
 }
 
 export function idFrom(value, name = "id") {
-  const id = Number(value);
-  if (!Number.isInteger(id) || id <= 0) {
-    const error = new Error(`Invalid ${name}`);
-    error.code = "INVALID_ID";
-    error.status = 400;
-    throw error;
+  const id = typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value;
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw mediaError("INVALID_ID", `รหัส ${name} ไม่ถูกต้อง`);
   }
   return id;
 }
 
 export async function json(request) {
   const { data, response } = await readJsonBody(request);
-  if (response) {
-    const error = new Error("Invalid JSON body");
-    error.code = "INVALID_JSON";
-    error.status = response.status;
-    throw error;
+  if (response?.status === 413) {
+    const { error } = await response.json();
+    throw mediaError(error.code, error.message, response.status);
   }
+  if (response) throw mediaError("INVALID_JSON", "ข้อมูล JSON ไม่ถูกต้อง", response.status);
   return data;
 }
 
 export function dateOrNull(value) {
   if (value == null || value === "") return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    const error = new Error("Invalid date");
-    error.code = "INVALID_DATE";
-    error.status = 400;
-    throw error;
-  }
+  const date = typeof value === "string" ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) throw mediaError("INVALID_DATE", "วันที่ไม่ถูกต้อง");
   return date;
 }

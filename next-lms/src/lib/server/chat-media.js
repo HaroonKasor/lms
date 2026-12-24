@@ -1,7 +1,7 @@
 // Helpers for /api/chat: provider choice, the stub provider and our own
 // stored transcripts for media-player questions.
 import prisma from '@/lib/prisma';
-import { findActiveMediaEnrollment, isPrivileged } from '@/lib/media/access';
+import { requireMediaCourseAccess } from '@/lib/media/access';
 
 const MAX_TRANSCRIPT_CHARS = 12_000;
 export const STUB_SLOW_MS = 3000;
@@ -54,9 +54,12 @@ export function transcriptPromptText(segments) {
  */
 export async function loadMediaTranscript({ session, mediaCourseId, mediaItemId, courseId = null }) {
     if (!session?.uid) return { status: 'unauthorized', segments: [] };
-    if (!isPrivileged(session)) {
-        const access = await findActiveMediaEnrollment({ userId: session.uid, mediaCourseId, courseId });
-        if (!access.allowed) return { status: 'forbidden', reason: access.reason, segments: [] };
+    try {
+        await requireMediaCourseAccess({ session, mediaCourseId, courseId });
+    } catch (error) {
+        if (error?.status === 404) return { status: 'not_found', segments: [] };
+        if (error?.status === 403) return { status: 'forbidden', reason: error.code, segments: [] };
+        throw error;
     }
     const link = await prisma.mediaCourseItem.findFirst({
         where: { mediaCourseId, mediaItemId },

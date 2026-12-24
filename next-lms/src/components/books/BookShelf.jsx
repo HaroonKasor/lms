@@ -62,7 +62,7 @@ export default function BookShelf({ initial }) {
     };
     const go = (book, page) => {
         setResumeFor(null);
-        router.push(`/books/${book.id}${page > 1 ? `?page=${page}` : ''}`);
+        router.push(`/books/${book.id}?page=${page}`);
     };
 
     let body;

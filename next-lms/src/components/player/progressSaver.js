@@ -10,10 +10,13 @@
 // watchedDelta is the real playback time since the last *successful* save, so
 // a failed send loses nothing: the next attempt carries the whole remainder.
 //
-// Failures: network / 5xx / 401 retry with a growing backoff (status
-// 'retrying'); 429 waits for Retry-After; after the backoff list is used up
-// the status becomes 'failed' and only retryNow() sends again. 400/403/404 are
-// permanent for this clip (status 'stopped').
+// Failures:
+//   - network / 5xx / 401 retry with a growing backoff (status 'retrying');
+//   - 409 PROGRESS_BUSY (the server's lock retries ran out) retries the same way;
+//   - 429 and 503 also wait for Retry-After when sent, capped at MAX_RETRY_AFTER_MS;
+//   - after the backoff list is used up the status becomes 'failed' and only
+//     retryNow() sends again;
+//   - 400/403/404 and any other 409 are permanent for this clip (status 'stopped').
 //
 // The server stays the source of truth: it clamps no-skip growth and decides
 // completion; `onSaved` hands its answer back to the UI.
@@ -22,6 +25,7 @@ export const SAVE_INTERVAL_MS = 15000;
 export const MIN_GAP_MS = 3000;
 export const HIDE_MIN_GAP_MS = 1000;
 export const BACKOFF_MS = [2000, 5000, 10000, 20000, 30000, 60000];
+export const MAX_RETRY_AFTER_MS = 120000;
 
 const PERMANENT = new Set([400, 403, 404, 409, 413, 415, 422]);
 
@@ -126,7 +130,8 @@ export function createProgressSaver({
         }
 
         const status = Number(result?.status) || 0;
-        if (PERMANENT.has(status)) {
+        const busy = status === 409 && result?.error?.code === 'PROGRESS_BUSY';
+        if (PERMANENT.has(status) && !busy) {
             state.stopped = true;
             clearPending();
             setStatus('stopped', { status, error: result?.error || null });
@@ -139,7 +144,7 @@ export function createProgressSaver({
         }
         let wait = backoff[state.attempt];
         const retryAfter = Number(result?.error?.retryAfter);
-        if (status === 429 && Number.isFinite(retryAfter) && retryAfter > 0) wait = Math.max(wait, retryAfter * 1000);
+        if ((status === 429 || status === 503) && Number.isFinite(retryAfter) && retryAfter > 0) wait = Math.max(wait, Math.min(retryAfter * 1000, MAX_RETRY_AFTER_MS));
         state.attempt += 1;
         setStatus('retrying', { status, error: result?.error || null, attempt: state.attempt });
         schedule(wait, 'retry');

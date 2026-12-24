@@ -18,7 +18,7 @@ jest.mock('@/lib/session', () => ({
     verifySessionToken: jest.fn(),
     getSessionCookieOptions: jest.fn(() => ({ path: '/' })),
     getLogoutMarkerCookieOptions: jest.fn(() => ({ path: '/' })),
-    getCandidateCookieDomains: jest.fn(() => []),
+    appendScopedCookie: jest.fn(),
     LOGOUT_MARKER_COOKIE_NAME: 'lms_logged_out',
     SESSION_NON_REMEMBER_TTL_SECONDS: 100,
     SESSION_TTL_SECONDS: 200,

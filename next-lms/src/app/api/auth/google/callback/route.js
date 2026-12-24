@@ -3,7 +3,7 @@ import prisma from '@/lib/prisma';
 import { hashPassword } from '@/lib/password';
 import {
     createSessionToken,
-    getCandidateCookieDomains,
+    appendScopedCookie,
     getLogoutMarkerCookieOptions,
     getSessionCookieOptions,
     LOGOUT_MARKER_COOKIE_NAME,
@@ -61,32 +61,17 @@ function getAppOrigin(request) {
 const normalizeNextPath = (rawNext) => safeNextPath(rawNext, '');
 
 function clearOAuthStateCookie(response, request) {
-    const base = {
+    appendScopedCookie(response.headers, request, OAUTH_STATE_COOKIE, '', {
         ...getSessionCookieOptions(0),
-        maxAge: 0,
         expires: new Date(0),
-        path: '/',
-    };
-
-    response.cookies.set(OAUTH_STATE_COOKIE, '', { ...base, domain: undefined });
-    const domains = getCandidateCookieDomains(request);
-    for (const domain of domains) {
-        response.cookies.set(OAUTH_STATE_COOKIE, '', { ...base, domain });
-    }
+    });
 }
 
 function clearLogoutMarkerCookie(response, request) {
-    const base = {
+    appendScopedCookie(response.headers, request, LOGOUT_MARKER_COOKIE_NAME, '', {
         ...getLogoutMarkerCookieOptions(0),
-        maxAge: 0,
         expires: new Date(0),
-    };
-
-    response.cookies.set(LOGOUT_MARKER_COOKIE_NAME, '', { ...base, domain: undefined });
-    const domains = getCandidateCookieDomains(request);
-    for (const domain of domains) {
-        response.cookies.set(LOGOUT_MARKER_COOKIE_NAME, '', { ...base, domain });
-    }
+    });
 }
 
 function splitName(fullName) {

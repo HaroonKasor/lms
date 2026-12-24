@@ -2,6 +2,7 @@
 // segment checks (mirrors validateSegments), ordering, and API code → Thai.
 
 import { m } from './strings';
+import { isUploadedImageUrl } from '@/lib/media/validators';
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 
@@ -26,8 +27,8 @@ export function parseYouTubeId(value) {
 
 /** Real thumbnail: the stored one, else YouTube's own still; MP4 without one has none. */
 export function thumbnailOf(item) {
-    const path = String(item?.thumbnailPath || '');
-    if (path.startsWith('/') && !path.startsWith('//')) return path;
+    const path = item?.thumbnailPath;
+    if (isUploadedImageUrl(path)) return path;
     if (item?.type === 'YOUTUBE' && YOUTUBE_ID.test(String(item.youtubeId || ''))) return `https://i.ytimg.com/vi/${item.youtubeId}/mqdefault.jpg`;
     return null;
 }

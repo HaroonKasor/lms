@@ -8,6 +8,7 @@ import PageTransition from "@/components/ui/PageTransition";
 import { ToastProvider } from "@/components/ui/Toast";
 import SessionExpiredHost from "@/components/auth/SessionExpiredHost";
 import SplashScreen from "@/components/shells/SplashScreen";
+import { splashHeadScript, splashPendingCss } from "@/components/shells/splashGate";
 
 // Brand font from the Figma file (all text styles use Anuphan).
 // Exposed as --font-anuphan; new screens opt in with the `font-brand` utility.
@@ -26,18 +27,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-    title: "SkillUp",
-    description: "SkillUp Learning Platform",
-    icons: {
-        icon: "/skillup_logo.png",
-        shortcut: "/skillup_logo.png",
-        apple: "/skillup_logo.png",
-    },
+    title: "GoSkillUp",
+    description: "คอร์สออนไลน์ฟรีทุกคอร์ส ดูคลิปตามลำดับ ถามผู้ช่วย AI ระหว่างเรียน ทำแบบทดสอบ แล้วรับใบประกาศที่ตรวจสอบได้ด้วย QR",
+    // Icons come from the file conventions in this folder: favicon.ico, icon.svg, apple-icon.png.
 };
 
 export default function RootLayout({ children }) {
     return (
-        <html lang="th" className={`${anuphan.variable} ${geistMono.variable}`}>
+        <html lang="th" className={`${anuphan.variable} ${geistMono.variable}`} suppressHydrationWarning>
+            <head>
+                {/* First-visit splash: paint white from the first frame (static strings, no user data). */}
+                <style dangerouslySetInnerHTML={{ __html: splashPendingCss }} />
+                <script dangerouslySetInnerHTML={{ __html: splashHeadScript }} />
+            </head>
             <body className="bg-gradient-to-b from-[#FFFFFF] to-[#F6F8FF] min-h-screen text-gray-800">
                 {/* First-visit logo splash (Figma 479:16054–16074): first full load of a browser session only. */}
                 <SplashScreen />

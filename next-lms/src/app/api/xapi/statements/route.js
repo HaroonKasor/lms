@@ -7,6 +7,7 @@ import {
     upsertLearningProgress,
 } from '@/lib/server/learning-db';
 import { parseXapiResultSnapshot, hasPassingAssessmentScoreSnapshot } from '@/lib/xapi-result';
+import { codedError } from '@/lib/server/api-errors';
 import { requireSession } from '@/lib/server/auth';
 import { readJsonBody } from '@/lib/server/request-validation';
 import { createNotification } from '@/lib/server/notifications';
@@ -408,7 +409,8 @@ export async function POST(request) {
             if (enrollmentId > 0 && organizationId > 0) {
                 const enrollment = await prisma.enrollment.findUnique({
                     where: { id: enrollmentId },
-                    include: {
+                    select: {
+                        id: true, userId: true, courseId: true,
                         courses: { select: { ...COURSE_CERTIFICATE_SELECT, title: true } },
                         cohorts: { select: ROUND_CERTIFICATE_SELECT },
                         learning_progress: {
@@ -422,23 +424,6 @@ export async function POST(request) {
                 });
 
                 if (enrollment && Number(enrollment.userId || 0) === Number(session.uid || 0)) {
-                    await createNotification({
-                        organizationId,
-                        type: 'COURSE_COMPLETED',
-                        title: 'Course Completed',
-                        message: `You completed "${String(enrollment?.courses?.title || 'Course').trim()}". Great job!`,
-                        payload: {
-                            kind: 'course_completed',
-                            enrollmentId: Number(enrollment.id || 0),
-                            courseId: Number(enrollment.courseId || 0),
-                            actionUrl: '/training-results',
-                        },
-                        severity: 'info',
-                        category: 'COURSE',
-                        createdBy: Number(session.uid || 0),
-                        recipientUserIds: [Number(session.uid || 0)],
-                    });
-
                     const selectedSectionId = Number(enrollment?.learning_progress?.[0]?.sectionId || 0);
                     // Same certificate decision as every completion path (P7-BUG-004).
                     const effectiveCertificate = await resolveCourseCertificatePolicy({
@@ -450,7 +435,7 @@ export async function POST(request) {
                     if (effectiveCertificate.required) {
                         const certificateUser = await prisma.user.findUnique({
                             where: { id: enrollment.userId },
-                            select: { id: true, username: true, email: true, profile: { select: { firstName: true, lastName: true } } },
+                            select: { id: true, username: true, profile: { select: { firstName: true, lastName: true } } },
                         });
                         const outcome = await prisma.$transaction((tx) => issueCompletionCertificate(tx, { ...enrollment, organization_users: { users: certificateUser } }, effectiveCertificate));
 
@@ -480,13 +465,11 @@ export async function POST(request) {
             statementId: normalized.id,
         });
     } catch (err) {
-        const meta = {
-            code: err?.code || null,
-            name: err?.name || null,
-            message: err?.message || null,
-        };
-        console.error('[xapi/statements][POST] failed', meta, err);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        const { progressUnavailableResponse } = await import('@/lib/question-bank/errors');
+        const unavailable = progressUnavailableResponse(err, 'xapi/statements');
+        if (unavailable) return unavailable;
+        console.error('[xapi/statements][POST] failed', { code: err?.code, name: err?.name });
+        return codedError(500, 'INTERNAL_ERROR', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง');
     }
 }
 
@@ -507,7 +490,10 @@ export async function GET(request) {
         const statements = await listXapiStatements({ contentId, actor, verb, limit, actorUserId: session.isAdmin ? null : session.uid });
         return NextResponse.json(statements);
     } catch (err) {
-        console.error('[xapi/statements][GET] failed', err);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        const { progressUnavailableResponse } = await import('@/lib/question-bank/errors');
+        const unavailable = progressUnavailableResponse(err, 'xapi/statements');
+        if (unavailable) return unavailable;
+        console.error('[xapi/statements][GET] failed', { name: err?.name, code: err?.code });
+        return codedError(500, 'INTERNAL_ERROR', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง');
     }
 }

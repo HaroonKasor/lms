@@ -1,3 +1,6 @@
+// Required environment variables: QA_PASSWORD.
+const QA_PASSWORD = process.env.QA_PASSWORD;
+if (!QA_PASSWORD) throw new Error('QA_PASSWORD is required.');
 /*
  * QA round 3 re-check of round-2 F2/F3: register timing (new vs existing e-mail) and 5 concurrent
  * registrations (all must succeed, each with a verification token).
@@ -6,7 +9,7 @@
 import { check, summary, req, randIp, uniq, sleep } from '../qa-round2/lib.mjs';
 import { withDb } from '../qa-round2/db.mjs';
 const t = uniq();
-const reg = (email) => req('/api/auth/register', { method: 'POST', headers: { 'x-forwarded-for': randIp() }, body: { email, password: 'Qa2pass1234', fullName: 'คิวเอ พาร์' } });
+const reg = (email) => req('/api/auth/register', { method: 'POST', headers: { 'x-forwarded-for': randIp() }, body: { email, password: QA_PASSWORD, fullName: 'คิวเอ พาร์' } });
 const [existing] = await withDb(async (c) => (await c.query("SELECT email FROM users WHERE username='demo-learner-2'")).map((r) => r.email));
 const tn = []; const te = [];
 for (let i = 0; i < 4; i += 1) { tn.push((await reg(`qa-r2-tm${i}-${t}@example.test`)).ms); te.push((await reg(existing)).ms); }

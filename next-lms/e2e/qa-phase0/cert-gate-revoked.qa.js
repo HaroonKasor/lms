@@ -1,4 +1,7 @@
 /** @jest-environment node */
+// Required environment variables: DEMO_PASSWORD.
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD;
+if (!DEMO_PASSWORD) throw new Error('DEMO_PASSWORD is required.');
 /*
  * QA regression: submitting a required questionnaire must NOT reinstate a revoked
  * certificate or rewrite the issue date of an existing one.
@@ -23,7 +26,7 @@ jest.setTimeout(120000);
 const BASE = process.env.QA_BASE || 'http://localhost:3000';
 
 async function login(username) {
-    const r = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': `10.98.${Date.now() % 200}.${Math.floor(Math.random() * 200) + 1}` }, body: JSON.stringify({ username, password: '12345678' }) });
+    const r = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': `10.98.${Date.now() % 200}.${Math.floor(Math.random() * 200) + 1}` }, body: JSON.stringify({ username, password: DEMO_PASSWORD }) });
     const m = r.headers.getSetCookie().join(',').match(/lms_session=([^;\s,]+)/);
     if (!m) throw new Error(`login failed ${username}`);
     return `lms_session=${m[1]}`;

@@ -15,12 +15,25 @@ export async function ensureCookieConsentTable() {
 
 export function normalizeConsentPayload(input) {
     const value = input && typeof input === 'object' ? input : {};
-    const categories = normalizeConsentCategories(value.categories);
+    const policyVersion = resolveCookiePolicyVersion();
+    const source = value.source === undefined ? 'banner_reject' : value.source;
+    const invalidVersion = value.version !== undefined
+        && (!Number.isInteger(value.version) || value.version < 1 || value.version > 0xffffffff);
+    const invalidCategories = value.categories !== undefined
+        && (!value.categories || typeof value.categories !== 'object' || Array.isArray(value.categories)
+            || ['analytics', 'marketing', 'necessary'].some((name) => value.categories[name] !== undefined && typeof value.categories[name] !== 'boolean'));
     const choice = normalizeConsentChoice(value.choice);
-
-    const policyVersion = String(value.policyVersion || resolveCookiePolicyVersion()).trim();
-    const source = String(value.source || 'banner_reject').trim();
-    if (policyVersion !== resolveCookiePolicyVersion() || !COOKIE_CONSENT_SOURCES.has(source)) {
+    const categories = normalizeConsentCategories(value.categories);
+    const inconsistentChoice = (choice === 'essential' && (categories.analytics || categories.marketing))
+        || (choice === 'all' && (!categories.analytics || !categories.marketing))
+        || value.categories?.necessary === false;
+    const invalid = (value.policyVersion !== undefined && value.policyVersion !== policyVersion)
+        || typeof source !== 'string' || !COOKIE_CONSENT_SOURCES.has(source)
+        || (value.consentId != null && (typeof value.consentId !== 'string' || value.consentId.length > 64))
+        || (value.choice !== undefined && !['all', 'essential', 'custom'].includes(value.choice))
+        || (value.timestamp !== undefined && (typeof value.timestamp !== 'string' || value.timestamp.length > 64))
+        || invalidVersion || invalidCategories || inconsistentChoice;
+    if (invalid) {
         const error = new Error('CONSENT_PAYLOAD_INVALID');
         error.code = 'CONSENT_PAYLOAD_INVALID';
         throw error;
@@ -29,9 +42,7 @@ export function normalizeConsentPayload(input) {
         consentId: String(value.consentId || '').trim().slice(0, 64) || null,
         choice,
         categories,
-        consentVersion: Number.isInteger(Number(value.version)) && Number(value.version) > 0
-            ? Number(value.version)
-            : COOKIE_CONSENT_SCHEMA_VERSION,
+        consentVersion: value.version ?? COOKIE_CONSENT_SCHEMA_VERSION,
         policyVersion,
         source,
         timestamp: String(value.timestamp || '').trim() || new Date().toISOString(),
